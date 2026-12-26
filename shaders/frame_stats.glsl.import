@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bird222pxi6ln"
+path="res://.godot/imported/frame_stats.glsl-2cb0d3012501816c9443b12b32a8b8e8.res"
+
+[deps]
+
+source_file="res://shaders/frame_stats.glsl"
+dest_files=["res://.godot/imported/frame_stats.glsl-2cb0d3012501816c9443b12b32a8b8e8.res"]
+
+[params]
+

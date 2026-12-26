@@ -1,0 +1,29 @@
+{
+ "about": "Made up saves, encoded by the browser version's own code. Nobody's real save is in here.",
+ "human1": {
+  "code": "HUMAN1.eyJ2IjoxLCJpdGVtcyI6WyJoYXRfY3JhdGVfbGlkIiwiaGF0X2NvbmUiLCJleF9yaW5nIl0sIm91dGZpdHMiOlt7ImhhdCI6WyJoYXRfY29uZSJdLCJmYWNlIjoiIiwidG9wIjoiIiwiYm90dG9tIjoiIiwiY29zdHVtZSI6IiIsInNob2VzIjoiIiwiZXh0cmEiOiJleF9yaW5nIn0se31dfQ.7384f300",
+  "items": [
+   "hat_crate_lid",
+   "hat_cone",
+   "ex_ring"
+  ],
+  "pets": []
+ },
+ "human2": {
+  "code": "HUMAN2.eyJ2IjoyLCJlcG9jaCI6MSwiaXRlbXMiOlsiaGF0X2NyYXRlX2xpZCIsInRvcF9yZWQiLCJib3RfZ3JlZW4iLCJmYWNlX3NoYWRlcyIsImhhdF9nbm9tZSIsImhhdF9tZWxvbiIsImNvc19iYW5hbmEiLCJoYW5kX3N3b3JkIl0sImZyZXNoIjpbXSwicGFyY2VscyI6W10sInNvY2tzIjpbXSwic2VjcmV0cyI6W10sImNvbWJvcyI6W10sImFiaWxpdGllcyI6W10sInpvbmVzIjpbXSwiY2hhbGxlbmdlcyI6e30sIm91dGZpdHMiOlt7ImhhdCI6WyJoYXRfZ25vbWUiXSwiZmFjZSI6ImZhY2Vfc2hhZGVzIiwidG9wIjoidG9wX3JlZCIsImJvdHRvbSI6ImJvdF9ncmVlbiIsImNvc3R1bWUiOiIiLCJzaG9lcyI6IiIsImhhbmQiOiJoYW5kX3N3b3JkIiwiZXh0cmEiOiIifSx7fV0sInBldHMiOlsiZ25vbWUiLCJ0b2FzdCJdLCJwZXRXb3JuIjpbImdub21lIiwiIl0sImZ1cm5pdHVyZSI6W10sImhvbWUiOnt9LCJzdGF0cyI6e30sInNldHRpbmdzIjp7fSwiaW50cm9Eb25lIjp0cnVlLCJzZWVuIjoiIn0.bd00967c",
+  "items": [
+   "hat_crate_lid",
+   "top_red",
+   "bot_green",
+   "face_shades",
+   "hat_gnome",
+   "hat_melon",
+   "cos_banana",
+   "hand_sword"
+  ],
+  "pets": [
+   "gnome",
+   "toast"
+  ]
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "haruki": {
+  "tall": 1.765,
+  "hips": 0.9599
+ },
+ "bernard": {
+  "tall": 1.79,
+  "hips": 0.9675
+ },
+ "kofi": {
+  "tall": 1.907,
+  "hips": 1.0266
+ },
+ "lucien": {
+  "tall": 1.925,
+  "hips": 1.0683
+ },
+ "samir": {
+  "tall": 1.805,
+  "hips": 0.9803
+ },
+ "winston": {
+  "tall": 1.835,
+  "hips": 0.9872
+ },
+ "emile": {
+  "tall": 1.74,
+  "hips": 0.9459
+ },
+ "tomas": {
+  "tall": 1.849,
+  "hips": 1.0151
+ },
+ "claudette": {
+  "tall": 1.618,
+  "hips": 0.8504
+ },
+ "amara": {
+  "tall": 1.789,
+  "hips": 0.9342
+ },
+ "mei": {
+  "tall": 1.672,
+  "hips": 0.9027
+ },
+ "ingrid": {
+  "tall": 1.772,
+  "hips": 0.9515
+ },
+ "farida": {
+  "tall": 1.691,
+  "hips": 0.8909
+ },
+ "rosa": {
+  "tall": 1.655,
+  "hips": 0.8761
+ },
+ "greta": {
+  "tall": 1.679,
+  "hips": 0.8799
+ },
+ "omar": {
+  "tall": 1.823,
+  "hips": 0.9954
+ },
+ "yuki": {
+  "tall": 1.625,
+  "hips": 0.8806
+ },
+ "pavel": {
+  "tall": 1.792,
+  "hips": 0.9772
+ },
+ "nadia": {
+  "tall": 1.711,
+  "hips": 0.9044
+ },
+ "luca": {
+  "tall": 1.819,
+  "hips": 0.9876
+ },
+ "beatriz": {
+  "tall": 1.662,
+  "hips": 0.859
+ },
+ "henrik": {
+  "tall": 1.902,
+  "hips": 1.0532
+ },
+ "colin": {
+  "tall": 1.861,
+  "hips": 1.0333
+ },
+ "barnaby": {
+  "tall": 1.792,
+  "hips": 0.9765
+ },
+ "marge": {
+  "tall": 1.709,
+  "hips": 0.9061
+ },
+ "philippa": {
+  "tall": 1.696,
+  "hips": 0.8937
+ },
+ "anjali": {
+  "tall": 1.696,
+  "hips": 0.8996
+ },
+ "norbert": {
+  "tall": 1.745,
+  "hips": 0.9523
+ }
+}

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://expansions/ocean/scripts/ocean_encounter.gd" id="1"]
+
+[node name="OceanEncounter" type="Node3D"]
+script = ExtResource("1")

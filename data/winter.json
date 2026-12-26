@@ -1,0 +1,49 @@
+{
+ "note": "The tree in the square: where it stands (metres east and south), which one, how much larger, how many lamps. And what is under it.",
+ "tree": [
+  32,
+  16
+ ],
+ "kind": "pine_b",
+ "k": 0.86,
+ "lamps": 190,
+ "hat": "hat_winter",
+ "presents": [
+  {
+   "id": "car",
+   "kind": "toy_car",
+   "k": 0.9,
+   "say": "A car! It says: not on the sofa."
+  },
+  {
+   "id": "sofa",
+   "kind": "sofa",
+   "k": 0.55,
+   "say": "A sofa. How did they get the paper round it?"
+  },
+  {
+   "id": "cup",
+   "kind": "teacup",
+   "k": 1.1,
+   "say": "A very large cup. There is always one of those."
+  },
+  {
+   "id": "chair",
+   "kind": "armchair",
+   "k": 0.7,
+   "say": "An armchair. It was sitting very quietly in there."
+  },
+  {
+   "id": "radio",
+   "kind": "boombox",
+   "k": 0.8,
+   "say": "A boom box. It has been humming to itself."
+  },
+  {
+   "id": "plant",
+   "kind": "house_plant",
+   "k": 0.95,
+   "say": "A plant. It would like some light, please."
+  }
+ ]
+}

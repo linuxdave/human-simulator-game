@@ -1,0 +1,230 @@
+{
+ "note": "What each finished mission sends to the house, where on the lawn it arrives (metres from the middle of the house: to the right and to the front, seen from inside), what things are called, and the colours a licked wall goes through.",
+ "lawn": [
+  [
+   -3.6,
+   6.6
+  ],
+  [
+   -4.9,
+   6.6
+  ],
+  [
+   -3.6,
+   7.9
+  ],
+  [
+   -4.9,
+   7.9
+  ],
+  [
+   -6.2,
+   6.6
+  ],
+  [
+   -6.2,
+   7.9
+  ],
+  [
+   -3.6,
+   9.2
+  ],
+  [
+   -4.9,
+   9.2
+  ],
+  [
+   -6.2,
+   9.2
+  ],
+  [
+   -7.5,
+   6.6
+  ],
+  [
+   -7.5,
+   7.9
+  ],
+  [
+   -7.5,
+   9.2
+  ],
+  [
+   -6.2,
+   10.5
+  ],
+  [
+   -7.5,
+   10.5
+  ],
+  [
+   -8.7,
+   7.2
+  ],
+  [
+   -8.7,
+   8.5
+  ],
+  [
+   -8.7,
+   9.8
+  ],
+  [
+   -9.9,
+   7.2
+  ],
+  [
+   -9.9,
+   8.5
+  ],
+  [
+   -9.9,
+   9.8
+  ],
+  [
+   -3.6,
+   10.5
+  ],
+  [
+   -4.9,
+   10.5
+  ],
+  [
+   -11.1,
+   7.2
+  ],
+  [
+   -11.1,
+   8.5
+  ],
+  [
+   -11.1,
+   9.8
+  ],
+  [
+   -11.1,
+   11.1
+  ]
+ ],
+ "gifts": {
+  "fish_home": "glass_lamp",
+  "night_light": "barn_lamp",
+  "goats_home": "armchair",
+  "round_houses": "road_sign",
+  "bless_you": "crate",
+  "animals": "coat_rack",
+  "olive_sea": "cone",
+  "shove": "bench",
+  "counting_sheep": "sack",
+  "crop_circles": "house_plant",
+  "four_legs": "basket",
+  "field_notes": "camera",
+  "elephant_wash": "vase",
+  "regatta": "sarcophagus",
+  "lost_and_found": "teacup",
+  "big_flush": "radiator",
+  "morning_post": "post",
+  "somebody_cold": "flask",
+  "deep_end": "tablet",
+  "in_and_out": "boombox",
+  "feeding_time": "avocado",
+  "bottle_post": "chair",
+  "city_landing": "toy_car",
+  "city_mail": "cafe_chair",
+  "city_scout": "bin_b",
+  "neighborhood_hello": "lunch"
+ },
+ "came": {
+  "barn_lamp": "Another lamp has been delivered to your house. This one stays indoors.",
+  "glass_lamp": "A lamp has been delivered to your house. It works. Nobody has plugged it in.",
+  "armchair": "An armchair has been delivered to your house. The goats have only tasted one corner.",
+  "crate": "A crate has been delivered to your house. It is full of handkerchiefs. They are the size of sails.",
+  "road_sign": "A road sign has been delivered to your house. Do not ask.",
+  "coat_rack": "A coat rack has been delivered to your house. The pigeon chose it.",
+  "cone": "A traffic cone has been delivered to your house. Clive says thank you. It is his second best.",
+  "bench": "A bench has been delivered to your house. For the loser.",
+  "sack": "A sack has been delivered to your house. Colin says it is good for sleeping on.",
+  "house_plant": "A plant has been delivered to your house. It is wheat's cousin.",
+  "basket": "A basket has been delivered to your house. It smells of donkey.",
+  "camera": "A camera has been delivered to your house. The Professor has bought a pencil.",
+  "vase": "A vase has been delivered to your house. An elephant arranged the flowers.",
+  "sarcophagus": "Something very heavy has been delivered to your house. The King says it is a bath. It has a lid.",
+  "teacup": "A very large cup has been delivered to your house. Doreen has a spare.",
+  "radiator": "A radiator has been delivered to your house. It is warm. It has been to sea.",
+  "post": "A parcel has been delivered to your house. It is addressed to you, and it is empty. It is the thought that counts.",
+  "flask": "A flask has been delivered to your house. It is full of ice cubes. Melvin says that it is soup.",
+  "tablet": "A fizzy tablet has been delivered to your house. It is the size of a table. Do not get it wet.",
+  "boombox": "A boom box has been delivered to your house. It has been swallowed twice, and came out both times.",
+  "avocado": "An avocado has been delivered to your house. Somebody small has tried it, and says no.",
+  "chair": "A chair has been delivered to your house. The Captain says that you look tired.",
+  "toy_car": "A toy car has been delivered to your house. It is a road vehicle, not a helicopter.",
+  "cafe_chair": "A café chair has arrived from the city. It flew first class.",
+  "bin_b": "A city bin has been delivered to your house. It was the last thing on the roof.",
+  "lunch": "A picnic lunch has arrived from your friends. Everybody brought one thing."
+ },
+ "names": {
+  "armchair": "The armchair",
+  "glass_lamp": "The lamp",
+  "barn_lamp": "The other lamp",
+  "road_sign": "The road sign",
+  "coat_rack": "The coat rack",
+  "house_plant": "The plant",
+  "camera": "The camera",
+  "vase": "The vase",
+  "sarcophagus": "The bath",
+  "teacup": "The large cup",
+  "radiator": "The radiator",
+  "chair": "Somebody's chair",
+  "cafe_chair": "The café's chair",
+  "bin_a": "A bin",
+  "bin_b": "A bin",
+  "cone": "A traffic cone",
+  "boombox": "The boom box",
+  "flask": "The flask",
+  "avocado": "The avocado",
+  "toy_car": "The car",
+  "sofa": "The sofa",
+  "crate": "A crate",
+  "basket": "A basket",
+  "sack": "A sack",
+  "bench": "A bench",
+  "lunch": "Somebody's lunch",
+  "lid": "The manhole cover",
+  "post": "The parcel",
+  "tablet": "The fizzy tablet"
+ },
+ "walls": [
+  [
+   "Plain plaster",
+   "#ffffff"
+  ],
+  [
+   "Custard",
+   "#ffe08a"
+  ],
+  [
+   "Old rose",
+   "#f0aaa0"
+  ],
+  [
+   "Lagoon",
+   "#8fd0d4"
+  ],
+  [
+   "Moss",
+   "#b4cc8c"
+  ],
+  [
+   "Aubergine",
+   "#9a78ad"
+  ],
+  [
+   "Marmalade",
+   "#ffb070"
+  ],
+  [
+   "Bath water",
+   "#bcd9f5"
+  ]
+ ]
+}

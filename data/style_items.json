@@ -1,0 +1,295 @@
+{
+  "items": [
+    {
+      "id": "style_tee_sun",
+      "name": "Sunshine Tee",
+      "slot": "top",
+      "joke": "Like wearing a happy day.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "skin": "top_red",
+        "cloth": {
+          "kind": 1,
+          "base": [
+            0.94,
+            0.68,
+            0.08
+          ],
+          "trim": [
+            0.99,
+            0.84,
+            0.2
+          ]
+        }
+      },
+      "starter": true
+    },
+    {
+      "id": "style_tee_dots",
+      "name": "Party Spots",
+      "slot": "top",
+      "joke": "Lots of little parties.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "skin": "top_red",
+        "cloth": {
+          "kind": 5,
+          "base": [
+            0.27,
+            0.12,
+            0.65
+          ],
+          "trim": [
+            0.99,
+            0.74,
+            0.16
+          ]
+        }
+      },
+      "starter": true
+    },
+    {
+      "id": "style_short_plain",
+      "name": "Comfy Shorts",
+      "slot": "bottom",
+      "joke": "Good for all kinds of jumping.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "skin": "bot_green",
+        "cloth": {
+          "kind": 1,
+          "base": [
+            0.15,
+            0.44,
+            0.68
+          ],
+          "trim": [
+            0.08,
+            0.25,
+            0.48
+          ]
+        }
+      },
+      "starter": true
+    },
+    {
+      "id": "style_short_check",
+      "name": "Picnic Shorts",
+      "slot": "bottom",
+      "joke": "Good for a picnic, even in the sea.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "skin": "bot_green",
+        "cloth": {
+          "kind": 6,
+          "base": [
+            0.78,
+            0.3,
+            0.2
+          ],
+          "trim": [
+            0.96,
+            0.81,
+            0.43
+          ]
+        }
+      },
+      "starter": true
+    },
+    {
+      "id": "style_trousers",
+      "name": "Everyday Trousers",
+      "slot": "bottom",
+      "joke": "All the way down to your shoes.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "skin": "bot_green",
+        "cloth": {
+          "kind": 7,
+          "base": [
+            0.1,
+            0.31,
+            0.58
+          ],
+          "trim": [
+            0.32,
+            0.57,
+            0.78
+          ]
+        },
+        "trousers": true
+      },
+      "starter": true
+    },
+    {
+      "id": "style_beanie",
+      "slot": "hat",
+      "name": "Little Beanie",
+      "joke": "Soft, tall and warm.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "pack": "gnome",
+        "mesh": "gnome_hat",
+        "at": [
+          0,
+          1.652,
+          -0.012
+        ],
+        "k": 0.38,
+        "turn": [
+          -13,
+          0,
+          7
+        ],
+        "bone": "head",
+        "paint": [
+          "#6f78cb",
+          "#baddff"
+        ],
+        "bobble": [
+          0.135,
+          0.845,
+          -0.135,
+          0.085
+        ],
+        "style_texture": true
+      },
+      "starter": true
+    },
+    {
+      "id": "style_sunnies",
+      "slot": "face",
+      "name": "Sunshine Glasses",
+      "joke": "Look cool in any colour.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "pack": "things",
+        "mesh": "shades",
+        "at": [
+          0,
+          1.452,
+          -0.008
+        ],
+        "k": 3.35,
+        "bone": "head",
+        "paint": [
+          "#41434f",
+          "#f0a652"
+        ],
+        "style_texture": true
+      },
+      "starter": true
+    },
+    {
+      "id": "style_shoes",
+      "slot": "shoes",
+      "name": "Everyday Sneakers",
+      "joke": "Run, hop and jump.",
+      "hint": "Ready in your wardrobe.",
+      "wear": {
+        "pack": "things",
+        "mesh": "trainer",
+        "k": 0.97,
+        "pair": true,
+        "paint": [
+          "#d8e2ed",
+          "#416ba5"
+        ],
+        "style_texture": true
+      },
+      "starter": true
+    },
+    {
+      "id": "style_tee_rainbow",
+      "name": "Carnival Stripes",
+      "slot": "top",
+      "joke": "A little parade of colours.",
+      "hint": "Finish round houses.",
+      "wear": {
+        "skin": "top_red",
+        "cloth": {
+          "kind": 8,
+          "base": [
+            0.88,
+            0.28,
+            0.48
+          ],
+          "trim": [
+            0.23,
+            0.67,
+            0.92
+          ]
+        }
+      },
+      "mission": "round_houses"
+    },
+    {
+      "id": "style_short_stars",
+      "name": "Starry Shorts",
+      "slot": "bottom",
+      "joke": "A little bit of night sky.",
+      "hint": "Finish night light.",
+      "wear": {
+        "skin": "bot_green",
+        "cloth": {
+          "kind": 5,
+          "base": [
+            0.14,
+            0.2,
+            0.53
+          ],
+          "trim": [
+            0.99,
+            0.86,
+            0.28
+          ]
+        }
+      },
+      "mission": "night_light"
+    },
+    {
+      "id": "style_trousers_farm",
+      "name": "Farm Dungarees",
+      "slot": "bottom",
+      "joke": "Made for muddy adventures.",
+      "hint": "Finish goats home.",
+      "wear": {
+        "skin": "bot_green",
+        "cloth": {
+          "kind": 6,
+          "base": [
+            0.29,
+            0.43,
+            0.23
+          ],
+          "trim": [
+            0.73,
+            0.81,
+            0.38
+          ]
+        },
+        "trousers": true
+      },
+      "mission": "goats_home"
+    },
+    {
+      "id": "style_shoes_gold",
+      "slot": "shoes",
+      "name": "Gold Trail Sneakers",
+      "joke": "Fast enough to impress a goat.",
+      "hint": "Finish field notes.",
+      "wear": {
+        "pack": "things",
+        "mesh": "trainer",
+        "k": 1.12,
+        "pair": true,
+        "paint": [
+          "#d6a335",
+          "#f8e5ab"
+        ],
+        "style_texture": true
+      },
+      "mission": "field_notes"
+    }
+  ]
+}

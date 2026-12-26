@@ -1,0 +1,12 @@
+{
+ "spacing": 0.5,
+ "size": 1024,
+ "origin": [
+  -200.0,
+  -250.0
+ ],
+ "sea": -2.6,
+ "height": "res://data/terrain/height.i16",
+ "height_scale": 0.00390625,
+ "control": "res://assets/terrain/control.png"
+}

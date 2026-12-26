@@ -1,0 +1,29 @@
+{
+ "note": "Where scooters are parked at the start. at is x, z; yaw is degrees from south towards east.",
+ "scooters": [
+  {
+   "id": "Bluebell",
+   "at": [
+    -15.91,
+    12.43
+   ],
+   "yaw": -139.1
+  },
+  {
+   "id": "Bluebell2",
+   "at": [
+    98.0,
+    48.3
+   ],
+   "yaw": 205
+  },
+  {
+   "id": "Bluebell3",
+   "at": [
+    41.4,
+    -24.0
+   ],
+   "yaw": 190
+  }
+ ]
+}

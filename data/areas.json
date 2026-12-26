@@ -1,0 +1,211 @@
+{
+ "areas": [
+  {
+   "id": "puddle",
+   "name": "The Royal Puddle",
+   "shape": "circle",
+   "at": [
+    364,
+    -412,
+    25
+   ]
+  },
+  {
+   "id": "dry",
+   "name": "The Dry Bit",
+   "shape": "circle",
+   "at": [
+    386,
+    -466,
+    30
+   ]
+  },
+  {
+   "id": "cake",
+   "name": "Wedding Cake Hill",
+   "shape": "circle",
+   "at": [
+    284,
+    -462,
+    20
+   ]
+  },
+  {
+   "id": "camp",
+   "name": "Camp Fudge",
+   "shape": "circle",
+   "at": [
+    348,
+    -359,
+    13
+   ]
+  },
+  {
+   "id": "sweltering",
+   "name": "Sweltering",
+   "shape": "circle",
+   "at": [
+    330,
+    -420,
+    113
+   ]
+  },
+  {
+   "id": "farmyard",
+   "name": "Muckle Moo Farm",
+   "shape": "circle",
+   "at": [
+    582,
+    16,
+    31
+   ]
+  },
+  {
+   "id": "windmill",
+   "name": "Windy Bump",
+   "shape": "circle",
+   "at": [
+    654,
+    -28,
+    17
+   ]
+  },
+  {
+   "id": "mooring",
+   "name": "Mooring",
+   "shape": "circle",
+   "at": [
+    594,
+    12,
+    113
+   ]
+  },
+  {
+   "id": "cafe",
+   "name": "Le Petit Coin",
+   "shape": "box",
+   "at": [
+    -12.6,
+    0.4,
+    1.4,
+    16.8
+   ]
+  },
+  {
+   "id": "headland",
+   "name": "Homehead",
+   "shape": "circle",
+   "at": [
+    104,
+    58,
+    38
+   ]
+  },
+  {
+   "id": "old_town",
+   "name": "Old Nibbling",
+   "shape": "poly",
+   "at": [
+    [
+     -50,
+     -45
+    ],
+    [
+     -2,
+     -45
+    ],
+    [
+     22,
+     -30
+    ],
+    [
+     24,
+     12
+    ],
+    [
+     26,
+     20
+    ],
+    [
+     50,
+     22
+    ],
+    [
+     60,
+     40
+    ],
+    [
+     56,
+     64
+    ],
+    [
+     10,
+     56
+    ],
+    [
+     -30,
+     34
+    ],
+    [
+     -50,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "seafront",
+   "name": "The Seafront",
+   "shape": "poly",
+   "at": [
+    [
+     22,
+     -30
+    ],
+    [
+     24,
+     -72
+    ],
+    [
+     80,
+     -72
+    ],
+    [
+     96,
+     8
+    ],
+    [
+     84,
+     24
+    ],
+    [
+     56,
+     24
+    ],
+    [
+     24,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "hills",
+   "name": "Nibbling Woods",
+   "shape": "circle",
+   "at": [
+    -10,
+    90,
+    400
+   ]
+  },
+  {
+   "id": "sea",
+   "name": "Out at Sea",
+   "shape": "circle",
+   "at": [
+    300,
+    0,
+    900
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1040 @@
+{
+ "items": [
+  {
+   "id": "hat_gnome",
+   "slot": "hat",
+   "name": "Gnome's Spare Hat",
+   "joke": "Tall, blue, and very sure of itself.",
+   "hint": "Lick the garden gnome at home.",
+   "wear": {
+    "pack": "gnome",
+    "mesh": "gnome_hat",
+    "at": [
+     0,
+     1.655,
+     -0.01
+    ],
+    "k": 1.0,
+    "turn": [
+     -6,
+     0,
+     0
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_winter",
+   "slot": "hat",
+   "name": "The Warm Red Hat",
+   "joke": "Everybody asks you for things now.",
+   "hint": "In winter, or whenever you switch the snow on, there is a tree in the square. Something is under it.",
+   "wear": {
+    "pack": "gnome",
+    "mesh": "gnome_hat",
+    "at": [
+     0,
+     1.652,
+     -0.012
+    ],
+    "k": 0.8,
+    "turn": [
+     -13,
+     0,
+     7
+    ],
+    "bone": "head",
+    "paint": [
+     "#a3101a",
+     "#efe9df"
+    ],
+    "bobble": [
+     0.135,
+     0.845,
+     -0.135,
+     0.085
+    ]
+   }
+  },
+  {
+   "id": "hat_pilot",
+   "slot": "hat",
+   "name": "Zipline Pilot's Cap",
+   "joke": "Goggles included. Licence not included.",
+   "hint": "Ride the zipline to the red platform.",
+   "wear": {
+    "pack": "things",
+    "mesh": "pilot_hat",
+    "at": [
+     0,
+     1.345,
+     0.135
+    ],
+    "k": 2.05,
+    "bone": "head",
+    "turn": [
+     -24,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hat_fish",
+   "slot": "hat",
+   "name": "Fish Who Stayed",
+   "joke": "He looked at the sea. He looked at you. He chose you.",
+   "hint": "Send five lost fish home.",
+   "wear": {
+    "pack": "things",
+    "mesh": "fish",
+    "at": [
+     0,
+     1.7,
+     0.02
+    ],
+    "k": 0.75,
+    "turn": [
+     0,
+     0,
+     0
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_cone",
+   "slot": "hat",
+   "name": "Traffic Cone",
+   "joke": "Everyone goes round you now.",
+   "hint": "In Old Nibbling, where the street bends.",
+   "wear": {
+    "pack": "things",
+    "mesh": "cone",
+    "at": [
+     0,
+     1.68,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_flowerpot",
+   "slot": "hat",
+   "name": "Flower Pot",
+   "joke": "Water your head once a week.",
+   "hint": "Behind the big tree in the square.",
+   "wear": {
+    "pack": "things",
+    "mesh": "house_plant",
+    "at": [
+     0,
+     1.7,
+     0
+    ],
+    "k": 0.62,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_space",
+   "slot": "hat",
+   "name": "Moon Helmet (Small)",
+   "joke": "Made for a much smaller astronaut.",
+   "hint": "Up at the old castle.",
+   "wear": {
+    "pack": "things",
+    "mesh": "space_hat",
+    "at": [
+     0,
+     1.725,
+     0.0
+    ],
+    "k": 1.05,
+    "bone": "head",
+    "turn": [
+     -4,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "hat_horns",
+   "slot": "hat",
+   "name": "Goat Horns",
+   "joke": "You are one of them now. Meh.",
+   "hint": "Three goats have let themselves out. Bring them back to the paddock.",
+   "wear": {
+    "pack": "goat_things",
+    "mesh": "horns_hat",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_trilby",
+   "slot": "hat",
+   "name": "Somebody Else's Hat",
+   "joke": "Still warm.",
+   "hint": "Two gentlemen on the seafront have nice hats. Your tongue is very long.",
+   "wear": {
+    "pack": "hats",
+    "mesh": "trilby",
+    "at": [
+     0,
+     1.672,
+     -0.01
+    ],
+    "k": 2.05,
+    "turn": [
+     -8,
+     0,
+     5
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_pigeon",
+   "slot": "hat",
+   "name": "Head Pigeon",
+   "joke": "He has moved in. He does not pay.",
+   "hint": "Lick people in town until you have met ten different animals.",
+   "wear": {
+    "kind": "pigeon",
+    "at": [
+     0,
+     1.655,
+     -0.03
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_captain",
+   "slot": "hat",
+   "name": "Captain's Cap",
+   "joke": "Nobody checked.",
+   "hint": "Sail to the farm island and moor there.",
+   "wear": {
+    "pack": "farm_hats",
+    "mesh": "sea_cap",
+    "at": [
+     0,
+     1.608,
+     0.012
+    ],
+    "k": 1.14,
+    "turn": [
+     19,
+     0,
+     4
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_straw",
+   "slot": "hat",
+   "name": "Straw Hat",
+   "joke": "Made of field.",
+   "hint": "Draw something nice in the wheat on the farm island.",
+   "wear": {
+    "pack": "farm_hats",
+    "mesh": "straw_hat",
+    "at": [
+     0,
+     1.648,
+     -0.03
+    ],
+    "k": 1.14,
+    "turn": [
+     9,
+     0,
+     -3
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_rice",
+   "slot": "hat",
+   "name": "Hat for Serious Science",
+   "joke": "Doubles as an umbrella. And a boat.",
+   "hint": "Lick one of everything on the jungle island, for science.",
+   "wear": {
+    "pack": "jungle_hats",
+    "mesh": "rice_hat",
+    "at": [
+     0,
+     1.475,
+     -0.01
+    ],
+    "k": 0.8,
+    "turn": [
+     -7,
+     0,
+     3
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_turban",
+   "slot": "hat",
+   "name": "The Big Turban",
+   "joke": "There is room in there for a sandwich.",
+   "hint": "Somebody on the jungle island has three dirty elephants.",
+   "wear": {
+    "pack": "jungle_hats",
+    "mesh": "turban",
+    "at": [
+     0,
+     1.535,
+     -0.01
+    ],
+    "k": 1.0,
+    "turn": [
+     4,
+     0,
+     0
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_crown",
+   "slot": "hat",
+   "name": "The King's Spare Crown",
+   "joke": "He has another one. It is smaller.",
+   "hint": "Finish the King's Regatta. Bring a hippo.",
+   "wear": {
+    "pack": "jungle_hats",
+    "mesh": "crown",
+    "at": [
+     0,
+     1.6,
+     -0.02
+    ],
+    "k": 1.0,
+    "turn": [
+     8,
+     0,
+     -5
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_lampshade",
+   "slot": "hat",
+   "name": "The Lampshade",
+   "joke": "Every party has one person. Now it is you.",
+   "hint": "Somebody under the town has lost six things.",
+   "wear": {
+    "pack": "lost",
+    "mesh": "lampshade",
+    "at": [
+     0,
+     1.43,
+     -0.01
+    ],
+    "k": 0.98,
+    "turn": [
+     -5,
+     0,
+     4
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_headlight",
+   "slot": "hat",
+   "name": "Head Light",
+   "joke": "There is somebody at home after all.",
+   "hint": "After dark there is something on the grass round your house.",
+   "wear": {
+    "pack": "lost",
+    "mesh": "barn_lamp",
+    "bone": "head",
+    "k": 0.92,
+    "at": [
+     0.0,
+     1.745,
+     -0.05
+    ],
+    "turn": [
+     -80,
+     0,
+     0
+    ],
+    "light": [
+     5.0,
+     17.0,
+     40.0,
+     -0.02,
+     0.24,
+     0.34,
+     15.0
+    ]
+   }
+  },
+  {
+   "id": "hat_whale",
+   "slot": "hat",
+   "name": "Mildred, but Small",
+   "joke": "She weighs eleven tons less than she looks.",
+   "hint": "Something large in the bay has a cold.",
+   "wear": {
+    "beast": "whale",
+    "pack": "animals",
+    "mesh": "whale",
+    "bone": "head",
+    "k": 0.05,
+    "at": [
+     0,
+     1.735,
+     -0.02
+    ]
+   }
+  },
+  {
+   "id": "hat_parcel",
+   "slot": "hat",
+   "name": "Return to Sender",
+   "joke": "Nobody was in.",
+   "hint": "Bring the post round, on the seafront. It goes on your head.",
+   "wear": {
+    "pack": "level",
+    "mesh": "parcel",
+    "at": [
+     0,
+     1.665,
+     -0.01
+    ],
+    "k": 0.52,
+    "turn": [
+     -4,
+     18,
+     5
+    ],
+    "bone": "head",
+    "also": [
+     [
+      "parcel_lid",
+      0.54
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hat_lure",
+   "slot": "hat",
+   "name": "Dinner Light",
+   "joke": "It hangs just out of reach. That is the idea.",
+   "hint": "Somebody very large has one to spare, out past the buoys.",
+   "wear": {
+    "kind": "lure",
+    "bone": "head"
+   }
+  },
+  {
+   "id": "face_carrot",
+   "slot": "face",
+   "name": "Carrot Nose",
+   "joke": "It was going spare. Do not ask him about it.",
+   "hint": "In winter, or whenever you switch the snow on, build somebody out of snow.",
+   "wear": {
+    "kind": "carrot",
+    "bone": "head",
+    "at": [
+     0,
+     1.5,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": "face_beard",
+   "slot": "face",
+   "name": "The Captain's Other Beard",
+   "joke": "It has been to sea. It has been in worse.",
+   "hint": "Somebody is sending letters by sea. There are six.",
+   "wear": {
+    "kind": "beard",
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_teacup",
+   "slot": "hat",
+   "name": "Doreen's Best Cup",
+   "joke": "Please do not nod.",
+   "hint": "Twenty gold rings, in a very long pipe.",
+   "wear": {
+    "pack": "lost",
+    "mesh": "teacup_hat",
+    "at": [
+     0,
+     1.588,
+     -0.01
+    ],
+    "k": 0.92,
+    "turn": [
+     -3,
+     25,
+     3
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_laurel",
+   "slot": "hat",
+   "name": "The Laurels",
+   "joke": "One may rest on them. They prickle.",
+   "hint": "Shove somebody out of the ring behind the house. It takes two.",
+   "wear": {
+    "pack": "prizes",
+    "mesh": "laurel",
+    "at": [
+     0,
+     1.5,
+     -0.02
+    ],
+    "k": 1.14,
+    "turn": [
+     -8,
+     0,
+     3
+    ],
+    "bone": "head"
+   }
+  },
+  {
+   "id": "hat_fleece",
+   "slot": "hair",
+   "name": "Sheep Hair",
+   "joke": "Warm. Slightly damp. Smells of field.",
+   "hint": "Help Colin to sleep, on the farm island.",
+   "wear": {
+    "kind": "wool",
+    "bone": "head"
+   }
+  },
+  {
+   "id": "wig_plait",
+   "slot": "hair",
+   "name": "The Plait",
+   "joke": "It goes left when you go right.",
+   "hint": "Up by the windmill.",
+   "wear": {
+    "pack": "wigs",
+    "mesh": "wig_plait",
+    "at": [
+     0,
+     1.505,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "wig_tail",
+   "slot": "hair",
+   "name": "Ponytail",
+   "joke": "No ponies were involved.",
+   "hint": "Behind the barn on the farm island.",
+   "wear": {
+    "pack": "wigs",
+    "mesh": "wig_tail",
+    "at": [
+     0,
+     1.505,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "wig_long",
+   "slot": "hair",
+   "name": "Hair Down to Here",
+   "joke": "And a bit further.",
+   "hint": "On the little beach of the farm island.",
+   "wear": {
+    "pack": "wigs",
+    "mesh": "wig_long",
+    "at": [
+     0,
+     1.505,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "wig_bob",
+   "slot": "hair",
+   "name": "Very Blue Bob",
+   "joke": "It matches your legs.",
+   "hint": "Where the vines grow, on the farm island.",
+   "wear": {
+    "pack": "wigs",
+    "mesh": "wig_bob",
+    "at": [
+     0,
+     1.505,
+     0
+    ],
+    "k": 1.0,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "face_shades",
+   "slot": "face",
+   "name": "Very Cool Shades",
+   "joke": "The sun has asked for its light back.",
+   "hint": "On the seafront, by the last palm.",
+   "wear": {
+    "pack": "things",
+    "mesh": "shades",
+    "at": [
+     0,
+     1.452,
+     -0.008
+    ],
+    "k": 3.35,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "face_specs",
+   "slot": "face",
+   "name": "Somebody Else's Glasses",
+   "joke": "Everything is slightly larger and much more serious.",
+   "hint": "In a pipe room, somewhere under the town.",
+   "wear": {
+    "pack": "turtle_things",
+    "mesh": "glasses",
+    "at": [
+     0,
+     0.004,
+     -0.262
+    ],
+    "k": 1.2,
+    "bone": "head"
+   }
+  },
+  {
+   "id": "top_red",
+   "slot": "top",
+   "name": "The Special Red Top",
+   "joke": "Nobody knows why it is special. It just is.",
+   "hint": "Yours from the start.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 1,
+     "base": [
+      0.46,
+      0.002,
+      0.01
+     ],
+     "trim": [
+      0.32,
+      0.001,
+      0.008
+     ]
+    }
+   }
+  },
+  {
+   "id": "top_sailor",
+   "slot": "top",
+   "name": "Stripes for the Sea",
+   "joke": "You can only wear it on boats. (You can wear it anywhere.)",
+   "hint": "At the very top of the ship.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 4,
+     "base": [
+      0.82,
+      0.84,
+      0.86
+     ],
+     "trim": [
+      0.02,
+      0.06,
+      0.26
+     ]
+    }
+   }
+  },
+  {
+   "id": "top_bather",
+   "slot": "top",
+   "name": "Bathing Costume, Top Half",
+   "joke": "Waterproof, as far as anybody knows.",
+   "hint": "In and out again within a minute and a half, out past the buoys.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 4,
+     "base": [
+      0.86,
+      0.83,
+      0.76
+     ],
+     "trim": [
+      0.66,
+      0.04,
+      0.06
+     ]
+    }
+   }
+  },
+  {
+   "id": "top_cow",
+   "slot": "top",
+   "name": "Cow Top",
+   "joke": "The other cows are not sure about you.",
+   "hint": "Ride a cow, a pig, a sheep and a donkey.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_cattle_black_and_white.webp"
+    }
+   }
+  },
+  {
+   "id": "top_zebra",
+   "slot": "top",
+   "name": "Pyjamas, Top Half",
+   "joke": "You can wear them all day. Zebras do.",
+   "hint": "Under a very fat tree on the jungle island.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_zebra.webp",
+     "rect": [
+      0.12,
+      0.08,
+      0.34,
+      0.3
+     ],
+     "fit": [
+      0.463,
+      0.844
+     ]
+    }
+   }
+  },
+  {
+   "id": "top_tiger",
+   "slot": "top",
+   "name": "Tiger Top",
+   "joke": "Grr. But politely.",
+   "hint": "Behind the old hall in the jungle.",
+   "wear": {
+    "skin": "top_red",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_tiger.webp",
+     "rect": [
+      0.09,
+      0.012,
+      0.24,
+      0.21
+     ],
+     "fit": [
+      0.58,
+      1.06
+     ]
+    }
+   }
+  },
+  {
+   "id": "bot_green",
+   "slot": "bottom",
+   "name": "Green Shorts, Blue Stripes",
+   "joke": "The stripes make you faster. (They do not.)",
+   "hint": "Yours from the start.",
+   "wear": {
+    "skin": "bot_green",
+    "cloth": {
+     "kind": 2,
+     "base": [
+      0.07,
+      0.42,
+      0.1
+     ],
+     "trim": [
+      0.04,
+      0.2,
+      0.85
+     ]
+    }
+   }
+  },
+  {
+   "id": "bot_cow",
+   "slot": "bottom",
+   "name": "Cow Shorts",
+   "joke": "Moo, but for legs.",
+   "hint": "Round the back of the dairy, on the farm island.",
+   "wear": {
+    "skin": "bot_green",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_cattle_black_and_white.webp"
+    }
+   }
+  },
+  {
+   "id": "bot_zebra",
+   "slot": "bottom",
+   "name": "Pyjamas, Bottom Half",
+   "joke": "Now nobody can find you in a herd.",
+   "hint": "At the foot of the lighthouse.",
+   "wear": {
+    "skin": "bot_green",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_zebra.webp",
+     "rect": [
+      0.13,
+      0.44,
+      0.29,
+      0.27
+     ],
+     "fit": [
+      0.463,
+      0.844
+     ]
+    }
+   }
+  },
+  {
+   "id": "bot_giraffe",
+   "slot": "bottom",
+   "name": "Giraffe Shorts",
+   "joke": "Very short, for a giraffe.",
+   "hint": "By the wreck on the jungle beach.",
+   "wear": {
+    "skin": "bot_green",
+    "cloth": {
+     "kind": 3,
+     "base": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "trim": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "picture": "res://assets/animals/textures/animal_giraffe.webp",
+     "rect": [
+      0.07,
+      0.32,
+      0.26,
+      0.32
+     ],
+     "fit": [
+      0.536,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "shoe_trainer",
+   "slot": "shoes",
+   "name": "Enormous Trainers",
+   "joke": "Size: yes.",
+   "hint": "Somebody left them in the café.",
+   "wear": {
+    "pack": "things",
+    "mesh": "trainer",
+    "k": 1.5,
+    "pair": true
+   }
+  },
+  {
+   "id": "shoes_rabbit",
+   "slot": "shoes",
+   "name": "Rabbit Slippers",
+   "joke": "Very warm. They are also looking at you.",
+   "hint": "Your house is rather empty. Bring home eight different things.",
+   "wear": {
+    "beast": "rabbit",
+    "pack": "animals",
+    "mesh": "rabbit",
+    "pair": true,
+    "k": 1.1,
+    "yaw": 0,
+    "sole": [
+     0,
+     -0.1,
+     0.13
+    ]
+   }
+  },
+  {
+   "id": "hand_sword",
+   "slot": "hand",
+   "name": "Foam Sword",
+   "joke": "Goes boing. Defeats nobody.",
+   "hint": "At the end of the headland, by the fence.",
+   "wear": {
+    "pack": "toys",
+    "mesh": "sword",
+    "bone": "handR"
+   }
+  },
+  {
+   "id": "hand_blaster",
+   "slot": "hand",
+   "name": "Bubble Blaster",
+   "joke": "Fires bubbles, if it feels like it.",
+   "hint": "At the far end of the seafront.",
+   "wear": {
+    "pack": "toys",
+    "mesh": "blaster",
+    "bone": "handR"
+   }
+  },
+  {
+   "id": "ex_ring",
+   "slot": "extra",
+   "name": "Rubber Ring",
+   "joke": "For emergencies, puddles and soup.",
+   "hint": "On the beach, near the water.",
+   "wear": {
+    "pack": "toys",
+    "mesh": "ring",
+    "at": [
+     0,
+     0.9,
+     0
+    ],
+    "bone": "spine"
+   }
+  },
+  {
+   "id": "ex_shell",
+   "slot": "extra",
+   "name": "A Spare Shell",
+   "joke": "In case you need to be at home in a hurry.",
+   "hint": "At the dark end of a short tunnel, under the town.",
+   "wear": {
+    "pack": "turtle_things",
+    "mesh": "shell",
+    "at": [
+     0,
+     0.36,
+     -0.055
+    ],
+    "k": 0.92,
+    "bone": "chest"
+   }
+  },
+  {
+   "id": "ex_bow",
+   "slot": "extra",
+   "name": "Emergency Bow Tie",
+   "joke": "For when it suddenly gets formal.",
+   "hint": "Somewhere among a great many columns.",
+   "wear": {
+    "pack": "turtle_things",
+    "mesh": "bow",
+    "at": [
+     0,
+     -0.2383,
+     -0.2828
+    ],
+    "k": 1.45,
+    "bone": "chest"
+   }
+  },
+  {
+   "id": "ex_scarf",
+   "slot": "extra",
+   "name": "Extremely Long Scarf",
+   "joke": "It arrives a little after you do.",
+   "hint": "Go once round the houses, through the golden rings. They start by the square.",
+   "wear": {
+    "kind": "scarf",
+    "bone": "neck"
+   }
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "id": "ocean",
+ "title": "Deep Ocean Encounter",
+ "entry": "res://expansions/ocean/OceanEncounter.tscn",
+ "units": "metres, Y up, seconds",
+ "creature": {
+  "id": "ocean.creature.enormouth",
+  "name": "Enormouth",
+  "length_m": 32.9,
+  "about": "An old whale with a lantern on a ship's pole, rocks on its back and a lifebuoy round its fin. Always hungry, never satisfied, not dangerous."
+ },
+ "phases": [
+  {
+   "id": "off",
+   "about": "No host connected."
+  },
+  {
+   "id": "calm",
+   "about": "Watching. Nothing to see."
+  },
+  {
+   "id": "glimmer",
+   "about": "First sign: a warm light and a faint shape circle in the deep."
+  },
+  {
+   "id": "fin",
+   "about": "A fin with a lifebuoy round it circles the swimmer and leaves a wake."
+  },
+  {
+   "id": "hush",
+   "about": "The fin goes under. A huge shape comes straight at the swimmer from ahead, bubbles rise."
+  },
+  {
+   "id": "rise",
+   "about": "Point of no return. The player is locked, the sea swells, the creature comes up."
+  },
+  {
+   "id": "gulp",
+   "about": "The player is inside. The lump travels down the throat."
+  },
+  {
+   "id": "dark",
+   "about": "The picture is closed. The player is moved to the safe place here."
+  },
+  {
+   "id": "spit",
+   "about": "Off the beach the creature comes up again and spits everybody out."
+  },
+  {
+   "id": "ashore",
+   "about": "The player has landed and gets up."
+  },
+  {
+   "id": "rest",
+   "about": "Everything has been given back. Cooldown, and maybe a farewell wave out at sea."
+  }
+ ],
+ "signals": {
+  "phase_changed": "(phase: StringName)",
+  "dread_changed": "(amount: float) 0 nothing, 1 it is coming up",
+  "cue": "(id: StringName, at: Vector3, strength: float) silent hook, see cues",
+  "committed": "(player: Node3D) the player is locked from here on",
+  "swallowed": "(player: Node3D)",
+  "washed_ashore": "(player: Node3D, at: Transform3D)",
+  "finished": "(result: Dictionary) once per committed encounter, after everything has been given back",
+  "cancelled": "(reason: StringName) the signs ended without an encounter"
+ },
+ "cues": [
+  {
+   "id": "ocean.cue.glimmer",
+   "when": "first light in the deep",
+   "caption": "(Something glows far below.)"
+  },
+  {
+   "id": "ocean.cue.fin",
+   "when": "the fin comes up",
+   "caption": "(A very big fin. With a lifebuoy on it?)"
+  },
+  {
+   "id": "ocean.cue.hush",
+   "when": "the fin goes under, the shape turns towards the swimmer",
+   "caption": "(It goes quiet. Too quiet.)"
+  },
+  {
+   "id": "ocean.cue.sigh",
+   "when": "the signs end because the swimmer got away",
+   "caption": "(A disappointed sigh from the deep.)"
+  },
+  {
+   "id": "ocean.cue.rise",
+   "when": "the sea begins to swell",
+   "caption": "(Deep rumble.)"
+  },
+  {
+   "id": "ocean.cue.breach",
+   "when": "the snout breaks the surface",
+   "caption": "(Enormous splash!)"
+  },
+  {
+   "id": "ocean.cue.hello",
+   "when": "it notices the guest on its tongue",
+   "caption": "(Curious hum.)"
+  },
+  {
+   "id": "ocean.cue.chomp",
+   "when": "the lips close",
+   "caption": "(Chomp. Two legs stick out.)"
+  },
+  {
+   "id": "ocean.cue.slurp",
+   "when": "the legs go in",
+   "caption": "(Slurp!)"
+  },
+  {
+   "id": "ocean.cue.gulp",
+   "when": "the lump travels down",
+   "caption": "(Gulp.)"
+  },
+  {
+   "id": "ocean.cue.queasy",
+   "when": "it does not like the taste and turns green",
+   "caption": "(Worried tummy rumble.)"
+  },
+  {
+   "id": "ocean.cue.dive",
+   "when": "it goes under again",
+   "caption": "(Splash!)"
+  },
+  {
+   "id": "ocean.cue.inside",
+   "when": "the picture is closed",
+   "caption": "(Blub. Blub. Blub.)"
+  },
+  {
+   "id": "ocean.cue.surface",
+   "when": "it comes up off the beach",
+   "caption": "(Splash!)"
+  },
+  {
+   "id": "ocean.cue.spit",
+   "when": "everybody is spat out",
+   "caption": "(Ptoooey!)"
+  },
+  {
+   "id": "ocean.cue.splashdown",
+   "when": "the player lands",
+   "caption": "(Splat.)"
+  },
+  {
+   "id": "ocean.cue.plop",
+   "when": "a companion or the prop lands",
+   "caption": "(Plop.)"
+  },
+  {
+   "id": "ocean.cue.goodbye",
+   "when": "it waves",
+   "caption": "(A friendly honk.)"
+  }
+ ],
+ "poses": [
+  {
+   "id": "startled",
+   "when": "the sea swells under the swimmer"
+  },
+  {
+   "id": "ride",
+   "when": "sitting on the tongue, looking around"
+  },
+  {
+   "id": "stuck",
+   "when": "head first between the lips, legs kicking"
+  },
+  {
+   "id": "fly",
+   "when": "spinning through the air"
+  },
+  {
+   "id": "flop",
+   "when": "on the back in the shallows, then getting up"
+  },
+  {
+   "id": "",
+   "when": "over: back to normal"
+  }
+ ],
+ "contract": {
+  "required": {
+   "player": "Node3D. Origin at the feet.",
+   "water": "func(at: Vector3) -> Dictionary with zone (\"deep\", \"shallow\", \"land\") and level; depth and offshore in metres if known",
+   "is_swimming": "func() -> bool",
+   "safe_transform": "func() -> Transform3D, or an Array of them, best first",
+   "set_locked": "func(on: bool) -> void",
+   "release_grab": "func() -> Node3D or null: let go, and say what it was"
+  },
+  "optional": {
+   "vehicle": "func() -> Variant: anything that is not null or false while riding, driving or on a ferry",
+   "busy": "func() -> bool: menu, dialogue, other scripted scene",
+   "held": "func() -> Node3D or null",
+   "companions": "func() -> Array of Node3D that travel along",
+   "place_player": "func(at: Transform3D) -> void: the game's own teleport, called once at the end",
+   "pose": "func(id: StringName) -> void: see poses",
+   "camera_snap": "func() -> void: bring the game's camera to the player without gliding",
+   "camera": "func() -> Camera3D, if it is not the current one of the player's viewport",
+   "prepare_destination": "func(at: Transform3D) -> bool: load the place, return true when ready; asked every physics tick while the picture is closed"
+  }
+ },
+ "cancel_reasons": [
+  "retreated",
+  "left_water",
+  "blocked",
+  "disabled",
+  "host"
+ ],
+ "outcomes": [
+  "washed_ashore",
+  "skipped",
+  "aborted"
+ ],
+ "blockers": [
+  "no_host",
+  "disabled",
+  "not_swimming",
+  "not_deep",
+  "too_shallow",
+  "too_close_to_shore",
+  "in_vehicle",
+  "busy",
+  "cooldown",
+  "needs_shore_visit",
+  "no_room"
+ ],
+ "quality": [
+  "low",
+  "medium",
+  "high",
+  "ultra"
+ ],
+ "state": {
+  "version": 1,
+  "keys": [
+   "version",
+   "swallowed",
+   "escaped"
+  ],
+  "about": "Counters for the host to keep or ignore. The module writes nothing to disk."
+ },
+ "defaults": {
+  "enabled": true,
+  "min_depth": 7.0,
+  "min_offshore": 45.0,
+  "settle_seconds": 4.0,
+  "omen_seconds": 16.0,
+  "retreat_distance": 8.0,
+  "clear_radius": 17.0,
+  "obstacle_mask": 1,
+  "cooldown_seconds": 150.0,
+  "retreat_cooldown": 10.0,
+  "must_touch_shore": true,
+  "creature_scale": 1.0,
+  "quick_repeats": true,
+  "use_own_camera": true,
+  "freeze_player": true,
+  "player_height": 1.7,
+  "player_faces": 0,
+  "wash_prop_ashore": true,
+  "camera_shake": 0.6,
+  "destination_timeout": 6.0,
+  "quality": 2,
+  "water_color": [
+   0.016,
+   0.105,
+   0.135
+  ],
+  "foam_color": [
+   0.93,
+   0.97,
+   0.98
+  ]
+ }
+}

@@ -1,0 +1,432 @@
+{
+  "repo": "https://github.com/microsoft/fluentui-emoji",
+  "commit": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+  "license": "MIT",
+  "modification": "alpha crop, uniform resize to 60px within transparent 64px canvas; two-player icon assembles two copies of the same Person pictogram",
+  "assets": [
+    {
+      "output": "assets/ui/menu/back.png",
+      "upstream": "assets/Left arrow/3D/left_arrow_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Left%20arrow/3D/left_arrow_3d.png",
+      "git_blob_sha1": "2a931e266f5e4c84de0a98b7ca6d8fbf93cfc633",
+      "upstream_sha256": "67a377760bb0dbc7b4a25fe5298125c59a11c43167d21052cb3d64c6701badd4",
+      "output_sha256": "896f5ca1c99e511742b84c4f85433f2e581de8c5684097dc69765eb16863bf1c"
+    },
+    {
+      "output": "assets/ui/menu/bottom.png",
+      "upstream": "assets/Jeans/3D/jeans_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Jeans/3D/jeans_3d.png",
+      "git_blob_sha1": "7c90e65d50c6d44bc4592f8c669cbdd58ab7eaaa",
+      "upstream_sha256": "fee54f83199aaefcd30b7cd61c835c4d0bce21b00a99ec82eb0c30801129aeba",
+      "output_sha256": "383155f782e6f9d566b34bfd6264b23d919bacb8522f435eac3cc3a60cd84177"
+    },
+    {
+      "output": "assets/ui/menu/camera.png",
+      "upstream": "assets/Camera/3D/camera_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Camera/3D/camera_3d.png",
+      "git_blob_sha1": "faebeae53897be971d1fcd8816f89cc5405bb58d",
+      "upstream_sha256": "1b16f78a3feb212e66c0263b81d651347d702383e4a23f6e0211f83c79d3c7e3",
+      "output_sha256": "776cd299e5e3dbed93aad014898324aaf0b0326c52200a672830cb1c5e14ca50"
+    },
+    {
+      "output": "assets/ui/menu/credits.png",
+      "upstream": "assets/Open book/3D/open_book_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Open%20book/3D/open_book_3d.png",
+      "git_blob_sha1": "c6dd371d9568bda4b93a54e0abb32e87ca85368c",
+      "upstream_sha256": "c6b7de9724d8ca47f900238d8cb34c2ac7346a12c8cea91c176b30f8a39d628d",
+      "output_sha256": "6411f9f74e255eb3d38f9e91147a7843ff31a354fb3ffba2c5afc7512c46abc3"
+    },
+    {
+      "output": "assets/ui/menu/display.png",
+      "upstream": "assets/Desktop computer/3D/desktop_computer_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Desktop%20computer/3D/desktop_computer_3d.png",
+      "git_blob_sha1": "85e92a02c0f34bbc1140abca852e7cb57b7ee7da",
+      "upstream_sha256": "f0ec12ccf1e9a2ff83f95cd8ba85e357e401d8dcdbc6bae596d23d77be7f74da",
+      "output_sha256": "132b60efbfb859d5fa351cf19c8b8d2690e6107b2b4290deec3e9566ff9b8abe"
+    },
+    {
+      "output": "assets/ui/menu/edges.png",
+      "upstream": "assets/Triangular ruler/3D/triangular_ruler_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Triangular%20ruler/3D/triangular_ruler_3d.png",
+      "git_blob_sha1": "f9d5b459d046a543de10a6d90c076ea96aa8e9cb",
+      "upstream_sha256": "bc8b0d817f35fc9319cff3056b313dc854e924407e8b888cd5fe2223f51ec7bc",
+      "output_sha256": "cab8cecc1372fedac67a421ad933cfa7c4a4215436f50c8c1479ea7b429bd53a"
+    },
+    {
+      "output": "assets/ui/menu/exit.png",
+      "upstream": "assets/Door/3D/door_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Door/3D/door_3d.png",
+      "git_blob_sha1": "e49fcc1718016f1047f6d994cca59f22a4cc8288",
+      "upstream_sha256": "4c00d6d74d289a4e8689087eb809ab724bcde422b12a800e23a926dff2a657c8",
+      "output_sha256": "4b520c1f21aea0c9b981242d4bee3aa72c8de20a45f502b2d1b5c41892b0d494"
+    },
+    {
+      "output": "assets/ui/menu/extra.png",
+      "upstream": "assets/Star/3D/star_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Star/3D/star_3d.png",
+      "git_blob_sha1": "fd68271baeaa778ad87379f551f04413d40200eb",
+      "upstream_sha256": "b935cdf502b69054bc2b08e7ba4e4eaba6499564a2041dd77d6291e21bf8cfe8",
+      "output_sha256": "9bb4cd89e86a745f94ff97f3085304ec2d8052c14aec5d4dd45df0e1bb88f2b5"
+    },
+    {
+      "output": "assets/ui/menu/face.png",
+      "upstream": "assets/Glasses/3D/glasses_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Glasses/3D/glasses_3d.png",
+      "git_blob_sha1": "12158917f13993b7a033a0b6b3c9a8f88f431de5",
+      "upstream_sha256": "10a5cfe48753130cf73ec5248d2fdec3199d768124ba3eed52db2c8804e97497",
+      "output_sha256": "702885ba3155273ad67209e0947685f38feb7d78830e4bf289a0aae89ec5152c"
+    },
+    {
+      "output": "assets/ui/menu/forest.png",
+      "upstream": "assets/Evergreen tree/3D/evergreen_tree_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Evergreen%20tree/3D/evergreen_tree_3d.png",
+      "git_blob_sha1": "43de7f08df95b2bc7a302a248e83a450b33e0908",
+      "upstream_sha256": "4a510cfc89722a73bbb79e2148ae0719a49bdc62eb67bccc0f9b475e354f87f2",
+      "output_sha256": "a5d6fc6eb7fa8077a8dd3d8c7e7288db8d0572d4e361cf81f1a44b4d4bd74da1"
+    },
+    {
+      "output": "assets/ui/menu/fullscreen.png",
+      "upstream": "assets/Up-right arrow/3D/up-right_arrow_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Up-right%20arrow/3D/up-right_arrow_3d.png",
+      "git_blob_sha1": "606c7ad8e34cbd131c71c9540137b3e4112a764a",
+      "upstream_sha256": "d7791bf00e122c2d0d83efa7700857e04a75256658e393ef943bc8f00e795754",
+      "output_sha256": "f84ba58adfa6aa936796fa73fe48e02dc527c11267c4326b8607909f291b211c"
+    },
+    {
+      "output": "assets/ui/menu/goat.png",
+      "upstream": "assets/Goat/3D/goat_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Goat/3D/goat_3d.png",
+      "git_blob_sha1": "8e3b4c80aadd774914f2867352e37ea26b1e78f4",
+      "upstream_sha256": "eaefcf17760065c1c208018e06c0860f920b045cd418538330a5f80d51b0940a",
+      "output_sha256": "f27f8a9464a93cef0d8e04d6797398bbe4330e83f547632c975847eb316d36e6"
+    },
+    {
+      "output": "assets/ui/menu/hair.png",
+      "upstream": "assets/Hair pick/3D/hair_pick_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hair%20pick/3D/hair_pick_3d.png",
+      "git_blob_sha1": "d50e0eb732db17ae221cdfe1d6eae8f20fa7f6d7",
+      "upstream_sha256": "9c9c36d70356eb6cfbd5d42c26684f8bad944709704503dc0324ad89912b3461",
+      "output_sha256": "814d03f155d0f494a471409ad7e5fd035d0a74617947edb2af91d98bd64be954"
+    },
+    {
+      "output": "assets/ui/menu/hand.png",
+      "upstream": "assets/Raised hand/Default/3D/raised_hand_3d_default.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Raised%20hand/Default/3D/raised_hand_3d_default.png",
+      "git_blob_sha1": "743ea692ddbcd8efa047b2c13bb75f3d367d47a0",
+      "upstream_sha256": "70a05b72094c836ffc45fce31b551cb939daecf36526ad745f844fa7bc98f2ff",
+      "output_sha256": "2cf0425eed52f123487073b3e25125a09d163763536a1f125a11831dd4feb190"
+    },
+    {
+      "output": "assets/ui/menu/hat.png",
+      "upstream": "assets/Billed cap/3D/billed_cap_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Billed%20cap/3D/billed_cap_3d.png",
+      "git_blob_sha1": "3d3b09124a3c3477296377d00759159a2f6dbf17",
+      "upstream_sha256": "c0bca67c099cd4199af0eeeebfae76721d96f84353b0020e9cd76438d6f69909",
+      "output_sha256": "fa306ca2c9b9daa5ba40eabfad88242307b7dd33ae042629c7cab2f6e7cb7580"
+    },
+    {
+      "output": "assets/ui/menu/home.png",
+      "upstream": "assets/House/3D/house_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/House/3D/house_3d.png",
+      "git_blob_sha1": "e2885c46c3758d0bcaeaed29e1bb95829bebff80",
+      "upstream_sha256": "0279b073321551b55c86a10dc2fff5bf66c8dec895672004da43482c5a1de87c",
+      "output_sha256": "a4a375c5c2f59fc049e1600e868ec71bbae27e111cf8b52d53c8d2f6b61d372e"
+    },
+    {
+      "output": "assets/ui/menu/import.png",
+      "upstream": "assets/Inbox tray/3D/inbox_tray_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Inbox%20tray/3D/inbox_tray_3d.png",
+      "git_blob_sha1": "146a705d7ac4fb457f58ea335d35ceb638f1016f",
+      "upstream_sha256": "a2b6a259ec8cc69aba97b26bbe1c82ee6e96f43ecec27811972b0e0a4215d55c",
+      "output_sha256": "d826975a28e3a04c9ac302f4f98cd5d5d92a2d51a8f3c80c65df172622626006"
+    },
+    {
+      "output": "assets/ui/menu/music.png",
+      "upstream": "assets/Guitar/3D/guitar_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Guitar/3D/guitar_3d.png",
+      "git_blob_sha1": "2f8ff1fe6a2b411e1c5a68adc776aee27f0d0d50",
+      "upstream_sha256": "a993e9066855f890c1c89eaa0295e75fbc5a1accb17db41fcb3b05c888fb9b27",
+      "output_sha256": "5fa1dd1f609a91a5af7d9cad8a9193146bef7500750df4a1cce3ccafa6fc11fb"
+    },
+    {
+      "output": "assets/ui/menu/no.png",
+      "upstream": "assets/Cross mark/3D/cross_mark_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cross%20mark/3D/cross_mark_3d.png",
+      "git_blob_sha1": "8a5965e35511d09e5004d0263bd467335e25c8ea",
+      "upstream_sha256": "2753b89dcd790c7f25fa3c5fd5641821860257364163abd87a2f57bb268466b9",
+      "output_sha256": "661512918699ec6a1c71007634cea2e4f9e5bfecfd32b1279fa26e6f22be1ce8"
+    },
+    {
+      "output": "assets/ui/menu/one.png",
+      "upstream": "assets/Person/Default/3D/person_3d_default.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Person/Default/3D/person_3d_default.png",
+      "git_blob_sha1": "c5a9b55b7813e71ce46cdb6e03a404df1d54fd18",
+      "upstream_sha256": "0ce6392580dfdcc87567302da8f74639bce9898f1e440c6cd9f846723d6c68f6",
+      "output_sha256": "f263c67f664c23065b56778194431e3d9c16bb061fa3f3dff5237ef94cb98cb7"
+    },
+    {
+      "output": "assets/ui/menu/paste.png",
+      "upstream": "assets/Clipboard/3D/clipboard_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Clipboard/3D/clipboard_3d.png",
+      "git_blob_sha1": "f9fa362409596d18739ea88715d603201e36c083",
+      "upstream_sha256": "cbe87f41d539362944c6a37aeb67387f118740eb1414377619dd8ed368a069a2",
+      "output_sha256": "179c2973c8f5d9afd28894f2320e1494716c3e79a2f569c9a23dad2b028b6e00"
+    },
+    {
+      "output": "assets/ui/menu/pet.png",
+      "upstream": "assets/Dog face/3D/dog_face_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Dog%20face/3D/dog_face_3d.png",
+      "git_blob_sha1": "2ecdd9549aa1419d4fcef2f3b016e1efda83271c",
+      "upstream_sha256": "7db4c311218a47053e490ec53e7b3995bb83246b0d6992e135868a5220bb32e7",
+      "output_sha256": "9f47efbeaa4d6bcaea4598ff789c7c4e2fa825d064923e4ec05845c7e437eb74"
+    },
+    {
+      "output": "assets/ui/menu/play.png",
+      "upstream": "assets/Play button/3D/play_button_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Play%20button/3D/play_button_3d.png",
+      "git_blob_sha1": "6903103e606750f9b1d3e1ff5e8b145ec0e41371",
+      "upstream_sha256": "0731d5e1ba56a3929bcd05526af88faa504440127e5f0d1d2956ebf7d2e4a114",
+      "output_sha256": "008c16675a5a78f38acf61ebfc9039fe0fe5cd0998acf030042d97ead931a087"
+    },
+    {
+      "output": "assets/ui/menu/quests.png",
+      "upstream": "assets/Clipboard/3D/clipboard_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Clipboard/3D/clipboard_3d.png",
+      "git_blob_sha1": "f9fa362409596d18739ea88715d603201e36c083",
+      "upstream_sha256": "cbe87f41d539362944c6a37aeb67387f118740eb1414377619dd8ed368a069a2",
+      "output_sha256": "179c2973c8f5d9afd28894f2320e1494716c3e79a2f569c9a23dad2b028b6e00"
+    },
+    {
+      "output": "assets/ui/menu/restart.png",
+      "upstream": "assets/Counterclockwise arrows button/3D/counterclockwise_arrows_button_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Counterclockwise%20arrows%20button/3D/counterclockwise_arrows_button_3d.png",
+      "git_blob_sha1": "f2cdad86b47bce4ba79936492e92fdf82b45a470",
+      "upstream_sha256": "f43c7b042dfef8a3a288e9ee54119caaca68f3b3a85493bfaf53abfa436d471c",
+      "output_sha256": "a3596101efd4ad87739c304fbf752d71d4e074ac654763048f4d9c78d40a0b5c"
+    },
+    {
+      "output": "assets/ui/menu/settings.png",
+      "upstream": "assets/Gear/3D/gear_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Gear/3D/gear_3d.png",
+      "git_blob_sha1": "050340b76c27fcd9b70dcbfc2b38320cd9474019",
+      "upstream_sha256": "415296d4fadabc2e0f6593143ea632948fef20a1cd73fbbc3dbda571f0421988",
+      "output_sha256": "63d5834a259a0cc225abd9165f05d854ddb653d7b12647fcd0d37610e04da9ab"
+    },
+    {
+      "output": "assets/ui/menu/shoes.png",
+      "upstream": "assets/Running shoe/3D/running_shoe_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Running%20shoe/3D/running_shoe_3d.png",
+      "git_blob_sha1": "964ea0f6698cd45241bbd84243bd02bac4de9969",
+      "upstream_sha256": "33cdf4673e2a909e096dd6301ba50903e0d3507429bb4bc8e219211a825ca2c6",
+      "output_sha256": "36e13a20330a422481a62769b33b8d1ad9275a5707d34951f60968326754ad67"
+    },
+    {
+      "output": "assets/ui/menu/snow.png",
+      "upstream": "assets/Snowflake/3D/snowflake_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Snowflake/3D/snowflake_3d.png",
+      "git_blob_sha1": "f080c72fc63075205abca069c142cb292a2ac8f5",
+      "upstream_sha256": "82f12779eb8658ebd4bae02c8136c4588bea55cdf60536d4d88f5eb530e7cb90",
+      "output_sha256": "db0932d05f4bc784c4b2b06dd68f3320cf0ca60fcdfcaff76c1d644549ab3763"
+    },
+    {
+      "output": "assets/ui/menu/sound.png",
+      "upstream": "assets/Speaker high volume/3D/speaker_high_volume_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Speaker%20high%20volume/3D/speaker_high_volume_3d.png",
+      "git_blob_sha1": "b25aaa91d65dd38dd80c7d84c5a5fdf1e192b047",
+      "upstream_sha256": "fd343b44a0fd2de6019a24a061d7954b2f9efcc6c2fc805895fec132e09beb71",
+      "output_sha256": "548ea1b7b75916d3ccbd19b1a958e53e61d4afe344d9298516033986a100a1c6"
+    },
+    {
+      "output": "assets/ui/menu/stick.png",
+      "upstream": "assets/Joystick/3D/joystick_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Joystick/3D/joystick_3d.png",
+      "git_blob_sha1": "fa970e874d414f6f9ff8f9167ca3ff98cc408fe9",
+      "upstream_sha256": "bd09340c1f65269351e469798f30124902785b128073d86e2c20e7945f56b3c2",
+      "output_sha256": "a297648a302cdadc4430342ff2b8a0cdddcf2e83d8ec8ebf5c53fb3b5d21ead6"
+    },
+    {
+      "output": "assets/ui/menu/sun.png",
+      "upstream": "assets/Sun/3D/sun_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sun/3D/sun_3d.png",
+      "git_blob_sha1": "26258a0cad2eca6886667a3294036850ccb55e0c",
+      "upstream_sha256": "c9bb15d03d4b1e6151d97e12119ac93bbd2bcb5e713a49c1fcfc11ece54caec1",
+      "output_sha256": "8a995ad7c189d1c904da28532bb82605214e18cc88bad340d46fcdbea5783c6b"
+    },
+    {
+      "output": "assets/ui/menu/swap.png",
+      "upstream": "assets/Left-right arrow/3D/left-right_arrow_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Left-right%20arrow/3D/left-right_arrow_3d.png",
+      "git_blob_sha1": "c9632ca265d01eca3f23ceeba38ae8e2351c85cd",
+      "upstream_sha256": "6571a8bbdd050759c000895577e44f44ac2635507afb1fc1b9f465e39c6c8838",
+      "output_sha256": "f47d8a5eb15c821918f33c7612596a2ef7e6cb7eca097edbb70c78c8eabbfc79"
+    },
+    {
+      "output": "assets/ui/menu/two.png",
+      "upstream": "assets/Person/Default/3D/person_3d_default.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Person/Default/3D/person_3d_default.png",
+      "git_blob_sha1": "c5a9b55b7813e71ce46cdb6e03a404df1d54fd18",
+      "upstream_sha256": "0ce6392580dfdcc87567302da8f74639bce9898f1e440c6cd9f846723d6c68f6",
+      "output_sha256": "dc964200c240f982b86b3f1fa7987b6d41f9d3e129be1f4a993eab84f220bcae"
+    },
+    {
+      "output": "assets/ui/menu/updown.png",
+      "upstream": "assets/Up-down arrow/3D/up-down_arrow_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Up-down%20arrow/3D/up-down_arrow_3d.png",
+      "git_blob_sha1": "336f34e1069436e9e2b400d9952ea7752b433b8a",
+      "upstream_sha256": "c87a422da5106a1b9ac03f41ba681a7eea62f6f89765c44754f63b1f7411fc2b",
+      "output_sha256": "811ae78a17384430beb2f962ebd0d2e4fa646312a0ff2de23b4c3c16777ba6ea"
+    },
+    {
+      "output": "assets/ui/menu/wardrobe.png",
+      "upstream": "assets/T-shirt/3D/t-shirt_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/T-shirt/3D/t-shirt_3d.png",
+      "git_blob_sha1": "125045354825109ea4ea706fe9f03aed244b1dfa",
+      "upstream_sha256": "e343973ae02fc0cb537413d0ddaf7bd45f41acf22854898321367567909375d7",
+      "output_sha256": "3d5ad1151de7b1775e1e22f47d7a67027329156b902dc218f5eeee42c07f8066"
+    },
+    {
+      "output": "assets/ui/menu/whale.png",
+      "upstream": "assets/Whale/3D/whale_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Whale/3D/whale_3d.png",
+      "git_blob_sha1": "6ce553c9160c2249051c03bcc556118ae1529254",
+      "upstream_sha256": "f5c6da4e8e26ffff443017efec37f881b41c81f08320488ffa62bcbd1031b9ce",
+      "output_sha256": "ef1d250261c2e72cc5c447719e18f95c4016f028778e56441f7f82de3b8f0244"
+    },
+    {
+      "output": "assets/ui/menu/yes.png",
+      "upstream": "assets/Check mark button/3D/check_mark_button_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Check%20mark%20button/3D/check_mark_button_3d.png",
+      "git_blob_sha1": "3690e97e5144aafcf7acd44c7dbb1b5fe4c51c00",
+      "upstream_sha256": "256e3dd950cf1705ab72511ab242472b4bd7db519aa402a6182c1aaf8c58def9",
+      "output_sha256": "d866e4ebc0b6baa3656f074b810b3ae310964c7e8dc31b903916dd283cb9f143"
+    },
+    {
+      "output": "assets/ui/style/body.png",
+      "upstream": "assets/Person standing/Default/3D/person_standing_3d_default.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Person%20standing/Default/3D/person_standing_3d_default.png",
+      "git_blob_sha1": "46f770a258dfcb9f4268e39eb8795b626d1c967a",
+      "upstream_sha256": "1388e0f9fe7fcb37caf52198c603b7f554ee1b9ded985ff35a300ca685064df1",
+      "output_sha256": "2374ce8d6439e344bac4e2baf849cf8dbfeff6615fb7a0d1894ade8f0eb22212"
+    },
+    {
+      "output": "assets/ui/style/bow.png",
+      "upstream": "assets/Ribbon/3D/ribbon_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Ribbon/3D/ribbon_3d.png",
+      "git_blob_sha1": "d4b637eba79acee40c7eb7f666b42c390b281156",
+      "upstream_sha256": "c2612db2b5070992a67c56667e8b80e8344112c28ef668cbd554962b5bb63b42",
+      "output_sha256": "f76aaa4f5cc7ea2e981fdd647130a8c529ac00072b808a0eb7390ee7b88f0817"
+    },
+    {
+      "output": "assets/ui/style/door.png",
+      "upstream": "assets/Door/3D/door_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Door/3D/door_3d.png",
+      "git_blob_sha1": "e49fcc1718016f1047f6d994cca59f22a4cc8288",
+      "upstream_sha256": "4c00d6d74d289a4e8689087eb809ab724bcde422b12a800e23a926dff2a657c8",
+      "output_sha256": "4b520c1f21aea0c9b981242d4bee3aa72c8de20a45f502b2d1b5c41892b0d494"
+    },
+    {
+      "output": "assets/ui/style/glasses.png",
+      "upstream": "assets/Glasses/3D/glasses_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Glasses/3D/glasses_3d.png",
+      "git_blob_sha1": "12158917f13993b7a033a0b6b3c9a8f88f431de5",
+      "upstream_sha256": "10a5cfe48753130cf73ec5248d2fdec3199d768124ba3eed52db2c8804e97497",
+      "output_sha256": "702885ba3155273ad67209e0947685f38feb7d78830e4bf289a0aae89ec5152c"
+    },
+    {
+      "output": "assets/ui/style/hair.png",
+      "upstream": "assets/Hair pick/3D/hair_pick_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hair%20pick/3D/hair_pick_3d.png",
+      "git_blob_sha1": "d50e0eb732db17ae221cdfe1d6eae8f20fa7f6d7",
+      "upstream_sha256": "9c9c36d70356eb6cfbd5d42c26684f8bad944709704503dc0324ad89912b3461",
+      "output_sha256": "814d03f155d0f494a471409ad7e5fd035d0a74617947edb2af91d98bd64be954"
+    },
+    {
+      "output": "assets/ui/style/hand.png",
+      "upstream": "assets/Raised hand/Default/3D/raised_hand_3d_default.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Raised%20hand/Default/3D/raised_hand_3d_default.png",
+      "git_blob_sha1": "743ea692ddbcd8efa047b2c13bb75f3d367d47a0",
+      "upstream_sha256": "70a05b72094c836ffc45fce31b551cb939daecf36526ad745f844fa7bc98f2ff",
+      "output_sha256": "2cf0425eed52f123487073b3e25125a09d163763536a1f125a11831dd4feb190"
+    },
+    {
+      "output": "assets/ui/style/hat.png",
+      "upstream": "assets/Billed cap/3D/billed_cap_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Billed%20cap/3D/billed_cap_3d.png",
+      "git_blob_sha1": "3d3b09124a3c3477296377d00759159a2f6dbf17",
+      "upstream_sha256": "c0bca67c099cd4199af0eeeebfae76721d96f84353b0020e9cd76438d6f69909",
+      "output_sha256": "fa306ca2c9b9daa5ba40eabfad88242307b7dd33ae042629c7cab2f6e7cb7580"
+    },
+    {
+      "output": "assets/ui/style/house.png",
+      "upstream": "assets/House/3D/house_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/House/3D/house_3d.png",
+      "git_blob_sha1": "e2885c46c3758d0bcaeaed29e1bb95829bebff80",
+      "upstream_sha256": "0279b073321551b55c86a10dc2fff5bf66c8dec895672004da43482c5a1de87c",
+      "output_sha256": "a4a375c5c2f59fc049e1600e868ec71bbae27e111cf8b52d53c8d2f6b61d372e"
+    },
+    {
+      "output": "assets/ui/style/lock.png",
+      "upstream": "assets/Locked/3D/locked_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Locked/3D/locked_3d.png",
+      "git_blob_sha1": "a2385a88190d1ace7b91d9a51f44db5ef09f2476",
+      "upstream_sha256": "8c8e9209b8420ac7caf8c94fde6586044d9b91e85728aaaf4b98c2482761ea16",
+      "output_sha256": "5b8f06d7dfedf6db12ea810d19e916a93f4beafa6dc043cb014cb48999e29c50"
+    },
+    {
+      "output": "assets/ui/style/original.png",
+      "upstream": "assets/Counterclockwise arrows button/3D/counterclockwise_arrows_button_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Counterclockwise%20arrows%20button/3D/counterclockwise_arrows_button_3d.png",
+      "git_blob_sha1": "f2cdad86b47bce4ba79936492e92fdf82b45a470",
+      "upstream_sha256": "f43c7b042dfef8a3a288e9ee54119caaca68f3b3a85493bfaf53abfa436d471c",
+      "output_sha256": "a3596101efd4ad87739c304fbf752d71d4e074ac654763048f4d9c78d40a0b5c"
+    },
+    {
+      "output": "assets/ui/style/paint.png",
+      "upstream": "assets/Artist palette/3D/artist_palette_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Artist%20palette/3D/artist_palette_3d.png",
+      "git_blob_sha1": "e815352eceedae82a58710c90c8e482a3dcb2526",
+      "upstream_sha256": "147e62f6523e7e923add4ed5497bf90982d22e04eb2e65ab916b743de2dbe1d2",
+      "output_sha256": "486308f7e6e124c7fab1460d4470d6cfb9aa76f2461773ff301a394dc0dc342e"
+    },
+    {
+      "output": "assets/ui/style/pet.png",
+      "upstream": "assets/Dog face/3D/dog_face_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Dog%20face/3D/dog_face_3d.png",
+      "git_blob_sha1": "2ecdd9549aa1419d4fcef2f3b016e1efda83271c",
+      "upstream_sha256": "7db4c311218a47053e490ec53e7b3995bb83246b0d6992e135868a5220bb32e7",
+      "output_sha256": "9f47efbeaa4d6bcaea4598ff789c7c4e2fa825d064923e4ec05845c7e437eb74"
+    },
+    {
+      "output": "assets/ui/style/roof.png",
+      "upstream": "assets/House with garden/3D/house_with_garden_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/House%20with%20garden/3D/house_with_garden_3d.png",
+      "git_blob_sha1": "9e119dbf44643b9957676012d1a6771818ee45b9",
+      "upstream_sha256": "57f676a85409d18348c069cebf35b4b4082498b0ddb783c54166eac15d402b81",
+      "output_sha256": "9ba8fe0816b5f09239c90403f4aebfc262e84d0e9a6a33e351f2bc4a2003da87"
+    },
+    {
+      "output": "assets/ui/style/shirt.png",
+      "upstream": "assets/T-shirt/3D/t-shirt_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/T-shirt/3D/t-shirt_3d.png",
+      "git_blob_sha1": "125045354825109ea4ea706fe9f03aed244b1dfa",
+      "upstream_sha256": "e343973ae02fc0cb537413d0ddaf7bd45f41acf22854898321367567909375d7",
+      "output_sha256": "3d5ad1151de7b1775e1e22f47d7a67027329156b902dc218f5eeee42c07f8066"
+    },
+    {
+      "output": "assets/ui/style/shoe.png",
+      "upstream": "assets/Running shoe/3D/running_shoe_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Running%20shoe/3D/running_shoe_3d.png",
+      "git_blob_sha1": "964ea0f6698cd45241bbd84243bd02bac4de9969",
+      "upstream_sha256": "33cdf4673e2a909e096dd6301ba50903e0d3507429bb4bc8e219211a825ca2c6",
+      "output_sha256": "36e13a20330a422481a62769b33b8d1ad9275a5707d34951f60968326754ad67"
+    },
+    {
+      "output": "assets/ui/style/shorts.png",
+      "upstream": "assets/Shorts/3D/shorts_3d.png",
+      "upstream_url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Shorts/3D/shorts_3d.png",
+      "git_blob_sha1": "c8aa78102b9252ab2099d22552ac8e903e5418d8",
+      "upstream_sha256": "1f61c1a9862dd178c33da80f44b3ba6255e563e8bc1a476c64790359cfb707f6",
+      "output_sha256": "df05a05db6b499485ddba9a30e48cd3007ce93cfb14595a7718e9c35198c3d02"
+    }
+  ]
+}

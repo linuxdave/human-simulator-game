@@ -1,0 +1,898 @@
+{
+ "note": "Who lives here, what they do all day and what they say. do: clips from assets/people/moves.json. walk: how they walk. post: where they stay (x, z, and the way they look, in degrees from south towards east). seat: the chair they sit on (x, z).",
+ "people": [
+  {
+   "who": "bernard",
+   "name": "Bernard",
+   "post": [
+    41.6,
+    6.2,
+    80
+   ],
+   "do": [
+    "talk",
+    "laugh_big",
+    "talk",
+    "listen"
+   ],
+   "hat": "hat_trilby"
+  },
+  {
+   "who": "winston",
+   "name": "Winston",
+   "post": [
+    43.0,
+    6.5,
+    260
+   ],
+   "do": [
+    "listen",
+    "laugh_big",
+    "listen",
+    "talk"
+   ],
+   "hat": "hat_trilby"
+  },
+  {
+   "who": "claudette",
+   "name": "Claudette",
+   "post": [
+    25.6,
+    23.4,
+    30
+   ],
+   "do": [
+    "talk",
+    "listen",
+    "argue"
+   ],
+   "skirt": true
+  },
+  {
+   "who": "farida",
+   "name": "Farida",
+   "post": [
+    26.3,
+    24.5,
+    210
+   ],
+   "do": [
+    "listen",
+    "talk",
+    "laugh"
+   ],
+   "skirt": true
+  },
+  {
+   "who": "tomas",
+   "name": "Tomas the Mime",
+   "post": [
+    38.2,
+    24.6,
+    100
+   ],
+   "do": [
+    "window",
+    "violin",
+    "fishing",
+    "paint",
+    "swat",
+    "dig",
+    "rake",
+    "cold"
+   ],
+   "mime": true
+  },
+  {
+   "who": "emile",
+   "name": "Émile",
+   "post": [
+    -16.2,
+    1.6,
+    200
+   ],
+   "do": [
+    "sweep",
+    "sweep",
+    "stand"
+   ],
+   "round": 3.0
+  },
+  {
+   "who": "lucien",
+   "name": "Lucien the Waiter",
+   "post": [
+    -14.6,
+    13.4,
+    235
+   ],
+   "do": [
+    "stand",
+    "wait",
+    "look"
+   ]
+  },
+  {
+   "who": "rosa",
+   "name": "Rosa",
+   "seat": [
+    39.6,
+    4.5
+   ],
+   "do": [
+    "sit",
+    "sit_fidget"
+   ]
+  },
+  {
+   "who": "samir",
+   "name": "Samir",
+   "seat": [
+    34.9,
+    -22.5
+   ],
+   "do": [
+    "sit_think",
+    "sit_fidget",
+    "sit"
+   ]
+  },
+  {
+   "who": "kofi",
+   "name": "Kofi",
+   "walk": "walk_bouncy"
+  },
+  {
+   "who": "amara",
+   "name": "Amara",
+   "walk": "walk_happy"
+  },
+  {
+   "who": "mei",
+   "name": "Mei",
+   "walk": "walk_slow",
+   "skirt": true
+  },
+  {
+   "who": "ingrid",
+   "name": "Ingrid",
+   "walk": "walk_brisk"
+  },
+  {
+   "who": "haruki",
+   "name": "Haruki",
+   "walk": "walk"
+  },
+  {
+   "who": "greta",
+   "name": "Greta",
+   "post": [
+    37.6,
+    -9.8,
+    120
+   ],
+   "do": [
+    "talk",
+    "argue",
+    "listen"
+   ]
+  },
+  {
+   "who": "pavel",
+   "name": "Pavel",
+   "post": [
+    38.6,
+    -10.6,
+    300
+   ],
+   "do": [
+    "listen",
+    "laugh_big",
+    "talk"
+   ]
+  },
+  {
+   "who": "omar",
+   "name": "Omar",
+   "post": [
+    33.4,
+    -52.0,
+    100
+   ],
+   "do": [
+    "phone",
+    "wait",
+    "phone",
+    "look"
+   ],
+   "round": 4.0
+  },
+  {
+   "who": "yuki",
+   "name": "Yuki",
+   "walk": "walk_brisk"
+  },
+  {
+   "who": "nadia",
+   "name": "Nadia",
+   "walk": "walk_happy"
+  },
+  {
+   "who": "luca",
+   "name": "Luca",
+   "post": [
+    -9.6,
+    -3.6,
+    150
+   ],
+   "do": [
+    "dance",
+    "dance_b",
+    "dance_chicken"
+   ]
+  },
+  {
+   "who": "beatriz",
+   "name": "Beatriz",
+   "post": [
+    -19.6,
+    8.6,
+    60
+   ],
+   "do": [
+    "listen",
+    "talk"
+   ],
+   "skirt": true
+  },
+  {
+   "who": "henrik",
+   "name": "Henrik",
+   "walk": "walk"
+  },
+  {
+   "who": "colin",
+   "name": "Colin",
+   "post": [
+    584.5,
+    -25.5,
+    40
+   ],
+   "do": [
+    "wait",
+    "look",
+    "cold",
+    "stand"
+   ],
+   "wear": "straw_hat",
+   "own": [
+    "I have not slept since Tuesday.",
+    "I count sheep. I always lose count at three.",
+    "If they went up and down, one at a time, I could manage it.",
+    "Bouncing would be ideal."
+   ],
+   "in": "mooring"
+  },
+  {
+   "who": "barnaby",
+   "name": "Barnaby",
+   "post": [
+    611.2,
+    32.4,
+    20
+   ],
+   "do": [
+    "rake",
+    "look",
+    "rake",
+    "wait"
+   ],
+   "own": [
+    "They used to come every summer. Big lights. Lovely people.",
+    "They like a nice pattern in the wheat.",
+    "Follow the gold bits. Flatten everything.",
+    "I will look the other way."
+   ],
+   "in": "mooring"
+  },
+  {
+   "who": "marge",
+   "name": "Marge",
+   "post": [
+    585,
+    4.5,
+    190
+   ],
+   "do": [
+    "sweep",
+    "talk",
+    "sweep",
+    "laugh"
+   ],
+   "wear": "straw_hat",
+   "own": [
+    "You can ride anything here with four legs. Not the dog.",
+    "That pig is called Truffles. He goes like the clappers.",
+    "Gerald does what he wants. He is a donkey. It is allowed.",
+    "Cows like the ship. Do not ask me how I know.",
+    "The hens are not scared of you. They are scared of everything."
+   ],
+   "in": "mooring"
+  },
+  {
+   "who": "philippa",
+   "name": "Professor Fudge",
+   "post": [
+    346.5,
+    -362.5,
+    200
+   ],
+   "do": [
+    "look",
+    "talk",
+    "phone",
+    "look"
+   ],
+   "wear": "rice_hat",
+   "wear_pack": "jungle_hats",
+   "wear_k": 0.38,
+   "job": "notes",
+   "own": [
+    "Fudge. Professor Fudge. I have been here since 1987.",
+    "I have written four hundred pages about the zebra. I do not know what it tastes like.",
+    "You have the tongue for it. I do not.",
+    "Lick one of everything. For science.",
+    "That is not a phone. It is a shell. But nobody rings anyway."
+   ],
+   "in": "sweltering",
+   "wear_at": [
+    -0.125,
+    -0.05,
+    -8.0
+   ]
+  },
+  {
+   "who": "anjali",
+   "name": "Anjali",
+   "post": [
+    287.5,
+    -386.5,
+    310
+   ],
+   "do": [
+    "wait",
+    "look",
+    "argue",
+    "stand"
+   ],
+   "job": "wash",
+   "own": [
+    "Look at them. LOOK at them. I washed them on Monday.",
+    "I had a sponge. An elephant ate it.",
+    "A few good licks each ought to do it.",
+    "The little one is Peanut. He follows anybody."
+   ],
+   "in": "sweltering"
+  },
+  {
+   "who": "norbert",
+   "name": "King Norbert the Quite Small",
+   "post": [
+    356,
+    -439.5,
+    0
+   ],
+   "do": [
+    "stand",
+    "wait",
+    "laugh",
+    "look"
+   ],
+   "wear": "crown",
+   "wear_pack": "jungle_hats",
+   "wear_k": 0.44,
+   "k": 0.62,
+   "job": "race",
+   "own": [
+    "I am the King. No, down here.",
+    "I am taller on a hippo.",
+    "The Regatta starts in my puddle. Rings, water, hippos. Very simple.",
+    "You may have my spare crown if you finish.",
+    "The palace came with the island. I only wanted the beach."
+   ],
+   "in": "sweltering",
+   "wear_at": [
+    0.0,
+    0.0,
+    2.0
+   ]
+  }
+ ],
+ "animals": {
+  "as_chicken": [
+   "Chicken",
+   [
+    "Buk.",
+    "Buk-buk-buk.",
+    "Buk-AAAWK!"
+   ]
+  ],
+  "as_penguin": [
+   "Penguin",
+   [
+    "Honk.",
+    "Where is my egg?",
+    "Honk honk."
+   ]
+  ],
+  "as_elephant": [
+   "Elephant",
+   [
+    "Pfrrrrt!",
+    "I never forget.",
+    "PFRRRRT!"
+   ]
+  ],
+  "as_monkey": [
+   "Monkey",
+   [
+    "Ooh.",
+    "Ooh ooh!",
+    "OOH OOH AAH!"
+   ]
+  ],
+  "as_trex": [
+   "Small Dinosaur",
+   [
+    "Rar.",
+    "My arms!",
+    "RAAAR."
+   ]
+  ],
+  "as_bear": [
+   "Bear",
+   [
+    "Grrr.",
+    "Honey?",
+    "GRRROWL."
+   ]
+  ],
+  "as_dog": [
+   "Dog",
+   [
+    "Woof.",
+    "Is that a stick?",
+    "Woof woof!"
+   ]
+  ],
+  "as_cat": [
+   "Cat",
+   [
+    "Mew.",
+    "I do as I like.",
+    "Prrrrp."
+   ]
+  ],
+  "as_cow": [
+   "Cow",
+   [
+    "Moo.",
+    "Moooo.",
+    "Moo?"
+   ]
+  ],
+  "as_tiger": [
+   "Tiger",
+   [
+    "Rrrr.",
+    "I am very stripy.",
+    "RRROWR."
+   ]
+  ],
+  "as_horse": [
+   "Horse",
+   [
+    "Neigh.",
+    "Clip clop.",
+    "NEEEIGH!"
+   ]
+  ],
+  "as_fish": [
+   "Fish",
+   [
+    "Glub.",
+    "Glub glub.",
+    "What is water?"
+   ]
+  ],
+  "as_mouse": [
+   "Mouse",
+   [
+    "Eek.",
+    "Squeak.",
+    "Cheese!"
+   ]
+  ],
+  "as_bird": [
+   "Seagull",
+   [
+    "Mine.",
+    "Mine! Mine!",
+    "Chips?"
+   ]
+  ],
+  "as_prairie_dog": [
+   "Prairie Dog",
+   [
+    "Yip.",
+    "Danger! No. Leaf.",
+    "Yip yip!"
+   ]
+  ],
+  "as_chipmunk": [
+   "Chipmunk",
+   [
+    "Chip.",
+    "Nuts?",
+    "Chipchipchip!"
+   ]
+  ]
+ },
+ "lines": {
+  "hello": [
+   "Oh! Hello. Your arms are very long.",
+   "Good morning. I think.",
+   "You are the one with the tongue.",
+   "Lovely day for it.",
+   "I am late for something. I forget what.",
+   "Do I know you? You are very blue.",
+   "Please do not lick me."
+  ],
+  "hints": [
+   "There is a golden ring in the square. People go through it. I do not ask.",
+   "I saw a goat on the beach. It was looking at me.",
+   "The awnings by the café are very bouncy. Do not tell Lucien.",
+   "There are parcels all over town. Nobody knows who ordered them.",
+   "Somebody left a scooter outside. It still works.",
+   "The fish came up out of the sea this morning. Five of them.",
+   "There is a ship at the end of the pier. Nobody seems to own it.",
+   "They have a farm on the other side of the water. The cows are very relaxed.",
+   "You can ride a pig, you know. Not here. On the island.",
+   "There is another island in the north. It has a lighthouse and very large animals.",
+   "There is a manhole cover in the old street that knocks. From below.",
+   "I dropped a sock down the drain in 1996. I still think about it.",
+   "Whatever you drag home stays there. That is how I lost my chair.",
+   "There is a ring of sand behind the green house. It takes two.",
+   "After dark the grass round the green house lights up.",
+   "If you want it to be night, lie down on your sofa. It works every time.",
+   "At night somebody small looks out of the manhole. I have told nobody.",
+   "There is a fountain in the bay that moves. I think it has a cold.",
+   "Do not swim out past the buoys. There used to be seven of them."
+  ],
+  "after": [
+   "What happened?",
+   "Why is my face wet?",
+   "I was a chicken. I liked it.",
+   "Nobody saw that. Good.",
+   "Did I just...?",
+   "I feel lovely, actually."
+  ],
+  "bumped": [
+   "Excuse me!",
+   "Oi!",
+   "Mind the shoes.",
+   "Watch it, you big noodle.",
+   "Hey!"
+  ],
+  "dodge": [
+   "WHOA!",
+   "Slow down!",
+   "Careful!",
+   "Yikes!",
+   "Scooter!"
+  ],
+  "fell": [
+   "Ow. Rude.",
+   "I am fine. I am FINE.",
+   "Who parked the ground there?",
+   "Again! No. Not again.",
+   "Ten out of ten."
+  ],
+  "hat": [
+   "My hat!",
+   "Give that back!",
+   "I was wearing that!"
+  ],
+  "mime": [
+   "...",
+   "...?",
+   "...!"
+  ],
+  "mime_licked": [
+   "OI! ... I mean: ...",
+   "I spoke. Oh no."
+  ],
+  "goat": [
+   "Is that goat with you?",
+   "Your goat is staring at me.",
+   "That is a goat. In town."
+  ],
+  "gnome": [
+   "Is your gnome following you?",
+   "Nice gnome.",
+   "That gnome blinked."
+  ],
+  "hat_cone": [
+   "Does the council know about that hat?",
+   "Nice hat. Very orange."
+  ],
+  "hat_fish": [
+   "There is a fish on your head.",
+   "Is he all right up there?"
+  ],
+  "hat_horns": [
+   "Meh? Meh to you too.",
+   "Are you a goat now?"
+  ],
+  "hat_gnome": [
+   "Tall hat. Bold."
+  ],
+  "hat_space": [
+   "Off to the moon?",
+   "How do you breathe in there?"
+  ],
+  "hat_flowerpot": [
+   "Your head needs watering."
+  ],
+  "style_beanie": [
+   "That little hat looks warm.",
+   "What a cheerful hat!"
+  ],
+  "hat_city_rotor": [
+   "Are you the helicopter pilot? Mind the rooftops.",
+   "That cap looks ready for lift-off."
+  ],
+  "hat_city_scout": [
+   "You can see the whole city from up there.",
+   "I would have taken the lift."
+  ],
+  "hat_pilot": [
+   "Been flying?"
+  ],
+  "hat_trilby": [
+   "That looks like Bernard's hat.",
+   "Very smart. Whose is it?"
+  ],
+  "face_shades": [
+   "Very cool. Very, very cool."
+  ],
+  "ex_ring": [
+   "Can you not swim?"
+  ],
+  "ex_scarf": [
+   "How long IS that scarf?"
+  ],
+  "hand_sword": [
+   "Is that a toy? Good.",
+   "En garde!"
+  ],
+  "shoe_trainer": [
+   "Big shoes. Big, big shoes."
+  ],
+  "hat_captain": [
+   "Permission to come aboard?",
+   "Captain! Where is your boat?"
+  ],
+  "hat_fleece": [
+   "Baa? Sorry. Lovely hair.",
+   "Who does your wool?"
+  ],
+  "hat_straw": [
+   "Been on the farm?",
+   "Nice hat. Very breathable."
+  ],
+  "top_cow": [
+   "Moo to you too.",
+   "Is that real cow? Good. I mean, no. Good."
+  ],
+  "wig_plait": [
+   "That is a lot of plait.",
+   "Can I ring it? It looks like a bell rope."
+  ],
+  "wig_tail": [
+   "Very sporty.",
+   "Swish."
+  ],
+  "wig_long": [
+   "When did you last have it cut?",
+   "You could sweep the street with that."
+  ],
+  "wig_bob": [
+   "Is it naturally that blue?",
+   "It brings out your legs."
+  ],
+  "bot_cow": [
+   "Are those cow?",
+   "Moo-tiful. Sorry. I am so sorry."
+  ],
+  "top_sailor": [
+   "Ahoy!",
+   "Where is your ship? Oh. There it is."
+  ],
+  "piglet": [
+   "Is that your pig?",
+   "He is very small. Will he stay small?",
+   "Hello, pig."
+  ],
+  "dog": [
+   "Who is a good boy? Is it you? No, the dog.",
+   "What a good dog.",
+   "Can I say hello to him?"
+  ],
+  "cow": [
+   "There is a cow. In town. With you on it.",
+   "Cows have to stay on the left.",
+   "I am going to pretend I did not see that."
+  ],
+  "hat_rice": [
+   "Is it going to rain?",
+   "I can see you from very far away."
+  ],
+  "hat_turban": [
+   "Is there anything in there?",
+   "Magnificent."
+  ],
+  "hat_crown": [
+   "Your Majesty! ... Is it?",
+   "Do I have to bow?"
+  ],
+  "top_zebra": [
+   "Did you just get up?",
+   "Lovely pyjamas."
+  ],
+  "bot_zebra": [
+   "Those are pyjamas."
+  ],
+  "top_tiger": [
+   "Easy, tiger.",
+   "Rawr to you too."
+  ],
+  "bot_giraffe": [
+   "Long legs, short shorts."
+  ],
+  "elephant": [
+   "IS THAT AN ELEPHANT?",
+   "He is very small. For an elephant.",
+   "Does he need a ticket?"
+  ],
+  "giraffe": [
+   "How is the weather up there?"
+  ],
+  "hippo": [
+   "There is a hippo on the pavement."
+  ],
+  "tiger": [
+   "Nice kitty. Niiice kitty."
+  ],
+  "rhino": [
+   "Mind the parked cars!"
+  ],
+  "zebra": [
+   "Are you a crossing?"
+  ],
+  "crocodile": [
+   "Is it real? It smiled at me."
+  ],
+  "hat_lampshade": [
+   "Is it a party?",
+   "Very bright of you."
+  ],
+  "hat_teacup": [
+   "Two sugars, please.",
+   "Your hat is steaming."
+  ],
+  "face_specs": [
+   "You look clever. Do you feel clever?"
+  ],
+  "ex_shell": [
+   "Is that... a shell?",
+   "Slow down! Oh. You are."
+  ],
+  "ex_bow": [
+   "Very smart. Is somebody getting married?"
+  ],
+  "hat_laurel": [
+   "Who did you beat?",
+   "An emperor. In shorts.",
+   "Is that a salad?"
+  ],
+  "shoes_rabbit": [
+   "Your feet are staring at me.",
+   "Do they bite?",
+   "Left one winked."
+  ],
+  "night": [
+   "It is late, you know.",
+   "I count the lamps when I cannot sleep. There are never the same number.",
+   "Shh. The pigeons are asleep.",
+   "Is the moon nearer tonight, or am I taller?",
+   "Somebody up on the hill snores. All the way down here.",
+   "Good evening. Good night. Whichever it is.",
+   "I only came out to look at the stars. There is one that moves."
+  ],
+  "hat_headlight": [
+   "You are dazzling me.",
+   "Is there somebody at home? The light is on.",
+   "Do you switch it off when you sleep?"
+  ],
+  "olive": [
+   "Your little friend is wearing a house.",
+   "Is that a turtle? With a bow?",
+   "She asked me whether I am the sea."
+  ],
+  "hat_whale": [
+   "Is that Mildred? She looked bigger from the pier.",
+   "Does it sneeze?",
+   "Something is swimming on your head."
+  ],
+  "hat_winter": [
+   "Is it that time already?",
+   "I have been good. Mostly.",
+   "Have you got something for me?"
+  ],
+  "post": [
+   "For me? It is moving.",
+   "Finally. My other shoe.",
+   "It says DO NOT SHAKE. I have shaken it.",
+   "Socks. It is always socks.",
+   "This is for my neighbour. I shall keep it.",
+   "It is humming. Is it meant to hum?",
+   "Another accordion. Thank you.",
+   "I sent this to myself. What a surprise!",
+   "Smells of cheese. Wonderful.",
+   "You carry it on your HEAD?"
+  ],
+  "hat_parcel": [
+   "Is that for me?",
+   "You have something on your head. Is it addressed?",
+   "Nobody was in, then."
+  ],
+  "snowed": [
+   "Right. That does it.",
+   "Cold! Cold! Down the back!",
+   "You missed. No. You did not.",
+   "I was champion of this once.",
+   "Have it back.",
+   "In my HAIR."
+  ],
+  "snowman": [
+   "Your friend is dripping.",
+   "Is he allowed in the café?",
+   "That one has my carrot."
+  ],
+  "face_carrot": [
+   "You have something on your face.",
+   "A donkey is looking at you.",
+   "Is that your own nose?"
+  ],
+  "hat_lure": [
+   "There is a lamp in front of your face. Did you know?",
+   "I followed your light all the way here. Is there dinner?",
+   "My cousin met something with a lamp like that. He does not swim any more."
+  ],
+  "face_beard": [
+   "You have grown up since this morning.",
+   "That is Captain Crumb's beard! Where is the rest of him?",
+   "Good evening, Captain."
+  ],
+  "top_bather": [
+   "Very smart. Are you going in, or have you been?",
+   "My grandfather had one like that. He was also swallowed."
+  ],
+  "nibble": [
+   "Is that a fish? It is breathing at me.",
+   "He looked at my sandwich. Then he looked at me.",
+   "What does he eat? Do not tell me."
+  ]
+ }
+}

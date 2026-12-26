@@ -1,0 +1,104 @@
+{
+ "name": "Great Nibbling Bay",
+ "districts": [
+  {
+   "id": "old_town",
+   "name": "Old Nibbling",
+   "file": "res://data/districts/old_town.json",
+   "centre": [
+    5,
+    0,
+    12
+   ],
+   "radius": 80,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "seafront",
+   "name": "The Seafront",
+   "file": "res://data/districts/seafront.json",
+   "centre": [
+    46,
+    0,
+    -20
+   ],
+   "radius": 90,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "headland",
+   "name": "Homehead",
+   "file": "res://data/districts/headland.json",
+   "centre": [
+    104,
+    13,
+    58
+   ],
+   "radius": 90,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "hills",
+   "name": "Nibbling Woods",
+   "file": "res://data/districts/hills.json",
+   "centre": [
+    -10,
+    10,
+    90
+   ],
+   "radius": 260,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "mooring",
+   "name": "Mooring",
+   "file": "res://data/districts/mooring.json",
+   "centre": [
+    594,
+    2,
+    12
+   ],
+   "radius": 100,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "sweltering",
+   "name": "Sweltering",
+   "file": "res://data/districts/sweltering.json",
+   "centre": [
+    330,
+    2,
+    -420
+   ],
+   "radius": 105,
+   "near": 900,
+   "keep": 1000
+  },
+  {
+   "id": "drains",
+   "name": "Lower Nibbling",
+   "file": "res://data/districts/drains.json",
+   "centre": [
+    15,
+    0,
+    8.9
+   ],
+   "radius": 90,
+   "near": 900,
+   "keep": 1000
+  }
+ ],
+ "later": [
+  "Goat Meadows",
+  "Splashwater Harbour",
+  "Banana Jungle Island",
+  "Upside-Down Hills",
+  "The Sewers of the Unhurried Turtles",
+  "Zigzag Isle"
+ ]
+}

@@ -1,0 +1,1513 @@
+{
+ "note": "Who lives on the farm, and what is true of each kind. stride: metres a full cycle of walk and run covers; len: seconds a movement lasts.",
+ "kinds": {
+  "cow": {
+   "mass": 260,
+   "r": 0.36,
+   "tall": 1.36,
+   "legs": [
+    0.62,
+    -0.55
+   ],
+   "walk": 0.8,
+   "run": 4.4,
+   "gait": 2.2,
+   "stride": [
+    1.45,
+    3.3
+   ],
+   "say": [
+    "Moo.",
+    "Moo?",
+    "Mooooo.",
+    "MOO!"
+   ],
+   "coats": [
+    "animal_cattle_black_and_white",
+    "animal_zebu_white_and_brown",
+    "animal_cattle_beige"
+   ],
+   "licks_back": true,
+   "munch": 1.0,
+   "calm": 0.5,
+   "len": {
+    "idle": 2.667,
+    "idle2": 2.667,
+    "graze": 8.0,
+    "walk": 2.292,
+    "run": 0.833
+   },
+   "ride": {
+    "slow": 3.4,
+    "fast": 7.0,
+    "jump": 5.4,
+    "turn": 2.6,
+    "grip": 5.0,
+    "saddle": [
+     1.42,
+     -0.14,
+     0.36
+    ],
+    "hold": [
+     0.1,
+     0.42
+    ],
+    "about": "Heavy. Nothing stops a cow."
+   }
+  },
+  "sheep": {
+   "mass": 42,
+   "r": 0.3,
+   "tall": 0.86,
+   "legs": [
+    0.26,
+    -0.24
+   ],
+   "walk": 0.75,
+   "run": 4.8,
+   "gait": 1.8,
+   "stride": [
+    0.72,
+    1.75
+   ],
+   "say": [
+    "Baa.",
+    "Baa?",
+    "Baaaa.",
+    "BAA!"
+   ],
+   "coats": [
+    "animal_sheep_no_player_color_a"
+   ],
+   "bounce": true,
+   "wool": true,
+   "munch": 0.45,
+   "calm": 0.5,
+   "use": "Pat",
+   "len": {
+    "idle": 1.001,
+    "graze": 0.834,
+    "walk": 0.767,
+    "run": 0.375
+   },
+   "ride": {
+    "slow": 4.2,
+    "fast": 7.4,
+    "jump": 9.0,
+    "turn": 4.6,
+    "grip": 6.0,
+    "boing": 4.6,
+    "saddle": [
+     0.86,
+     -0.15,
+     0.3
+    ],
+    "hold": [
+     0.1,
+     0.4
+    ],
+    "about": "Boing."
+   }
+  },
+  "pig": {
+   "mass": 70,
+   "r": 0.26,
+   "tall": 0.74,
+   "legs": [
+    0.34,
+    -0.32
+   ],
+   "walk": 0.8,
+   "run": 4.6,
+   "gait": 2.0,
+   "stride": [
+    0.62,
+    1.5
+   ],
+   "say": [
+    "Oink.",
+    "Hrmf.",
+    "Oink oink.",
+    "SQUEEE!"
+   ],
+   "coats": [
+    "animal_pig_01",
+    "animal_pig_02",
+    "animal_pig_03"
+   ],
+   "munch": 0.8,
+   "calm": 0.35,
+   "len": {
+    "idle": 0.5,
+    "idle2": 1.625,
+    "graze": 1.833,
+    "walk": 0.333,
+    "run": 0.5
+   },
+   "ride": {
+    "slow": 5.2,
+    "fast": 10.0,
+    "jump": 6.4,
+    "turn": 4.4,
+    "grip": 3.2,
+    "saddle": [
+     0.79,
+     -0.13,
+     0.27
+    ],
+    "hold": [
+     0.02,
+     0.4
+    ],
+    "about": "Fast, and bad at corners."
+   }
+  },
+  "piglet": {
+   "mass": 9,
+   "r": 0.12,
+   "tall": 0.33,
+   "legs": [
+    0.14,
+    -0.14
+   ],
+   "walk": 0.55,
+   "run": 4.0,
+   "gait": 1.2,
+   "stride": [
+    0.3,
+    0.75
+   ],
+   "say": [
+    "Oink!",
+    "Eek!",
+    "Oinkoink!",
+    "Squee!"
+   ],
+   "coats": [
+    "animal_pig_01"
+   ],
+   "munch": 0.9,
+   "calm": 0.4,
+   "shy": 2.2,
+   "len": {
+    "idle": 0.5,
+    "idle2": 1.625,
+    "graze": 2.375,
+    "walk": 0.333,
+    "run": 0.333
+   }
+  },
+  "chicken": {
+   "mass": 2.4,
+   "r": 0.13,
+   "tall": 0.42,
+   "legs": [
+    0.0
+   ],
+   "walk": 0.42,
+   "run": 3.6,
+   "gait": 1.1,
+   "stride": [
+    0.26,
+    0.62
+   ],
+   "say": [
+    "Buk.",
+    "Buk buk.",
+    "Buk?",
+    "BUKAAAK!"
+   ],
+   "coats": [
+    "animal_chicken",
+    "animal_chicken_b"
+   ],
+   "munch": 0.7,
+   "calm": 0.35,
+   "shy": 3.4,
+   "len": {
+    "idle": 0.583,
+    "graze": 0.583,
+    "idle2": 0.583,
+    "walk": 0.583,
+    "run": 0.583
+   }
+  },
+  "donkey": {
+   "mass": 180,
+   "r": 0.3,
+   "tall": 1.35,
+   "legs": [
+    0.55,
+    -0.5
+   ],
+   "walk": 0.85,
+   "run": 3.6,
+   "gait": 9.0,
+   "stride": [
+    1.35,
+    2.0
+   ],
+   "say": [
+    "No.",
+    "Hee.",
+    "Haw.",
+    "Eee-ORRR!"
+   ],
+   "coats": [
+    "animal_donkey"
+   ],
+   "calm": 0.4,
+   "len": {
+    "idle": 0.533,
+    "walk": 1.367
+   },
+   "ride": {
+    "slow": 3.6,
+    "fast": 7.6,
+    "jump": 5.8,
+    "turn": 3.4,
+    "grip": 6.0,
+    "stubborn": true,
+    "saddle": [
+     1.1,
+     -0.16,
+     0.21
+    ],
+    "hold": [
+     0.16,
+     0.46
+    ],
+    "about": "He does what he wants."
+   }
+  },
+  "dog": {
+   "mass": 30,
+   "r": 0.2,
+   "tall": 0.72,
+   "legs": [
+    0.3,
+    -0.3
+   ],
+   "walk": 1.0,
+   "run": 6.6,
+   "gait": 0.2,
+   "stride": [
+    1.1,
+    2.3
+   ],
+   "say": [
+    "Woof.",
+    "Wuff?",
+    "Hff hff hff.",
+    "Woof!"
+   ],
+   "coats": [
+    "mastiff_b_01",
+    "mastiff_b_02"
+   ],
+   "calm": 1.0,
+   "use": "Pat",
+   "len": {
+    "idle": 10.375,
+    "idle2": 13.333,
+    "run": 1.0
+   }
+  },
+  "rabbit": {
+   "mass": 2.2,
+   "r": 0.12,
+   "tall": 0.34,
+   "legs": [
+    0.0
+   ],
+   "walk": 0.6,
+   "run": 5.2,
+   "gait": 9.0,
+   "stride": [
+    0.62,
+    1.0
+   ],
+   "say": [
+    "...",
+    "Sniff.",
+    "Thump.",
+    "!"
+   ],
+   "coats": [
+    "animal_rabbit_05",
+    "animal_rabbit_01"
+   ],
+   "munch": 0.6,
+   "calm": 0.5,
+   "shy": 5.0,
+   "len": {
+    "idle": 1.668,
+    "graze": 1.668,
+    "walk": 0.959
+   }
+  },
+  "elephant": {
+   "mass": 900,
+   "r": 0.66,
+   "tall": 2.6,
+   "legs": [
+    0.25,
+    -1.15
+   ],
+   "walk": 0.9,
+   "run": 4.6,
+   "gait": 2.4,
+   "stride": [
+    1.35,
+    2.9
+   ],
+   "say": [
+    "Hrrrm.",
+    "Phoo.",
+    "Paarp.",
+    "PAAAAARP!"
+   ],
+   "coats": [
+    "animal_elephant_asian_base"
+   ],
+   "calm": 0.7,
+   "ride": {
+    "slow": 3.8,
+    "fast": 8.2,
+    "jump": 4.4,
+    "turn": 1.9,
+    "grip": 4.5,
+    "saddle": [
+     2.9,
+     0.26,
+     0.56
+    ],
+    "hold": [
+     0.06,
+     0.44
+    ],
+    "about": "Mind the step.",
+    "stomp": 9.0
+   },
+   "note": "Dusty. A long finish. Very, very long.",
+   "len": {
+    "idle": 1.667,
+    "idle2": 1.667,
+    "graze": 1.667,
+    "walk": 1.667,
+    "run": 0.833
+   }
+  },
+  "calf": {
+   "mass": 90,
+   "r": 0.27,
+   "tall": 1.1,
+   "legs": [
+    0.15,
+    -0.45
+   ],
+   "walk": 0.8,
+   "run": 4.6,
+   "gait": 1.8,
+   "stride": [
+    0.62,
+    1.5
+   ],
+   "say": [
+    "Parp?",
+    "Pip.",
+    "Parp!",
+    "Paaarp!"
+   ],
+   "coats": [
+    "animal_elephant_base_baby"
+   ],
+   "calm": 0.8,
+   "use": "Pat",
+   "len": {
+    "idle": 1.667,
+    "idle2": 1.667,
+    "graze": 1.667,
+    "walk": 1.667,
+    "run": 1.25
+   }
+  },
+  "giraffe": {
+   "mass": 480,
+   "r": 0.42,
+   "tall": 3.1,
+   "legs": [
+    -0.05,
+    -1.25
+   ],
+   "walk": 1.0,
+   "run": 6.0,
+   "gait": 3.2,
+   "stride": [
+    2.4,
+    4.6
+   ],
+   "say": [
+    "Hm.",
+    "Mmf.",
+    "Nice weather up here.",
+    "MMF?"
+   ],
+   "coats": [
+    "animal_giraffe",
+    "animal_giraffeb"
+   ],
+   "calm": 0.8,
+   "ride": {
+    "slow": 4.2,
+    "fast": 10.5,
+    "jump": 5.2,
+    "turn": 2.0,
+    "grip": 5.0,
+    "saddle": [
+     3.02,
+     -0.55,
+     0.42
+    ],
+    "hold": [
+     0.3,
+     0.4
+    ],
+    "about": "Mind your head. Mind everybody's head."
+   },
+   "note": "Spotty, with hints of treetop.",
+   "len": {
+    "idle": 6.667,
+    "idle2": 6.667,
+    "graze": 6.667,
+    "walk": 3.333,
+    "run": 2.0
+   }
+  },
+  "giraffelet": {
+   "mass": 90,
+   "r": 0.2,
+   "tall": 1.45,
+   "legs": [
+    -0.02,
+    -0.6
+   ],
+   "walk": 0.9,
+   "run": 5.2,
+   "gait": 2.0,
+   "stride": [
+    1.1,
+    2.0
+   ],
+   "say": [
+    "Meep.",
+    "Mmf.",
+    "?",
+    "MEEP!"
+   ],
+   "coats": [
+    "animal_giraffe"
+   ],
+   "calm": 0.8,
+   "use": "Pat",
+   "len": {
+    "idle": 6.667,
+    "graze": 6.667,
+    "walk": 3.333,
+    "run": 2.0
+   }
+  },
+  "hippo": {
+   "mass": 700,
+   "r": 0.62,
+   "tall": 1.6,
+   "legs": [
+    0.35,
+    -0.95
+   ],
+   "walk": 0.8,
+   "run": 4.0,
+   "gait": 2.2,
+   "stride": [
+    1.5,
+    2.2
+   ],
+   "say": [
+    "Hurrr.",
+    "Grumf.",
+    "Blub.",
+    "HURRRF!"
+   ],
+   "coats": [
+    "fauna_hippopotamus_01",
+    "fauna_hippopotamus_02"
+   ],
+   "calm": 0.7,
+   "water": true,
+   "ride": {
+    "slow": 3.2,
+    "fast": 6.2,
+    "jump": 3.8,
+    "turn": 2.3,
+    "grip": 4.0,
+    "saddle": [
+     1.74,
+     -0.12,
+     0.62
+    ],
+    "hold": [
+     0.02,
+     0.42
+    ],
+    "about": "Slow on land. Not slow in water.",
+    "swim": 9.5,
+    "leap": 6.5
+   },
+   "note": "Rubbery. Tastes of Tuesday.",
+   "len": {
+    "idle": 2.0,
+    "idle2": 4.0,
+    "graze": 3.333,
+    "walk": 1.333,
+    "run": 0.667
+   }
+  },
+  "crocodile": {
+   "mass": 160,
+   "r": 0.24,
+   "tall": 0.5,
+   "legs": [
+    0.6,
+    -0.2,
+    -1.0
+   ],
+   "walk": 0.6,
+   "run": 3.2,
+   "gait": 1.6,
+   "stride": [
+    1.3,
+    1.7
+   ],
+   "say": [
+    "I am a log.",
+    "Hello.",
+    "Closer.",
+    "SNAP!"
+   ],
+   "coats": [
+    "animal_crocodile"
+   ],
+   "calm": 0.6,
+   "water": true,
+   "licks_back": true,
+   "back_word": "SNAP!",
+   "ride": {
+    "slow": 2.8,
+    "fast": 5.4,
+    "jump": 4.6,
+    "turn": 3.2,
+    "grip": 5.0,
+    "saddle": [
+     0.55,
+     -0.05,
+     0.34
+    ],
+    "hold": [
+     0.1,
+     0.44
+    ],
+    "about": "He thinks he is a surfboard.",
+    "swim": 11.0,
+    "leap": 7.5
+   },
+   "note": "Do not do that again.",
+   "len": {
+    "idle": 5.04,
+    "idle2": 5.04,
+    "walk": 2.222,
+    "run": 1.6
+   }
+  },
+  "zebra": {
+   "mass": 190,
+   "r": 0.3,
+   "tall": 1.35,
+   "legs": [
+    0.38,
+    -0.78
+   ],
+   "walk": 0.95,
+   "run": 7.0,
+   "gait": 2.6,
+   "stride": [
+    1.3,
+    3.4
+   ],
+   "say": [
+    "Brrr.",
+    "Kwa-ha!",
+    "Ee-ha.",
+    "KWA-HA-HA!"
+   ],
+   "coats": [
+    "animal_zebra"
+   ],
+   "calm": 0.8,
+   "shy": 3.2,
+   "ride": {
+    "slow": 5.0,
+    "fast": 12.5,
+    "jump": 6.6,
+    "turn": 3.2,
+    "grip": 6.0,
+    "saddle": [
+     1.27,
+     -0.26,
+     0.28
+    ],
+    "hold": [
+     0.16,
+     0.44
+    ],
+    "about": "Very fast. Nobody can read him."
+   },
+   "note": "Stripy. A bit like pyjamas.",
+   "len": {
+    "idle": 1.101,
+    "walk": 1.067,
+    "run": 0.851
+   }
+  },
+  "peacock": {
+   "mass": 4,
+   "r": 0.15,
+   "tall": 0.75,
+   "legs": [
+    0.35
+   ],
+   "walk": 0.5,
+   "run": 3.2,
+   "gait": 9.0,
+   "stride": [
+    0.46,
+    0.95
+   ],
+   "say": [
+    "Look at me.",
+    "Yes, yes.",
+    "Eee-aww.",
+    "EEE-AWW!"
+   ],
+   "coats": [
+    "animal_peacock_cut"
+   ],
+   "calm": 0.5,
+   "shy": 2.6,
+   "use": "Admire",
+   "note": "Fancy. Far too many feathers.",
+   "len": {
+    "idle": 0.333,
+    "graze": 0.333,
+    "walk": 0.533
+   },
+   "cut": true
+  },
+  "tiger": {
+   "mass": 130,
+   "r": 0.24,
+   "tall": 1.15,
+   "legs": [
+    0.52,
+    -0.5
+   ],
+   "walk": 0.8,
+   "run": 7.0,
+   "gait": 2.6,
+   "stride": [
+    1.45,
+    3.4
+   ],
+   "say": [
+    "Prrrr.",
+    "Mrow?",
+    "Prrrrrrr.",
+    "ROWR!"
+   ],
+   "coats": [
+    "animal_tiger"
+   ],
+   "calm": 0.8,
+   "ride": {
+    "slow": 4.6,
+    "fast": 11.5,
+    "jump": 8.6,
+    "turn": 3.8,
+    "grip": 6.5,
+    "saddle": [
+     1.21,
+     -0.12,
+     0.21
+    ],
+    "hold": [
+     0.1,
+     0.44
+    ],
+    "about": "A very large cat. Jumps like one."
+   },
+   "note": "Warm. Purry. Slightly terrifying.",
+   "len": {
+    "idle": 6.625,
+    "idle2": 6.417,
+    "graze": 4.167,
+    "walk": 2.042,
+    "run": 2.042
+   }
+  },
+  "rhino": {
+   "mass": 700,
+   "r": 0.5,
+   "tall": 1.55,
+   "legs": [
+    0.1,
+    -1.25
+   ],
+   "walk": 0.8,
+   "run": 6.0,
+   "gait": 2.4,
+   "stride": [
+    1.5,
+    3.0
+   ],
+   "say": [
+    "Snort.",
+    "Huff.",
+    "Hmpf.",
+    "HUFF!"
+   ],
+   "coats": [
+    "animal_rhino"
+   ],
+   "calm": 0.8,
+   "ride": {
+    "slow": 4.0,
+    "fast": 10.0,
+    "jump": 4.2,
+    "turn": 1.7,
+    "grip": 3.6,
+    "saddle": [
+     1.63,
+     -0.3,
+     0.52
+    ],
+    "hold": [
+     0.06,
+     0.42
+    ],
+    "about": "No brakes.",
+    "stomp": 6.0
+   },
+   "note": "Crunchy on the outside.",
+   "len": {
+    "idle": 10.833,
+    "idle2": 2.917,
+    "walk": 1.292,
+    "run": 0.667
+   }
+  },
+  "whale": {
+   "mass": 9000,
+   "r": 1.4,
+   "tall": 2.4,
+   "legs": [],
+   "walk": 4,
+   "run": 6,
+   "gait": 9,
+   "stride": [
+    5,
+    5
+   ],
+   "say": [
+    "Hrrrm."
+   ],
+   "coats": [
+    "animal_whale_fin"
+   ],
+   "water": true,
+   "scratch": false,
+   "note": "Salty. Very large. Said good afternoon.",
+   "len": {
+    "walk": 1.208
+   }
+  },
+  "shark": {
+   "mass": 190,
+   "r": 0.4,
+   "tall": 0.98,
+   "legs": [
+    0.75,
+    -0.75
+   ],
+   "walk": 1.6,
+   "run": 4.0,
+   "gait": 2.6,
+   "stride": [
+    1.8,
+    2.6
+   ],
+   "say": [
+    "Hello!",
+    "I only eat kelp.",
+    "Is it my teeth?",
+    "Why is everybody leaving?",
+    "Do you want to be friends?",
+    "I have a cousin who is a carpet."
+   ],
+   "coats": [
+    "animal_shark",
+    "animal_sharkdark"
+   ],
+   "calm": 0.8,
+   "water": true,
+   "sea": true,
+   "ride": {
+    "slow": 2.0,
+    "fast": 3.0,
+    "jump": 4.0,
+    "turn": 2.7,
+    "grip": 4.5,
+    "saddle": [
+     0.8,
+     -0.3,
+     0.3
+    ],
+    "hold": [
+     0.04,
+     0.46
+    ],
+    "about": "He has never bitten anybody. He would like that written down.",
+    "swim": 13.5,
+    "leap": 9.0
+   },
+   "note": "Like a wet armchair. He blushed.",
+   "len": {
+    "idle": 0.833,
+    "walk": 0.875,
+    "run": 0.833
+   },
+   "wet": "#c4d6ec"
+  }
+ },
+ "herd": [
+  {
+   "kind": "sheep",
+   "name": "Barbara",
+   "at": [
+    604.7,
+    -34.5
+   ],
+   "yaw": 120,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Woolliam",
+   "at": [
+    603.2,
+    -28.9
+   ],
+   "yaw": 155,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Eunice",
+   "at": [
+    597.2,
+    -31.2
+   ],
+   "yaw": 52,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Lambert",
+   "at": [
+    591.0,
+    -32.3
+   ],
+   "yaw": 202,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Fleecity",
+   "at": [
+    593.3,
+    -37.5
+   ],
+   "yaw": 245,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Shirley",
+   "at": [
+    594.8,
+    -43.1
+   ],
+   "yaw": 79,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Baasil",
+   "at": [
+    600.8,
+    -40.8
+   ],
+   "yaw": 46,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "sheep",
+   "name": "Mabel",
+   "at": [
+    607.0,
+    -39.7
+   ],
+   "yaw": 34,
+   "roam": 8,
+   "in": "mooring"
+  },
+  {
+   "kind": "cow",
+   "name": "Duchess",
+   "at": [
+    546,
+    54
+   ],
+   "yaw": 10,
+   "roam": 9,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "cow",
+   "name": "Moorice",
+   "at": [
+    552,
+    62
+   ],
+   "yaw": 205,
+   "roam": 9,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "cow",
+   "name": "Hilda",
+   "at": [
+    540,
+    62
+   ],
+   "yaw": 281,
+   "roam": 9,
+   "coat": 2,
+   "in": "mooring"
+  },
+  {
+   "kind": "donkey",
+   "name": "Gerald",
+   "at": [
+    567,
+    21
+   ],
+   "yaw": 148,
+   "roam": 5,
+   "in": "mooring"
+  },
+  {
+   "kind": "dog",
+   "name": "Biscuit",
+   "at": [
+    574,
+    6
+   ],
+   "yaw": 30,
+   "roam": 9,
+   "tame": true,
+   "pet": "dog",
+   "in": "mooring"
+  },
+  {
+   "kind": "pig",
+   "name": "Truffles",
+   "at": [
+    588,
+    60
+   ],
+   "yaw": 113,
+   "roam": 6,
+   "coat": 0,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "in": "mooring"
+  },
+  {
+   "kind": "pig",
+   "name": "Petunia",
+   "at": [
+    594,
+    63
+   ],
+   "yaw": 266,
+   "roam": 6,
+   "coat": 1,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "in": "mooring"
+  },
+  {
+   "kind": "piglet",
+   "name": "Crumb",
+   "at": [
+    591,
+    58
+   ],
+   "yaw": 274,
+   "roam": 6,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "in": "mooring"
+  },
+  {
+   "kind": "piglet",
+   "name": "Button",
+   "at": [
+    586,
+    63
+   ],
+   "yaw": 184,
+   "roam": 6,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "pet": "piglet",
+   "in": "mooring"
+  },
+  {
+   "kind": "piglet",
+   "name": "Pickle",
+   "at": [
+    593,
+    66
+   ],
+   "yaw": 141,
+   "roam": 6,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "in": "mooring"
+  },
+  {
+   "kind": "piglet",
+   "name": "Dot",
+   "at": [
+    588,
+    66
+   ],
+   "yaw": 88,
+   "roam": 6,
+   "pen": [
+    582,
+    56.5,
+    597.5,
+    67.5
+   ],
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    587.9,
+    13.7
+   ],
+   "yaw": 13,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    587.9,
+    21.3
+   ],
+   "yaw": 139,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    576.5,
+    14.3
+   ],
+   "yaw": 321,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    588.6,
+    23.5
+   ],
+   "yaw": 190,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    574.6,
+    18.5
+   ],
+   "yaw": 343,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    580.0,
+    13.5
+   ],
+   "yaw": 126,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    581.5,
+    11.3
+   ],
+   "yaw": 280,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    588.1,
+    10.1
+   ],
+   "yaw": 149,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "chicken",
+   "name": "",
+   "at": [
+    583.3,
+    22.4
+   ],
+   "yaw": 260,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "rabbit",
+   "name": "",
+   "at": [
+    648,
+    -14
+   ],
+   "yaw": 99,
+   "roam": 7,
+   "coat": 0,
+   "in": "mooring"
+  },
+  {
+   "kind": "rabbit",
+   "name": "",
+   "at": [
+    644,
+    -21
+   ],
+   "yaw": 211,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "rabbit",
+   "name": "",
+   "at": [
+    657,
+    -12
+   ],
+   "yaw": 216,
+   "roam": 7,
+   "coat": 1,
+   "in": "mooring"
+  },
+  {
+   "kind": "elephant",
+   "name": "Ethel",
+   "at": [
+    280,
+    -382
+   ],
+   "yaw": 237,
+   "roam": 9,
+   "in": "sweltering"
+  },
+  {
+   "kind": "elephant",
+   "name": "Winifred",
+   "at": [
+    273,
+    -376
+   ],
+   "yaw": 313,
+   "roam": 9,
+   "in": "sweltering"
+  },
+  {
+   "kind": "elephant",
+   "name": "Humphrey",
+   "at": [
+    284,
+    -374
+   ],
+   "yaw": 191,
+   "roam": 9,
+   "in": "sweltering"
+  },
+  {
+   "kind": "calf",
+   "name": "Peanut",
+   "at": [
+    277,
+    -386
+   ],
+   "yaw": 136,
+   "roam": 7,
+   "pet": "elephant",
+   "in": "sweltering"
+  },
+  {
+   "kind": "giraffe",
+   "name": "Lofty",
+   "at": [
+    380,
+    -472
+   ],
+   "yaw": 70,
+   "roam": 14,
+   "coat": 0,
+   "in": "sweltering"
+  },
+  {
+   "kind": "giraffe",
+   "name": "Geoffrey",
+   "at": [
+    392,
+    -460
+   ],
+   "yaw": 95,
+   "roam": 14,
+   "coat": 1,
+   "in": "sweltering"
+  },
+  {
+   "kind": "giraffelet",
+   "name": "Shorty",
+   "at": [
+    385,
+    -466
+   ],
+   "yaw": 346,
+   "roam": 10,
+   "in": "sweltering"
+  },
+  {
+   "kind": "zebra",
+   "name": "Barcode",
+   "at": [
+    374,
+    -460
+   ],
+   "yaw": 3,
+   "roam": 16,
+   "in": "sweltering"
+  },
+  {
+   "kind": "zebra",
+   "name": "Pyjamas",
+   "at": [
+    387,
+    -454
+   ],
+   "yaw": 173,
+   "roam": 16,
+   "in": "sweltering"
+  },
+  {
+   "kind": "zebra",
+   "name": "Humbug",
+   "at": [
+    398,
+    -472
+   ],
+   "yaw": 257,
+   "roam": 16,
+   "in": "sweltering"
+  },
+  {
+   "kind": "rhino",
+   "name": "Nigel",
+   "at": [
+    404,
+    -464
+   ],
+   "yaw": 237,
+   "roam": 12,
+   "in": "sweltering"
+  },
+  {
+   "kind": "tiger",
+   "name": "Mr Tibbs",
+   "at": [
+    308,
+    -442
+   ],
+   "yaw": 309,
+   "roam": 9,
+   "in": "sweltering"
+  },
+  {
+   "kind": "hippo",
+   "name": "Doris",
+   "at": [
+    360,
+    -414
+   ],
+   "yaw": 41,
+   "roam": 14,
+   "coat": 0,
+   "in": "sweltering"
+  },
+  {
+   "kind": "hippo",
+   "name": "Boris",
+   "at": [
+    372,
+    -408
+   ],
+   "yaw": 171,
+   "roam": 14,
+   "coat": 1,
+   "in": "sweltering"
+  },
+  {
+   "kind": "crocodile",
+   "name": "Alan",
+   "at": [
+    352,
+    -408
+   ],
+   "yaw": 283,
+   "roam": 12,
+   "in": "sweltering"
+  },
+  {
+   "kind": "crocodile",
+   "name": "Not Alan",
+   "at": [
+    378,
+    -416
+   ],
+   "yaw": 315,
+   "roam": 12,
+   "in": "sweltering"
+  },
+  {
+   "kind": "peacock",
+   "name": "Percival",
+   "at": [
+    347,
+    -438
+   ],
+   "yaw": 358,
+   "roam": 7,
+   "in": "sweltering"
+  },
+  {
+   "kind": "peacock",
+   "name": "Quentin",
+   "at": [
+    364,
+    -438.5
+   ],
+   "yaw": 20,
+   "roam": 7,
+   "in": "sweltering"
+  },
+  {
+   "kind": "peacock",
+   "name": "Desdemona",
+   "at": [
+    355,
+    -436.5
+   ],
+   "yaw": 194,
+   "roam": 7,
+   "in": "sweltering"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+"assets": {
+"coat": {
+"tris": 9000
+},
+"fur": {
+"tris": 3598
+},
+"horns": {
+"tris": 2398
+},
+"hooves": {
+"tris": 1598
+},
+"eyes": {
+"tris": 898
+}
+}
+}

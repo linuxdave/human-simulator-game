@@ -1,0 +1,312 @@
+{
+ "note": "What lives where the bay gets deep. shores: beaches where somebody can be spat out: x, z, and the way they look then (towards the sea), in degrees from south towards east. buoys: the line of lifebuoys that says how far one may swim; one of them is missing. excuses: what the sharks say when they notice it first.",
+ "shores": [
+  [
+   76,
+   12,
+   140
+  ],
+  [
+   81,
+   17,
+   149
+  ],
+  [
+   86,
+   16,
+   150
+  ],
+  [
+   505,
+   -27,
+   -112
+  ],
+  [
+   505,
+   35,
+   -118
+  ],
+  [
+   529,
+   -51,
+   -145
+  ],
+  [
+   539,
+   71,
+   -33
+  ],
+  [
+   571,
+   83,
+   -8
+  ],
+  [
+   607,
+   87,
+   1
+  ],
+  [
+   671,
+   57,
+   50
+  ],
+  [
+   563,
+   -65,
+   -153
+  ],
+  [
+   235,
+   -431,
+   -84
+  ],
+  [
+   269,
+   -355,
+   -32
+  ],
+  [
+   303,
+   -347,
+   0
+  ],
+  [
+   331,
+   -349,
+   12
+  ],
+  [
+   371,
+   -355,
+   13
+  ],
+  [
+   397,
+   -477,
+   109
+  ],
+  [
+   417,
+   -447,
+   107
+  ]
+ ],
+ "excuses": [
+  "I have left the oven on.",
+  "Is that the time?",
+  "You go on ahead.",
+  "I do not like that light.",
+  "My mother said not past the buoys."
+ ],
+ "captain": {
+  "who": {
+   "who": "henrik",
+   "name": "Captain Crumb",
+   "do": [
+    "fishing",
+    "look",
+    "talk",
+    "fishing",
+    "wait"
+   ],
+   "own": [
+    ""
+   ],
+   "wear": "sea_cap"
+  },
+  "first": [
+   "Ah. Another one. Welcome to the inside. Mind the lemonade.",
+   "I am Captain Crumb. This was my ship. It still is. It is only less dry.",
+   "Out? He swallowed a chemist's in 1987. There are fizzy tablets stuck in him everywhere.",
+   "Put three of them in the lake, and he cannot hold it in. Then somebody tickles the dangly thing.",
+   "Up there, where the light comes from. You have one as well. Yours is smaller.",
+   "There is another way out, at the back. We do not talk about it.",
+   "Me? Leave? I have a deck, a lamp and a lake. In town I had a cupboard."
+  ],
+  "again": [
+   "You again. He must like you.",
+   "Did you bring biscuits? No? Next time.",
+   "Three tablets, one tickle. You know the way.",
+   "He keeps them somewhere else every time. He thinks that it is a game.",
+   "I keep a list of everybody who comes by. It is mostly you."
+  ],
+  "fed1": [
+   "One! Did you hear that? Hold on to something. Not to me.",
+   "Two more. He is beginning to hum."
+  ],
+  "fed2": [
+   "Two! The lake is coming up. That is either very good or very bad.",
+   "One more, and I should put your hat on."
+  ],
+  "fed3": [
+   "SHE FLOATS! Quick, the dangly thing!",
+   "Lick it! Not me. IT!"
+  ],
+  "early": [
+   "That tickles him. But he needs bubbles first.",
+   "Nearly. Three tablets in the lake, and then that."
+  ],
+  "help": [
+   "I was keeping that one for myself. Here.",
+   "Oh, for heaven's sake. Catch!"
+  ],
+  "burp": [
+   "Goodbye! Write to me!"
+  ],
+  "hungry": [
+   "Nom?",
+   "Nom nom?",
+   "Is that for me?",
+   "I could eat a horse. What is a horse?"
+  ],
+  "yuck": [
+   "Bleh.",
+   "Not nice.",
+   "Has it got a skin on?",
+   "That was not dinner."
+  ],
+  "pat": [
+   "Prrr.",
+   "Again!",
+   "Hee."
+  ],
+  "back": [
+   "No.",
+   "I said no.",
+   "That is not a door.",
+   "Please. There are children in here.",
+   "It opens on Thursdays."
+  ]
+ },
+ "junk": [
+  [
+   "armchair",
+   -22.5,
+   3,
+   7.0,
+   120
+  ],
+  [
+   "boombox",
+   -24.5,
+   3,
+   -3.5,
+   20
+  ],
+  [
+   "glass_lamp",
+   -25.5,
+   3,
+   6.0,
+   0
+  ],
+  [
+   "chair",
+   12.0,
+   3,
+   -11.4,
+   40
+  ],
+  [
+   "bin_a",
+   7.5,
+   3,
+   11.8,
+   0
+  ],
+  [
+   "cone",
+   17.0,
+   3,
+   -10.0,
+   0
+  ],
+  [
+   "toy_car",
+   -13.0,
+   3,
+   11.8,
+   60
+  ],
+  [
+   "avocado",
+   -17.4,
+   2.0,
+   -17.0,
+   0
+  ],
+  [
+   "teacup",
+   -22.0,
+   3,
+   1.0,
+   0
+  ],
+  [
+   "basket",
+   3.0,
+   3,
+   -12.4,
+   0
+  ],
+  [
+   "bench",
+   1.0,
+   3,
+   12.6,
+   90
+  ],
+  [
+   "road_sign",
+   -9.0,
+   3,
+   -12.6,
+   30
+  ]
+ ],
+ "letters": [
+  [
+   "DAY 1. Swallowed. A little damp. Otherwise well.  Capt. B. Crumb",
+   [
+    92.0,
+    -40.0
+   ]
+  ],
+  [
+   "DAY 9. He hums when he is hungry. He is always hungry.",
+   [
+    160.0,
+    20.0
+   ]
+  ],
+  [
+   "DAY 30. Have found a chair. Things are looking up.",
+   [
+    476.0,
+    46.0
+   ]
+  ],
+  [
+   "DAY 31. It was HIS chair. Things are looking down.",
+   [
+    262.0,
+    -330.0
+   ]
+  ],
+  [
+   "DAY 112. If one tickles the dangly thing, he burps. This may be useful to somebody.",
+   [
+    218.0,
+    -70.0
+   ]
+  ],
+  [
+   "DAY 400. Please send biscuits. Please do not send yourself.",
+   [
+    430.0,
+    -380.0
+   ]
+  ]
+ ]
+}

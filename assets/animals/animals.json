@@ -1,0 +1,1308 @@
+{
+"cow": {
+"clips": {
+"idle": {
+"length": 2.667
+},
+"idle2": {
+"length": 2.667
+},
+"graze": {
+"length": 8.0
+},
+"walk": {
+"length": 2.292,
+"pace": 0.48
+},
+"run": {
+"length": 0.833,
+"pace": 1.94
+}
+},
+"coats": [
+"animal_cattle_black_and_white",
+"animal_zebu_white_and_brown",
+"animal_cattle_beige"
+],
+"size": [
+0.762,
+1.434,
+2.328
+],
+"joints": [
+"Bovidae_Root",
+"Bovidae_pelvis",
+"Bovidae_spine",
+"Bovidae_spine1",
+"Bovidae_FrontLegTop_L",
+"Bovidae_FrontThigh_L",
+"Bovidae_FrontCalf_left",
+"Bovidae_FrontFoot_left",
+"Bovidae_Neck",
+"Bovidae_Head",
+"Bovidae_ear_L",
+"Bovidae_eartip_L",
+"Bovidae_ear_R",
+"Bovidae_eartip_R",
+"prop_neck",
+"Bovidae_FrontLegTop_R",
+"Bovidae_FrontThigh_R",
+"Bovidae_FrontCalf_right",
+"Bovidae_FrontFoot_right",
+"Bovidae_belly",
+"Bovidae_ReartLegTop_L",
+"Bovidae_RearThigh_L",
+"Bovidae_RearCalf_left",
+"Bovidae_RearFoot_left",
+"Bovidae_SpineBottom",
+"Bovidae_Tail",
+"Bovidae_TailMid",
+"Bovidae_TailTip",
+"Bovidae_ReartLegTop_R",
+"Bovidae_RearThigh_R",
+"Bovidae_RearCalf_right",
+"Bovidae_RearFoot_right",
+"Bovidae_front_knee_L",
+"Bovidae_Frontfoot_IK_L",
+"Bovidae_RearFoot_IK_L",
+"Bovidae_Head_IK",
+"Bovidae_rear_knee_L",
+"Bovidae_front_knee_R",
+"Bovidae_Frontfoot_IK_R",
+"Bovidae_RearFoot_IK_R",
+"Bovidae_rear_knee_R"
+]
+},
+"sheep": {
+"clips": {
+"idle": {
+"length": 1.001
+},
+"graze": {
+"length": 0.834
+},
+"walk": {
+"length": 0.767,
+"pace": 0.7
+},
+"run": {
+"length": 0.375,
+"pace": 3.79
+}
+},
+"coats": [
+"animal_sheep_no_player_color_a"
+],
+"size": [
+0.573,
+0.83,
+1.265
+],
+"joints": [
+"ThreeBagsFull",
+"Neck",
+"Head",
+"Body_Front",
+"Body_Rear",
+"Pelvis_Left",
+"Leg_Left",
+"Shin_Left",
+"Foot_Left",
+"Pelvis_Right",
+"Leg_Right",
+"Shin_Right",
+"Foot_Right",
+"Butt",
+"Tail",
+"Shoulder_Left",
+"Arm_Left",
+"Forearm_Left",
+"Hand_Left",
+"Shoulder_Right",
+"Arm_Right",
+"Forearm_Right",
+"Hand_Right"
+]
+},
+"pig": {
+"clips": {
+"idle": {
+"length": 0.5
+},
+"idle2": {
+"length": 1.625
+},
+"graze": {
+"length": 1.833
+},
+"walk": {
+"length": 0.333,
+"pace": 2.12
+},
+"run": {
+"length": 0.5,
+"pace": 2.39
+}
+},
+"coats": [
+"animal_pig_01",
+"animal_pig_02",
+"animal_pig_03"
+],
+"size": [
+0.55,
+0.775,
+1.414
+],
+"joints": [
+"Boar_Base",
+"Boar_Body",
+"Boar_Rear",
+"Boar_Tail",
+"Boar_Hip_Left",
+"Boar_Back_Leg_Left",
+"Boar_Shin_Left",
+"Boar_Back_Foot_Left",
+"Boar_Hip_Right",
+"Boar_Back_Leg_Right",
+"Boar_Shin_Right",
+"Boar_Back_Foot_Right",
+"Boar_Neck",
+"Boar_Head",
+"Boar_Ear_Left",
+"Boar_Ear_Right",
+"Boar_Jaw",
+"prop-rein",
+"prop-helmet",
+"Boar_Shoulder_Left",
+"Boar_Front_Leg_Left",
+"Boar_Forearm_Left",
+"Boar_Front_Foot_Left",
+"Boar_Shoulder_Right",
+"Boar_Front_Leg_Right",
+"Boar_Forearm_Right",
+"Boar_Front_Foot_Right",
+"prop-back"
+]
+},
+"piglet": {
+"clips": {
+"idle": {
+"length": 0.5
+},
+"idle2": {
+"length": 1.625
+},
+"graze": {
+"length": 2.375
+},
+"walk": {
+"length": 0.333,
+"pace": 0.97
+},
+"run": {
+"length": 0.333,
+"pace": 0.97
+}
+},
+"coats": [
+"animal_pig_01"
+],
+"size": [
+0.231,
+0.345,
+0.644
+],
+"joints": [
+"Boar_Base",
+"Boar_Body",
+"Boar_Rear",
+"Boar_Tail",
+"Boar_Hip_Left",
+"Boar_Back_Leg_Left",
+"Boar_Shin_Left",
+"Boar_Back_Foot_Left",
+"Boar_Hip_Right",
+"Boar_Back_Leg_Right",
+"Boar_Shin_Right",
+"Boar_Back_Foot_Right",
+"Boar_Neck",
+"Boar_Head",
+"Boar_Ear_Left",
+"Boar_Ear_Right",
+"Boar_Jaw",
+"prop-rein",
+"prop-helmet",
+"Boar_Shoulder_Left",
+"Boar_Front_Leg_Left",
+"Boar_Forearm_Left",
+"Boar_Front_Foot_Left",
+"Boar_Shoulder_Right",
+"Boar_Front_Leg_Right",
+"Boar_Forearm_Right",
+"Boar_Front_Foot_Right",
+"prop-back"
+]
+},
+"chicken": {
+"clips": {
+"idle": {
+"length": 0.583
+},
+"graze": {
+"length": 0.583
+},
+"idle2": {
+"length": 0.583
+},
+"walk": {
+"length": 0.583,
+"pace": 0.14
+},
+"run": {
+"length": 0.583,
+"pace": 0.0
+}
+},
+"coats": [
+"animal_chicken",
+"animal_chicken_b"
+],
+"size": [
+0.21,
+0.444,
+0.414
+],
+"joints": [
+"BlenderChicken",
+"Body",
+"Neck_Low",
+"Neck_High",
+"Head",
+"Leg_L",
+"Shin_L",
+"Foot_L",
+"Leg_R",
+"Shin_R",
+"Foot_R",
+"Rear",
+"Tail",
+"Wing_R",
+"WingTip_R",
+"Wing_L",
+"WingTip_L"
+]
+},
+"donkey": {
+"clips": {
+"idle": {
+"length": 0.533
+},
+"walk": {
+"length": 1.367,
+"pace": 0.55
+}
+},
+"coats": [
+"animal_donkey"
+],
+"size": [
+0.424,
+1.454,
+1.884
+],
+"joints": [
+"Horse_Pelvis",
+"Horse_Spine",
+"Horse_L_Thigh",
+"Horse_L_Calf",
+"Horse_L_Foot",
+"Horse_L_Toe0",
+"Horse_L_Toe0Nub",
+"Horse_R_Thigh",
+"Horse_R_Calf",
+"Horse_R_Foot",
+"Horse_R_Toe0",
+"Horse_R_Toe0Nub",
+"Horse_Spine1",
+"Horse_Neck",
+"Horse_R_Clavicle",
+"Horse_R_UpperArm",
+"Horse_R_Forearm",
+"Horse_R_Hand",
+"Horse_R_Finger0",
+"Horse_R_Finger0Nub",
+"Horse_L_Clavicle",
+"Horse_L_UpperArm",
+"Horse_L_Forearm",
+"Horse_L_Hand",
+"Horse_L_Finger0",
+"Horse_L_Finger0Nub",
+"Horse_Neck1",
+"Horse_Head",
+"Horse_HeadNub",
+"prop-head",
+"prop-fr_quarter",
+"prop-fl_quarter",
+"prop-chest",
+"prop-rider",
+"prop-saddle",
+"Horse_Tail",
+"Horse_Tail1",
+"Horse_TailNub",
+"prop-rr_quarter",
+"prop-rl_quarter"
+]
+},
+"dog": {
+"clips": {
+"idle": {
+"length": 10.375
+},
+"idle2": {
+"length": 13.333
+},
+"run": {
+"length": 1.0,
+"pace": 1.84
+}
+},
+"coats": [
+"animal_mastiff_b_01",
+"animal_mastiff_b_02"
+],
+"size": [
+0.359,
+0.844,
+1.34
+],
+"joints": [
+"mastiff",
+"spine1",
+"spine2",
+"Neck1",
+"Neck2",
+"Neck3",
+"Head",
+"Jaw1",
+"Jaw2",
+"tonge1",
+"tonge2",
+"ear_L",
+"ear2_L",
+"ear3_L",
+"ear_R",
+"ear2_R",
+"ear3_R",
+"chest",
+"FrontShoulder_L",
+"FrontLeg1_L",
+"FrontLeg2_L",
+"FrontLeg3_L",
+"FrontToe_L",
+"FrontShoulder_R",
+"FrontLeg1_R",
+"FrontLeg2_R",
+"FrontLeg3_R",
+"FrontToe_R",
+"belly",
+"BackLeg1_L",
+"BackLeg2_L",
+"BackLeg3_L",
+"BackToe_L",
+"BackLeg1_R",
+"BackLeg2_R",
+"BackLeg3_R",
+"BackToe_R",
+"Tail1",
+"Tail2",
+"Tail2_001",
+"Tail3",
+"Tail4",
+"FrontIK_L",
+"FrontIK_R",
+"FrontKnee_L",
+"FrontKnee_R",
+"BackIK_L",
+"BackIK_R"
+]
+},
+"rabbit": {
+"clips": {
+"idle": {
+"length": 1.668
+},
+"graze": {
+"length": 1.668
+},
+"walk": {
+"length": 0.959,
+"pace": 0.35
+}
+},
+"coats": [
+"animal_rabbit_05",
+"animal_rabbit_01"
+],
+"size": [
+0.22,
+0.456,
+0.412
+],
+"joints": [
+"Deer01_Pelvis",
+"Deer01_Spine",
+"Deer01_Spine1",
+"Deer01_Neck",
+"Deer01_Neck1",
+"Deer01_Head",
+"Deer01_Ponytail1",
+"Deer01_Ponytail2",
+"prop-antler",
+"Deer01_L_Clavicle",
+"Deer01_L_UpperArm",
+"Deer01_L_Forearm",
+"Deer01_L_Hand",
+"Deer01_L_Finger0",
+"Deer01_R_Clavicle",
+"Deer01_R_UpperArm",
+"Deer01_R_Forearm",
+"Deer01_R_Hand",
+"Deer01_R_Finger0",
+"Deer01_L_Thigh",
+"Deer01_L_Calf",
+"Deer01_L_Foot",
+"Deer01_L_Toe0",
+"Deer01_R_Thigh",
+"Deer01_R_Calf",
+"Deer01_R_Foot",
+"Deer01_R_Toe0",
+"Deer01_Tail",
+"Deer01_Tail1",
+"Deer01_TailNub"
+]
+},
+"elephant": {
+"clips": {
+"idle": {
+"length": 1.667
+},
+"idle2": {
+"length": 1.667
+},
+"graze": {
+"length": 1.667
+},
+"walk": {
+"length": 1.667,
+"pace": 0.71
+},
+"run": {
+"length": 0.833,
+"pace": 2.97
+}
+},
+"coats": [
+"animal_animal-elephant-asian-base"
+],
+"size": [
+1.521,
+3.023,
+3.735
+],
+"joints": [
+"Elephantidae",
+"Elephantidae_Vertebrae_Dorsal",
+"Elephantidae_Vertebrae_Lumbar",
+"Elephantidae_Pelvis",
+"Elephantidae_Tail_1",
+"Elephantidae_Tail_2",
+"Elephantidae_Tail_3",
+"Elephantidae_Tail_4",
+"Elephantidae_Tail_5",
+"Elephantidae_Tail_6",
+"Elephantidae_Tail_7",
+"Elephantidae_Thigh_R",
+"Elephantidae_Leg_R",
+"Elephantidae_Shin_R",
+"Elephantidae_Foot_R",
+"prop-turret",
+"prop-egret_2",
+"prop-egret_1",
+"prop-egret_3",
+"prop-rider1",
+"prop-rider2",
+"prop-rider3",
+"Elephantidae_Thigh_L",
+"Elephantidae_Leg_L",
+"Elephantidae_Shin_L",
+"Elephantidae_Foot_L",
+"Elephantidae_Belly",
+"Elephantidae_Shouder_R",
+"Elephantidae_Arm_R",
+"Elephantidae_Forearm_R",
+"Elephantidae_Hand_R",
+"Elephantidae_Vertebrae_Cervical",
+"Elephantidae_Head",
+"Elephantidae_Trunk_1",
+"Elephantidae_Trunk_2",
+"Elephantidae_Trunk_3",
+"Elephantidae_Trunk_4",
+"Elephantidae_Trunk_5",
+"Elephantidae_Trunk_6",
+"Elephantidae_Trunk_7",
+"Elephantidae_Trunk_8",
+"Elephantidae_Trunk_9",
+"Elephantidae_Trunk_10",
+"Elephantidae_Trunk_11",
+"prop-beam",
+"prop-trunk_grasp",
+"Elephantidae_Ear_1_R",
+"Elephantidae_Ear_2_R",
+"Elephantidae_Ear_3_R",
+"prop-head",
+"prop-tusk_left",
+"prop-tusk_right",
+"Elephantidae_Maxila_1",
+"Elephantidae_Maxila_2",
+"Elephantidae_Ear_1_L",
+"Elephantidae_Ear_2_L",
+"Elephantidae_Ear_3_L",
+"prop-helmet",
+"prop-rider",
+"Elephantidae_Shouder_L",
+"Elephantidae_Arm_L",
+"Elephantidae_Forearm_L",
+"Elephantidae_Hand_L",
+"Elephantidae_Back_Knee_R",
+"Elephantidae_Back_Foot_IK_R",
+"Elephantidae_Foot_Rotation_R",
+"Elephantidae_Elbow_Target_R",
+"Elephantidae_Shouder_Target_R",
+"Elephantidae_Back_Leg_IK_R",
+"Elephantidae_Back_Knee_L",
+"Elephantidae_Elbow_Target_L",
+"Elephantidae_Back_Foot_IK_L",
+"Elephantidae_Foot_Rotation_L",
+"Elephantidae_Back_Leg_IK_L",
+"Elephantidae_HandIK_R",
+"Elephantidae_Hand_Rotation_R",
+"Elephantidae_Shouder_Target_L",
+"Elephantidae_HandIK_L",
+"Elephantidae_Hand_Rotation_L"
+]
+},
+"calf": {
+"clips": {
+"idle": {
+"length": 1.667
+},
+"idle2": {
+"length": 1.667
+},
+"graze": {
+"length": 1.667
+},
+"walk": {
+"length": 1.667,
+"pace": 0.36
+},
+"run": {
+"length": 1.25,
+"pace": 1.17
+}
+},
+"coats": [
+"animal_animal-elephant-base-baby"
+],
+"size": [
+0.938,
+1.205,
+1.472
+],
+"joints": [
+"Elephantidae",
+"Elephantidae_Vertebrae_Dorsal",
+"Elephantidae_Vertebrae_Lumbar",
+"Elephantidae_Pelvis",
+"Elephantidae_Tail_1",
+"Elephantidae_Tail_2",
+"Elephantidae_Tail_3",
+"Elephantidae_Tail_4",
+"Elephantidae_Tail_5",
+"Elephantidae_Tail_6",
+"Elephantidae_Tail_7",
+"Elephantidae_Thigh_R",
+"Elephantidae_Leg_R",
+"Elephantidae_Shin_R",
+"Elephantidae_Foot_R",
+"prop-turret",
+"prop-egret_2",
+"prop-egret_1",
+"prop-egret_3",
+"prop-rider1",
+"prop-rider2",
+"prop-rider3",
+"Elephantidae_Thigh_L",
+"Elephantidae_Leg_L",
+"Elephantidae_Shin_L",
+"Elephantidae_Foot_L",
+"Elephantidae_Belly",
+"Elephantidae_Shouder_R",
+"Elephantidae_Arm_R",
+"Elephantidae_Forearm_R",
+"Elephantidae_Hand_R",
+"Elephantidae_Vertebrae_Cervical",
+"Elephantidae_Head",
+"Elephantidae_Trunk_1",
+"Elephantidae_Trunk_2",
+"Elephantidae_Trunk_3",
+"Elephantidae_Trunk_4",
+"Elephantidae_Trunk_5",
+"Elephantidae_Trunk_6",
+"Elephantidae_Trunk_7",
+"Elephantidae_Trunk_8",
+"Elephantidae_Trunk_9",
+"Elephantidae_Trunk_10",
+"Elephantidae_Trunk_11",
+"prop-beam",
+"prop-trunk_grasp",
+"prop-head",
+"prop-tusk_left",
+"prop-tusk_right",
+"Elephantidae_Maxila_1",
+"Elephantidae_Maxila_2",
+"Elephantidae_Ear_1_R",
+"Elephantidae_Ear_2_R",
+"Elephantidae_Ear_3_R",
+"Elephantidae_Ear_1_L",
+"Elephantidae_Ear_2_L",
+"Elephantidae_Ear_3_L",
+"prop-rider",
+"Elephantidae_Shouder_L",
+"Elephantidae_Arm_L",
+"Elephantidae_Forearm_L",
+"Elephantidae_Hand_L",
+"Elephantidae_Back_Knee_R",
+"Elephantidae_Back_Foot_IK_R",
+"Elephantidae_Foot_Rotation_R",
+"Elephantidae_Elbow_Target_R",
+"Elephantidae_Shouder_Target_R",
+"Elephantidae_Back_Leg_IK_R",
+"Elephantidae_Back_Knee_L",
+"Elephantidae_Elbow_Target_L",
+"Elephantidae_Back_Foot_IK_L",
+"Elephantidae_Foot_Rotation_L",
+"Elephantidae_Back_Leg_IK_L",
+"Elephantidae_HandIK_R",
+"Elephantidae_Hand_Rotation_R",
+"Elephantidae_Shouder_Target_L",
+"Elephantidae_HandIK_L",
+"Elephantidae_Hand_Rotation_L"
+]
+},
+"giraffe": {
+"clips": {
+"idle": {
+"length": 6.667
+},
+"idle2": {
+"length": 6.667
+},
+"graze": {
+"length": 6.667
+},
+"walk": {
+"length": 3.333,
+"pace": 0.72
+},
+"run": {
+"length": 2.0,
+"pace": 1.54
+}
+},
+"coats": [
+"animal_giraffe",
+"animal_giraffeb"
+],
+"size": [
+0.956,
+5.069,
+3.424
+],
+"joints": [
+"main_pelvis",
+"left_r_pelvis_upper",
+"left_r_leg_top",
+"left_r_leg_mid",
+"left_r_leg_bottom",
+"left_r_foot",
+"spine_01",
+"spine_02",
+"spine_neck",
+"neck_01",
+"neck_02",
+"neck_03",
+"head",
+"right_f_pelvis_upper",
+"right_f_leg_top",
+"right_f_leg_mid",
+"right_f_leg_bottom",
+"right_f_foot",
+"left_f_pelvis_upper",
+"left_f_leg_top",
+"left_f_leg_mid",
+"left_f_leg_bottom",
+"left_f_foot",
+"right_r_pelvis_upper",
+"right_r_leg_top",
+"right_r_leg_mid",
+"right_r_leg_bottom",
+"right_r_foot",
+"tail_01",
+"tail_02",
+"tail_03"
+]
+},
+"giraffelet": {
+"clips": {
+"idle": {
+"length": 6.667
+},
+"graze": {
+"length": 6.667
+},
+"walk": {
+"length": 3.333,
+"pace": 0.33
+},
+"run": {
+"length": 2.0,
+"pace": 0.71
+}
+},
+"coats": [
+"animal_giraffe"
+],
+"size": [
+0.431,
+2.286,
+1.544
+],
+"joints": [
+"main_pelvis",
+"spine_01",
+"spine_02",
+"spine_neck",
+"left_f_pelvis_upper",
+"left_f_leg_top",
+"left_f_leg_mid",
+"left_f_leg_bottom",
+"left_f_foot",
+"neck_01",
+"neck_02",
+"neck_03",
+"head",
+"right_f_pelvis_upper",
+"right_f_leg_top",
+"right_f_leg_mid",
+"right_f_leg_bottom",
+"right_f_foot",
+"tail_01",
+"tail_02",
+"tail_03",
+"left_r_pelvis_upper",
+"left_r_leg_top",
+"left_r_leg_mid",
+"left_r_leg_bottom",
+"left_r_foot",
+"right_r_pelvis_upper",
+"right_r_leg_top",
+"right_r_leg_mid",
+"right_r_leg_bottom",
+"right_r_foot"
+]
+},
+"hippo": {
+"clips": {
+"idle": {
+"length": 2.0
+},
+"idle2": {
+"length": 4.0
+},
+"graze": {
+"length": 3.333
+},
+"walk": {
+"length": 1.333,
+"pace": 1.13
+},
+"run": {
+"length": 0.667,
+"pace": 2.91
+}
+},
+"coats": [
+"animal_fauna_hippopotamus_01",
+"animal_fauna_hippopotamus_02"
+],
+"size": [
+1.364,
+1.761,
+3.469
+],
+"joints": [
+"Hippopotamidae_root",
+"prop_decals",
+"Leg_Target_R",
+"Knee_B_R",
+"Hippopotamidae_Paw_IK_L",
+"Paw_L",
+"Knee_F_L",
+"Shoulder_Target_L",
+"Leg_Target_L",
+"Knee_B_L",
+"Hippopotamidae_leg_IK_R",
+"Ankle_R",
+"Foot_R",
+"Toe_R",
+"Hippopotamidae_leg_IK_L",
+"Ankle_L",
+"Foot_L",
+"Toe_L",
+"Hippopotamidae_Pelvis",
+"Hippopotamidae_Spine",
+"Hippopotamidae_Spine_1",
+"Hippopotamidae_Spine_2",
+"Hippopotamidae_Neck",
+"Hippopotamidae_Head",
+"Hippopotamidae_ear_R",
+"Hippopotamidae_ear_L",
+"Hippopotamidae_Jaw_01",
+"Hippopotamidae_Jaw_02",
+"Hippopotamidae_Head_Bottom",
+"Hippopotamidae_Jaw_Bottom",
+"Hippopotamidae_Belly",
+"Hippopotamidae_Spine_L",
+"Hippopotamidae_Shoulder_L",
+"Hippopotamidae_Spine_R",
+"Hippopotamidae_Shoulder_R",
+"Hippopotamidae_Lower_Spine_1_L",
+"Hippopotamidae_Lower_Spine_2_L",
+"Hippopotamidae_Lower_Spine_1_R",
+"Hippopotamidae_Lower_Spine_2_R",
+"Hippopotamidae_Leg_R",
+"Hippopotamidae_Foreleg_R",
+"Hippopotamidae_Ankle_R",
+"Hippopotamidae_Foot_R",
+"Hippopotamidae_Toe_R",
+"Hippopotamidae_Leg_L",
+"Hippopotamidae_Foreleg_L",
+"Hippopotamidae_Ankle_L",
+"Hippopotamidae_Foot_L",
+"Hippopotamidae_Toe_L",
+"prop_rider_root",
+"prop_rider_R",
+"prop_rider_L",
+"Hippopotamidae_Paw_IK_R",
+"Paw_R",
+"Knee_F_R",
+"Shoulder_Target_R",
+"prop_chest",
+"Hippopotamidae_Upperarm_L",
+"Hippopotamidae_Arm_L",
+"Hippopotamidae_Forearm_L",
+"Hippopotamidae_Paw_L",
+"Hippopotamidae_Upperarm_R",
+"Hippopotamidae_Arm_R",
+"Hippopotamidae_Forearm_R",
+"Hippopotamidae_Paw_R"
+]
+},
+"zebra": {
+"clips": {
+"idle": {
+"length": 1.101
+},
+"walk": {
+"length": 1.067,
+"pace": 1.07
+},
+"run": {
+"length": 0.851,
+"pace": 2.7
+}
+},
+"coats": [
+"animal_zebra"
+],
+"size": [
+0.604,
+1.704,
+2.321
+],
+"joints": [
+"ZebraArmature",
+"body",
+"rear_body",
+"left_pelvis",
+"rear_left_leg",
+"rear_left_shin",
+"rear_left_foot",
+"rear_left_knee",
+"left_pelvis_joint_front",
+"left_pelvis_joint_rear",
+"butt",
+"tail_start",
+"tail_middle",
+"tail_tip",
+"right_pelvis",
+"rear_right_leg",
+"rear_right_shin",
+"rear_right_foot",
+"rear_right_knee",
+"right_pelvis_joint_front",
+"right_pelvis_joint_rear",
+"rear_belly",
+"middle_belly",
+"front_belly",
+"left_shoulder",
+"left_leg",
+"left_shin",
+"left_foot",
+"neck1",
+"neck2",
+"head",
+"left_ear",
+"right_ear",
+"right_shoulder",
+"right_leg",
+"right_shin",
+"right_foot",
+"rear_right_leg-target",
+"rear_left_leg-target",
+"left_leg-target",
+"left_knee-target",
+"right_leg-target",
+"right_knee-target",
+"neck-target"
+]
+},
+"peacock": {
+"clips": {
+"idle": {
+"length": 0.333
+},
+"graze": {
+"length": 0.333
+},
+"walk": {
+"length": 0.533,
+"pace": 0.86
+}
+},
+"coats": [
+"animal_peacock"
+],
+"size": [
+0.444,
+0.79,
+1.877
+],
+"joints": [
+"PeacockArmature",
+"Body",
+"Neck1",
+"Neck2",
+"Neck3",
+"Head",
+"Mohawk",
+"Neck2_Joint",
+"tailHolder_Base",
+"tailHolder_Middle",
+"tailHolder_Top",
+"tailFeather_Middle",
+"tailFeather_Right",
+"tailFeather_Rightmost",
+"tailFeather_Left",
+"tailFeather_Leftmost",
+"tailFeather_Right45",
+"tailFeather_Left45",
+"tailFeather_Right60",
+"tailFeather_Left60",
+"tailHolder_Back",
+"tailHolder_Back_Fluff",
+"tailFeather_Right90",
+"tailFeather_Left90",
+"RightWing",
+"LeftWing",
+"LeftLeg",
+"LeftShin",
+"LeftFoot",
+"LeftKnee",
+"RightLeg",
+"RightShin",
+"RightFoot",
+"RightKnee",
+"LeftLeg-target",
+"RightLeg-target"
+]
+},
+"tiger": {
+"clips": {
+"idle": {
+"length": 6.625
+},
+"idle2": {
+"length": 6.417
+},
+"graze": {
+"length": 4.167
+},
+"walk": {
+"length": 2.042,
+"pace": 0.71
+},
+"run": {
+"length": 2.042,
+"pace": 1.23
+}
+},
+"coats": [
+"animal_tiger"
+],
+"size": [
+0.435,
+1.211,
+2.682
+],
+"joints": [
+"pelvis",
+"spine_1",
+"spine_2",
+"chest",
+"neck_1",
+"neck_2",
+"head",
+"ear_L",
+"ear_R",
+"jaw",
+"leg_front_top_R",
+"leg_front_mid_R",
+"leg_front_bot_R",
+"leg_front_foot_R",
+"leg_front_top_L",
+"leg_front_mid_L",
+"leg_front_bot_L",
+"leg_front_foot_L",
+"belly",
+"leg_back_top_R",
+"leg_back_mid_R",
+"leg_back_bot_R",
+"leg_back_foot_R",
+"tail_1",
+"tail_2",
+"tail_3",
+"tail_4",
+"tail_5",
+"tail_6",
+"tail_7",
+"leg_back_top_L",
+"leg_back_mid_L",
+"leg_back_bot_L",
+"leg_back_foot_L",
+"back_foot_IK_R",
+"leg_back_pole_R",
+"tail_IK",
+"front_leg_IK_R",
+"back_foot_IK_L",
+"leg_back_pole_L",
+"front_leg_IK_L"
+]
+},
+"rhino": {
+"clips": {
+"idle": {
+"length": 10.833
+},
+"idle2": {
+"length": 2.917
+},
+"walk": {
+"length": 1.292,
+"pace": 0.84
+},
+"run": {
+"length": 0.667,
+"pace": 4.23
+}
+},
+"coats": [
+"animal_rhino"
+],
+"size": [
+1.104,
+1.669,
+3.554
+],
+"joints": [
+"rhino",
+"spine1",
+"spine2",
+"neck",
+"head",
+"ear_L",
+"ear_R",
+"shoulder_L",
+"leg_upper_L",
+"leg_L",
+"foot_front_L",
+"shoulder_R",
+"leg_upper_R",
+"leg_R",
+"foot_front_R",
+"Belly",
+"thigh_L",
+"leg_back_L",
+"foot_back_L",
+"thigh_R",
+"leg_back_R",
+"foot_back_R",
+"tail1",
+"tail2",
+"foot_front_IK_L",
+"foot_back_IK_L",
+"knee_front_L",
+"knee_back_L",
+"foot_front_IK_R",
+"foot_back_IK_R",
+"knee_front_R",
+"knee_back_R"
+]
+},
+"crocodile": {
+"clips": {
+"idle": {
+"length": 5.04
+},
+"idle2": {
+"length": 5.04
+},
+"walk": {
+"length": 2.222,
+"pace": 0.59
+},
+"run": {
+"length": 1.6,
+"pace": 0.26
+}
+},
+"coats": [
+"animal_crocodile"
+],
+"size": [
+0.7,
+0.55,
+3.573
+],
+"joints": [
+"Main",
+"Tail3_ikhelper",
+"Spine1",
+"Neck",
+"TopJaw",
+"BottomJaw",
+"BottomJaw_helper",
+"FrontLKnee",
+"FrontLLeg",
+"FrontLFoot",
+"FrontRKnee",
+"FrontRLeg",
+"FrontRFoot",
+"Spine2",
+"Tail1",
+"Tail2",
+"Tail3",
+"BackLKnee",
+"BackLLeg",
+"BackLFoot",
+"BackRKnee",
+"BackRLeg",
+"BackRFoot",
+"FrontRLeg_ikhelper",
+"FrontLLeg_ikhelper",
+"BackRLeg_ikhelper",
+"BackLLeg_ikhelper"
+]
+},
+"whale": {
+"clips": {
+"idle": {
+"length": 1.208
+},
+"idle2": {
+"length": 1.5
+},
+"graze": {
+"length": 1.208
+},
+"walk": {
+"length": 1.208
+}
+},
+"coats": [
+"animal_whale_fin"
+],
+"size": [
+9.083,
+2.67,
+16.948
+],
+"joints": [
+"main",
+"body",
+"spine",
+"pelvis",
+"tail",
+"fin_r",
+"fin_l",
+"head"
+]
+},
+"shark": {
+"clips": {
+"idle": {
+"length": 0.833
+},
+"walk": {
+"length": 0.875
+},
+"run": {
+"length": 0.833
+}
+},
+"coats": [
+"animal_shark",
+"animal_sharkdark"
+],
+"size": [
+1.243,
+0.999,
+3.403
+],
+"joints": [
+"Main",
+"Head",
+"Front",
+"Middle",
+"Back",
+"Tail",
+"TopFin",
+"RightFin",
+"LeftFin",
+"Head_ik",
+"Tail_ik"
+]
+}
+}

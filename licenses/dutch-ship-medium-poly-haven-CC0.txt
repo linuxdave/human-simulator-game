@@ -1,0 +1,5 @@
+Dutch Ship Medium, by Poly Haven, https://polyhaven.com/a/dutch_ship_medium
+Licence: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
+Taken from https://github.com/godotengine/godot-demo-projects, commit 64e8cd6dd1495acf1dfa1461d632b9b18abeab0e, folder 3d/antialiasing/polyhaven, whose README states: CC0.
+
+Used here as assets/ship. Changed: split into hull, rigging and sails, scaled, pictures re-saved.

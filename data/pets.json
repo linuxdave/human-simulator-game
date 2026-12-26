@@ -1,0 +1,164 @@
+{
+ "pets": [
+  {
+   "id": "gnome",
+   "name": "Gnorman",
+   "full": "Gnorman the gnome",
+   "what": "A garden gnome",
+   "hint": "A gnome is standing very still in your garden. Lick him.",
+   "does": "Hops after you, but freezes when you stare at him.",
+   "joins": "Gnorman the gnome is coming with you!",
+   "gift": "hat_gnome",
+   "pack": "gnome",
+   "mesh": "gnome"
+  },
+  {
+   "id": "piglet",
+   "name": "Button",
+   "full": "Button the piglet",
+   "what": "A very small pig",
+   "hint": "Somebody small lives in the mud on the farm island.",
+   "does": "Runs everywhere. Is not in a hurry. Just likes running.",
+   "joins": "Button the piglet is coming with you!",
+   "gift": "",
+   "beast": "piglet"
+  },
+  {
+   "id": "dog",
+   "name": "Biscuit",
+   "full": "Biscuit the dog",
+   "what": "The farm's dog",
+   "hint": "He guards the farm. He is not good at it.",
+   "does": "A very good boy. Ask anybody.",
+   "joins": "Biscuit is coming with you! The farm will manage.",
+   "gift": "",
+   "beast": "dog"
+  },
+  {
+   "id": "elephant",
+   "name": "Peanut",
+   "full": "Peanut the elephant",
+   "what": "A small elephant. For now.",
+   "hint": "Somebody small and grey lives in the jungle, by the mud.",
+   "does": "Never forgets. Forgets where he put it, though.",
+   "joins": "Peanut the elephant is coming with you! He will try to fit through the front door.",
+   "gift": "",
+   "beast": "calf"
+  },
+  {
+   "id": "olive",
+   "name": "Olive",
+   "full": "Olive the turtle",
+   "what": "A very small turtle",
+   "hint": "Somebody looks out of a manhole, but only after dark.",
+   "does": "Has seen the sea. Talks about it a lot. When you run, she slides.",
+   "joins": "Olive is coming with you! Her brother will never believe it.",
+   "gift": "",
+   "turtle": true,
+   "k": 0.55,
+   "tone": "#8fb04a",
+   "shell": [
+    "#7a2a4a",
+    "#f0a8b8"
+   ],
+   "wear": [
+    {
+     "pack": "turtle_things",
+     "mesh": "bow",
+     "at": [
+      0.231,
+      0.065,
+      0.13
+     ],
+     "k": 1.35,
+     "turn": [
+      -14.0,
+      0.0,
+      10.0
+     ]
+    }
+   ],
+   "lines": [
+    "Hello! I am Olive. I am forty-one. That is very small, for a turtle.",
+    "My brother Clive says that there is a sea up here. Is it true? Is it wet?",
+    "You will SHOW me? Now? I will get my shell. Oh! I am wearing it."
+   ],
+   "idle": [
+    "One star. Two stars. Eleven stars.",
+    "That one moved!",
+    "Is it always this tall up here?",
+    "I am not up. I am asleep. This is a dream.",
+    "What is THAT? Oh. A bin.",
+    "It smells of outside."
+   ],
+   "trip": [
+    "Is THAT the sea?",
+    "And that? Is that the sea?",
+    "Are we there yet?",
+    "How about now?",
+    "My feet are dry. How strange.",
+    "That one is shiny. Is the sea shiny?",
+    "Is it far? I have short legs.",
+    "I am going to see the SEA."
+   ],
+   "say": [
+    "I have seen the sea.",
+    "It was SO big.",
+    "It moves, you know. By itself.",
+    "Whoosh!",
+    "Wait for me! No. I will slide.",
+    "Is that the sea as well?",
+    "I told Clive. He fell over."
+   ]
+  },
+  {
+   "id": "snowman",
+   "name": "Melvin",
+   "full": "Melvin the snowman",
+   "what": "Three snowballs with opinions",
+   "hint": "When there is snow, you could build somebody.",
+   "does": "Hops after you. Gets smaller where it is warm.",
+   "joins": "Melvin the snowman is coming with you! He has never had legs, and does not miss them.",
+   "gift": "",
+   "snow": true,
+   "say": [
+    "Lovely and cold.",
+    "Is that a carrot? No. That is mine.",
+    "I was a puddle once. Nice time. Very flat.",
+    "I have three bottoms, if you think about it.",
+    "Do not breathe on me.",
+    "I am eleven minutes old.",
+    "My cousin is an iceberg."
+   ],
+   "warm": [
+    "Is it warm in here?",
+    "I am not crying. That is my forehead.",
+    "I used to be taller.",
+    "Somebody shut the sun.",
+    "Drip. Excuse me.",
+    "Could we stand in a fridge?"
+   ]
+  },
+  {
+   "id": "nibble",
+   "name": "Nibble",
+   "full": "Nibble, who is still small",
+   "what": "Something enormous, but not yet",
+   "hint": "Somebody very small lives inside somebody very large.",
+   "does": "Swims through the air. Nobody has told him. Brings his own lamp.",
+   "joins": "Nibble is coming with you! He is still growing. We shall not think about that.",
+   "gift": "",
+   "float": true,
+   "say": [
+    "Nom?",
+    "Is that for me?",
+    "I am going to be ENORMOUS.",
+    "My mother is bigger than your house.",
+    "That smells nice. What is it? Oh. A bin.",
+    "I tried a shoe once.",
+    "Honk.",
+    "Are you still not food?"
+   ]
+  }
+ ]
+}

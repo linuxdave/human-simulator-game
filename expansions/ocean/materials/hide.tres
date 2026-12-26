@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://expansions/ocean/shaders/hide.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/creature/hide_albedo.jpg" id="t0"]
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/creature/hide_normal.jpg" id="t1"]
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/creature/hide_arm.jpg" id="t2"]
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/fx/foam_blobs.png" id="t3"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/albedo_map = ExtResource("t0")
+shader_parameter/normal_map = ExtResource("t1")
+shader_parameter/arm_map = ExtResource("t2")
+shader_parameter/detail_map = ExtResource("t3")

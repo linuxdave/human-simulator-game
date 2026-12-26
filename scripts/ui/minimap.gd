@@ -1,0 +1,290 @@
+class_name HumanMinimap extends Control
+## One shared, source-baked map texture, two independent HUD views.
+## North is always negative world Z. No extra 3D viewport, no physics queries in draw.
+const ORIGIN := Vector2(-800,-740)
+const EXTENT := Vector2(1560,1040)
+const OCEAN := Color("#263849")
+const PANEL := Color("#101d2d")
+const BORDER := Color("#aab9c1")
+const TEXT := Color("#f4f4e8")
+const AMBER := Color("#ffd771")
+const BLUE := Color("#6de4ff")
+const ORANGE := Color("#ffab68")
+const RANGE := [160.0,440.0,1700.0]
+const MODE := ["NEAR","REGION","WORLD"]
+var ui: GameUI
+var who := 0
+var mode := 0
+var enabled := true
+var atlas: Texture2D
+var grid_rect := Rect2()
+var map_world := Rect2()
+var fixed_markers: Array[Dictionary] = []
+var _ready_markers := false
+var _frame := 0.0
+var _last_location := ""
+var _hidden_interior := false
+var _marker_count := 0
+var _other_count := 0
+
+func setup(owner_ui: GameUI, player: int) -> void:
+	ui = owner_ui
+	who = player
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	atlas = load("res://assets/map/world_atlas.png")
+	mode = clampi(int(Save.state.settings.get("map_zoom_%d"%who,0)),0,RANGE.size()-1)
+	enabled = bool(Save.state.settings.get("map_show_%d"%who,true))
+	set_process(true)
+
+func cycle() -> void:
+	mode = (mode+1)%RANGE.size()
+	enabled = true
+	_store_preference()
+	queue_redraw()
+
+func toggle_map() -> void:
+	enabled = not enabled
+	_store_preference()
+	queue_redraw()
+
+func _store_preference() -> void:
+	Save.state.settings["map_zoom_%d"%who] = mode
+	Save.state.settings["map_show_%d"%who] = enabled
+	Save.touch()
+
+func _actor() -> Human:
+	if not ui or not ui.main.ready_to_play: return null
+	return ui.main.human if who == 0 else ui.main.duo.guest
+
+func _process(dt: float) -> void:
+	var h := _actor()
+	var part := ui.part(who)
+	var active := h != null and ui.main.playing and (who == 0 or ui.main.duo.on()) and part.y > part.x
+	visible = active and enabled and ui.menu == null
+	if not visible: return
+	if not _ready_markers: _make_markers()
+	# Position relative to each player view, including single-view cuts.
+	var available := get_parent().size as Vector2
+	var split := part.y-part.x < 0.99
+	var w := clampf(available.x*(part.y-part.x)*0.27, 188.0, 315.0)
+	var height := w*0.76
+	size = Vector2(w,height+70.0)
+	position = Vector2(available.x*part.x+18.0,available.y-size.y-24.0)
+	if not split: position.y -= 8.0
+	_frame += dt
+	if _frame >= 0.05:
+		_frame = 0.0
+		queue_redraw()
+
+func _p(v: Vector3) -> Vector2: return Vector2(v.x,v.z)
+
+func _marker(pos: Vector2, kind: String, title: String) -> void:
+	fixed_markers.append({"pos":pos,"kind":kind,"label":title})
+
+func _make_markers() -> void:
+	var m := ui.main
+	var home: Array = m.world.plan.home.at
+	_marker(Vector2(home[0],home[2]),"home","Home")
+	for pad: Dictionary in m.muse_city.gen.helipads:
+		_marker(_p(pad.pos),"helipad",pad.name)
+	# These are actual public landmarks, not pet/monster encounter or hidden quest coordinates.
+	if m.farm:
+		var p: Dictionary = m.farm.plan
+		_marker(Vector2(p.yard[0],p.yard[2]),"landmark","Farm")
+		_marker(Vector2(p.mill.at[0],p.mill.at[2]),"landmark","Windmill")
+	if m.jungle:
+		var p: Dictionary = m.jungle.plan
+		_marker(Vector2(p.lighthouse[0],p.lighthouse[2]),"landmark","Lighthouse")
+		_marker(Vector2(p.camp[0],p.camp[2]),"landmark","Camp")
+	if m.post: _marker(_p(m.post.at),"mission","Morning post")
+	if m.race and not m.race.spots.is_empty(): _marker(_p(m.race.spots[0]),"mission","Street race")
+	if m.jungle and m.jungle.regatta and not m.jungle.regatta.spots.is_empty(): _marker(_p(m.jungle.regatta.spots[0]),"mission","Regatta")
+	_marker(Vector2(-482,-447),"mission","City missions")
+	_marker(Vector2(35,-59),"mission","Flight school")
+	# Zipline endpoints and City bridge connection are actual geometry.
+	var z: Dictionary = m.world.plan.zipline
+	_marker(Vector2(z.a[0],z.a[2]),"landmark","Zipline")
+	_marker(Vector2(MuseBridge.PATH[0].x,MuseBridge.PATH[0].z),"landmark","City bridge")
+	_ready_markers = true
+
+func _map_to_screen(v: Vector2) -> Vector2:
+	return grid_rect.position+(v-map_world.position)/map_world.size*grid_rect.size
+
+func _screen_to_map(v: Vector2) -> Vector2:
+	return map_world.position+(v-grid_rect.position)/grid_rect.size*map_world.size
+
+func _clamp_marker(v: Vector2) -> Vector2:
+	var c := grid_rect.get_center()
+	var e := grid_rect.size*0.5-Vector2.ONE*13
+	var d := v-c
+	var f := maxf(absf(d.x)/e.x,absf(d.y)/e.y)
+	return c+d/maxf(1.0,f)
+
+func _visible_position(v: Vector2) -> bool:
+	return grid_rect.grow(-10).has_point(v)
+
+func _text(s: String,p: Vector2,fs:=14,c:=TEXT) -> void:
+	var f := get_theme_default_font()
+	draw_string(f,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,c)
+
+func _draw() -> void:
+	var h := _actor()
+	if not h or not visible or not atlas: return
+	var w := size.x
+	grid_rect = Rect2(6,29,w-12,size.y-74)
+	var interior: bool = (ui.main.deep and ui.main.deep.holds(h.global_position)) or (ui.main.drains and ui.main.drains.holds(h.global_position))
+	_hidden_interior=interior
+	var pos := _p(h.global_position)
+	var range_x: float = RANGE[mode]
+	var range_v := Vector2(range_x,range_x*grid_rect.size.y/grid_rect.size.x)
+	map_world = Rect2(pos-range_v*0.5,range_v)
+	if mode == 2:
+		map_world = Rect2(ORIGIN+EXTENT*0.5-range_v*0.5,range_v)
+	draw_style_box(GameUI.box(PANEL,13,0,BORDER.darkened(0.35)),Rect2(Vector2.ZERO,size))
+	draw_rect(grid_rect,Color("#202a34"))
+	if interior:
+		_text("INDOORS · surface map paused",Vector2(15,50),13)
+		_text("Explore. Find your way back.",Vector2(15,71),13)
+	else:
+		var overlap := map_world.intersection(Rect2(ORIGIN,EXTENT))
+		if overlap.has_area():
+			var dest := Rect2(_map_to_screen(overlap.position),overlap.size/map_world.size*grid_rect.size)
+			var src := Rect2((overlap.position-ORIGIN)/EXTENT*Vector2(atlas.get_size()),overlap.size/EXTENT*Vector2(atlas.get_size()))
+			draw_texture_rect_region(atlas,dest,src)
+		_draw_labels()
+		_draw_markers(h)
+		# North symbol and scale ruler always present, independent of map zoom.
+		var compass := grid_rect.position+Vector2(grid_rect.size.x-17,18)
+		draw_circle(compass,12,PANEL)
+		_text("N",compass+Vector2(-5,4),12,TEXT)
+		var meters: int = [25,100,500][mode]
+		var width := meters/map_world.size.x*grid_rect.size.x
+		var a := grid_rect.end-Vector2(width+11,12)
+		draw_line(a-Vector2(0,3),a+Vector2(0,3),TEXT,2)
+		draw_line(a,a+Vector2(width,0),TEXT,2)
+		draw_line(a+Vector2(width,-3),a+Vector2(width,3),TEXT,2)
+		_text("%dm"%meters,a-Vector2(0,5),11)
+	draw_rect(grid_rect,BORDER.darkened(0.15),false,1.2)
+	var player_name := "P%d" % (who+1) if ui.main.duo.on() else ""
+	_text("MAP  %s  %s" % [MODE[mode],player_name],Vector2(12,20),16,BLUE if who==0 else ORANGE)
+	# Abbreviated and legible at reduced split-screen size.
+	var key := "%s Zoom  %s Hide" % [Controls.label("map_zoom",who),Controls.label("map_toggle",who)]
+	var y := size.y-27
+	_pin(Vector2(15,y-4),"home"); _text("Home",Vector2(25,y),11)
+	_pin(Vector2(73,y-4),"helipad"); _text("Pad",Vector2(83,y),11)
+	_pin(Vector2(123,y-4),"mission"); _text("Quest",Vector2(133,y),11)
+	_text(key,Vector2(12,size.y-10),12,TEXT)
+	_last_location = ui.main.area if who==0 else ""
+
+func _draw_labels() -> void:
+	if mode != 2: return
+	var data: Array = [
+		[Vector2(-520,-550),"MUSE CITY"],[Vector2(-84,-250),"CITY BRIDGE"],
+		[Vector2(15,130),"NIBBLING"],[Vector2(594,-80),"FARM ISLAND"],[Vector2(330,-485),"JUNGLE ISLAND"]]
+	for item in data:
+		var p := _map_to_screen(item[0])
+		if not grid_rect.grow(-30).has_point(p): continue
+		var t: String = item[1]
+		var f := get_theme_default_font()
+		var width := f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
+		var q := p-Vector2(width*0.5,0)
+		q.x = clampf(q.x,grid_rect.position.x+5,grid_rect.end.x-width-5)
+		draw_rect(Rect2(q-Vector2(4,12),Vector2(width+8,17)),Color(0.07,0.12,0.18,0.82))
+		_text(t,q,11,TEXT)
+
+func _draw_markers(h: Human) -> void:
+	_marker_count=0
+	_other_count=0
+	var occupied: Array[Vector2] = [grid_rect.position+Vector2(grid_rect.size.x-17,18),grid_rect.end-Vector2(15,12)]
+	var ordered := fixed_markers.duplicate()
+	# Mission target for THIS player, never another player's target or unrevealed secrets.
+	var mission: Dictionary = ui.main.muse_city.missions.current_target.get(who,{})
+	if not mission.is_empty():
+		ordered.push_front({"pos":_p(mission.pos),"kind":"target","label":mission.get("label","Target")})
+	if who == 0:
+		for race in [ui.main.race, ui.main.jungle.regatta if ui.main.jungle else null]:
+			if race and race.next>0 and race.next<race.spots.size():
+				ordered.push_front({"pos":_p(race.spots[race.next]),"kind":"target","label":"Next ring"})
+	var post := ui.main.post
+	if post and post.running and post.who == h and not post.people.is_empty():
+		ordered.push_front({"pos":_p(post.people[0].global_position),"kind":"target","label":"Next delivery"})
+	# Nearest useful icons first, with visible mission/home prioritised.
+	var own := _p(h.global_position)
+	ordered.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		var pa: float = -1000000.0 if a.kind=="target" else -500000.0 if a.kind=="home" else own.distance_squared_to(a.pos)
+		var pb: float = -1000000.0 if b.kind=="target" else -500000.0 if b.kind=="home" else own.distance_squared_to(b.pos)
+		return pa < pb)
+	for m: Dictionary in ordered:
+		var q := _map_to_screen(m.pos)
+		if m.kind=="target":
+			# Active target is never dropped by icon decluttering, even out of
+			# view or under the compass/scale. Preserve bearing from its real point.
+			var edge := _clamp_marker(q)
+			var compass := grid_rect.position+Vector2(grid_rect.size.x-17,18)
+			var scale_meter: float = [25,100,500][mode]
+			var scale_width := scale_meter/map_world.size.x*grid_rect.size.x
+			var scale_zone := Rect2(grid_rect.end-Vector2(scale_width+32,30),Vector2(scale_width+32,30))
+			if edge.distance_to(compass)<27: edge.x = compass.x-30
+			if scale_zone.has_point(edge): edge.y = scale_zone.position.y-12
+			_pin(edge,"target")
+			if edge.distance_to(q)>1.0: draw_line(edge,edge+(q-edge).normalized()*10,AMBER,2.5,true)
+			occupied.append(edge)
+			_marker_count+=1
+			if edge.x<grid_rect.end.x-50 and edge.y>grid_rect.position.y+22: _text("TARGET",edge+Vector2(11,-8),11,AMBER)
+			continue
+		if not _visible_position(q):
+			if m.kind=="home" and mode!=2:
+				var edge := _clamp_marker(q)
+				if not occupied.any(func(p: Vector2)->bool:return p.distance_to(edge)<19):
+					_pin(edge,m.kind)
+					draw_line(edge,edge+(q-edge).normalized()*10,TEXT,2,true)
+					occupied.append(edge)
+			continue
+		if mode == 2 and m.kind!="home": continue
+		if occupied.any(func(p: Vector2)->bool:return p.distance_to(q)<18): continue
+		_pin(q,m.kind)
+		occupied.append(q)
+		_marker_count+=1
+	for other in Human.all:
+		if other == h or not is_instance_valid(other): continue
+		if (ui.main.drains and ui.main.drains.holds(other.global_position)) or (ui.main.deep and ui.main.deep.holds(other.global_position)): continue
+		var p := _map_to_screen(_p(other.global_position))
+		var out := not _visible_position(p)
+		var q := _clamp_marker(p)
+		var col := BLUE if other.player==0 else ORANGE
+		draw_circle(q,8,PANEL)
+		draw_circle(q,6,col)
+		if out:
+			draw_line(q,q+(p-q).normalized()*10,col,2.5,true)
+		_text("P%d"%(other.player+1),q+Vector2(-21,-8) if q.x>grid_rect.end.x-30 else q+Vector2(9,-7),11,col)
+		_other_count+=1
+	var p := _map_to_screen(own)
+	var q := _clamp_marker(p)
+	var d := Vector2(h.facing().x,h.facing().z).normalized()
+	var side := d.orthogonal()
+	var tri := PackedVector2Array([q+d*12,q-d*7+side*7,q-d*4,q-d*7-side*7])
+	draw_circle(q,13,PANEL)
+	draw_colored_polygon(tri,BLUE if who==0 else ORANGE)
+	var outline := tri.duplicate()
+	outline.append(tri[0])
+	draw_polyline(outline,TEXT,1.5,true)
+
+func _pin(p: Vector2, kind: String) -> void:
+	var c := AMBER if kind in ["mission","target"] else Color("#eef4de")
+	draw_circle(p,8,PANEL)
+	match kind:
+		"home":
+			draw_colored_polygon(PackedVector2Array([p+Vector2(-6,-1),p+Vector2(0,-6),p+Vector2(6,-1),p+Vector2(4,-1),p+Vector2(4,5),p+Vector2(-4,5),p+Vector2(-4,-1)]),c)
+		"helipad":
+			draw_circle(p,6,c,false,1.5,true)
+			draw_line(p+Vector2(-3,-3),p+Vector2(-3,3),c,1.5)
+			draw_line(p+Vector2(3,-3),p+Vector2(3,3),c,1.5)
+			draw_line(p+Vector2(-3,0),p+Vector2(3,0),c,1.5)
+		"mission","target":
+			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-6),p+Vector2(6,0),p+Vector2(0,6),p+Vector2(-6,0)]),c)
+			if kind=="target": draw_circle(p,10,c,false,1.5,true)
+		_:
+			draw_circle(p,4,c,false,2.0,true)

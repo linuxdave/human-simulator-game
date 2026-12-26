@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/creature/rock_albedo.jpg" id="t0"]
+[ext_resource type="Texture2D" path="res://expansions/ocean/assets/creature/rock_normal.jpg" id="t1"]
+
+[resource]
+albedo_texture = ExtResource("t0")
+normal_texture = ExtResource("t1")
+albedo_color = Color(0.70, 0.80, 0.74, 1)
+roughness = 0.55
+normal_enabled = true
+normal_scale = 1.2

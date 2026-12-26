@@ -1,0 +1,416 @@
+{
+ "missions": [
+  {
+   "id": "own_place",
+   "name": "A Place of Your Own",
+   "ask": "Your house is rather empty. Bring home eight different things. Whose they were is not important.",
+   "done": "Now it is a home. It has moved in with you.",
+   "count": 8,
+   "reward": "shoes_rabbit",
+   "kind": "own_place",
+   "where": "Lick something, pull it in through your front door. It stays there.",
+   "place": "bay"
+  },
+  {
+   "id": "fish_home",
+   "name": "Fish Out of Water",
+   "ask": "Five fish have come ashore for a look round. Lick them, fling them, and get them back in the sea.",
+   "done": "All home! Except one, who says he lives on your head now.",
+   "count": 5,
+   "reward": "hat_fish",
+   "kind": "fish_home",
+   "where": "On the beach below the house.",
+   "place": "bay"
+  },
+  {
+   "id": "night_light",
+   "name": "Night Light",
+   "ask": "After dark there are fireflies on the grass round your house. Lick ten of them.",
+   "done": "They have all gone out again. By the way they came.",
+   "count": 10,
+   "reward": "hat_headlight",
+   "kind": "night_light",
+   "where": "On the grass round your house, after dark.",
+   "place": "bay"
+  },
+  {
+   "id": "goats_home",
+   "name": "Goats at Large",
+   "ask": "Three goats have let themselves out of the paddock next to your house. Lick them and pull. Or try asking nicely.",
+   "done": "All goats present. Nobody tell the hedge.",
+   "count": 3,
+   "reward": "hat_horns",
+   "kind": "goats_home",
+   "where": "On the beach, in the square and by the trail.",
+   "place": "bay"
+  },
+  {
+   "id": "round_houses",
+   "name": "Once Round the Houses",
+   "ask": "Go through all the golden rings. It is quicker on a scooter.",
+   "done": "All the way round! Your scarf will be along shortly.",
+   "count": 18,
+   "reward": "ex_scarf",
+   "kind": "race",
+   "rings": [
+    [
+     41,
+     27
+    ],
+    [
+     26,
+     31.2
+    ],
+    [
+     9,
+     28
+    ],
+    [
+     -4.5,
+     22.9
+    ],
+    [
+     -13.5,
+     17.7
+    ],
+    [
+     -17.4,
+     10.5
+    ],
+    [
+     -14.6,
+     1.2
+    ],
+    [
+     -4,
+     -11.5
+    ],
+    [
+     1.2,
+     -18.5
+    ],
+    [
+     -9,
+     -4.8
+    ],
+    [
+     -17,
+     5
+    ],
+    [
+     -13.8,
+     17.5
+    ],
+    [
+     2,
+     25.5
+    ],
+    [
+     20,
+     31.4
+    ],
+    [
+     38,
+     24
+    ],
+    [
+     42.5,
+     -1
+    ],
+    [
+     39,
+     -21
+    ],
+    [
+     35.5,
+     -41
+    ]
+   ],
+   "where": "It starts at the golden ring in the square.",
+   "place": "bay"
+  },
+  {
+   "id": "morning_post",
+   "name": "The Morning Post",
+   "ask": "Five parcels for five people, and all of them on your head. Do not fall over.",
+   "done": "Everything has arrived. Some of it even at the right door.",
+   "count": 5,
+   "reward": "hat_parcel",
+   "kind": "race",
+   "pile": [
+    46.0,
+    2.0,
+    80
+   ],
+   "where": "The pile of parcels on the seafront.",
+   "place": "bay"
+  },
+  {
+   "id": "bless_you",
+   "name": "Bless You",
+   "ask": "Mildred the whale has a cold. Stand on the hole in her head until she sneezes, and catch the twelve gold rings up there.",
+   "done": "She feels much better. You are going to need a towel.",
+   "count": 12,
+   "reward": "hat_whale",
+   "kind": "bless_you",
+   "where": "In the bay. Look for the fountain.",
+   "place": "bay"
+  },
+  {
+   "id": "somebody_cold",
+   "name": "Somebody Cold",
+   "ask": "Lick the snow, and roll it until it is big. Then a smaller one against it, and a small one for the head.",
+   "done": "He can talk. Nobody expected that.",
+   "count": 3,
+   "reward": "face_carrot",
+   "kind": "somebody_cold",
+   "where": "Anywhere in the snow.",
+   "place": "bay",
+   "winter": true
+  },
+  {
+   "id": "animals",
+   "name": "Town Full of Animals",
+   "ask": "Lick somebody, and for a while they believe that they are an animal. How many can you find?",
+   "done": "Ten animals, and not one of them real. The pigeon is real.",
+   "count": 10,
+   "reward": "hat_pigeon",
+   "kind": "animals",
+   "where": "Anybody in town will do.",
+   "place": "bay"
+  },
+  {
+   "id": "olive_sea",
+   "name": "Olive and the Sea",
+   "ask": "Olive has never seen the sea. Somebody ought to show her.",
+   "done": "It was there all along. She would like to see it again tomorrow.",
+   "count": 1,
+   "reward": "",
+   "kind": "olive_sea",
+   "where": "Somebody looks out of the manhole in the old street. Only after dark.",
+   "place": "drains",
+   "always": true
+  },
+  {
+   "id": "shove",
+   "name": "Shove!",
+   "ask": "Stay in the ring. See to it that the other one does not.",
+   "done": "A winner! The other one was robbed, of course.",
+   "count": 3,
+   "reward": "hat_laurel",
+   "kind": "duel",
+   "where": "On the sand behind the house. It takes two.",
+   "place": "bay"
+  },
+  {
+   "id": "counting_sheep",
+   "name": "Counting Sheep",
+   "ask": "Colin cannot sleep. Bounce on every sheep in the meadow, once each, so that he can count them.",
+   "done": "Eight. He did it. Do not wake him.",
+   "count": 8,
+   "reward": "hat_fleece",
+   "kind": "counting_sheep",
+   "where": "On the farm island, in the meadow behind the farmhouse.",
+   "place": "mooring"
+  },
+  {
+   "id": "crop_circles",
+   "name": "Crop Circles",
+   "ask": "Go through all the gold bits in the wheat. Anything on four legs makes a wider path.",
+   "done": "They can see that from space.",
+   "count": 53,
+   "reward": "hat_straw",
+   "kind": "crop_circles",
+   "where": "On the farm island, in the big wheat field. Ask Barnaby.",
+   "place": "mooring"
+  },
+  {
+   "id": "four_legs",
+   "name": "Four Legs",
+   "ask": "Ride one of each: a cow, a pig, a sheep and a donkey.",
+   "done": "You have now ridden everything. Except the dog. Not the dog.",
+   "count": 4,
+   "reward": "top_cow",
+   "kind": "four_legs",
+   "where": "On the farm island. Walk up to one and hold on.",
+   "place": "mooring"
+  },
+  {
+   "id": "field_notes",
+   "name": "Field Notes",
+   "ask": "The Professor needs to know what everything tastes like. Lick one of each big animal.",
+   "done": "Thirty-nine years of research, finished in an afternoon.",
+   "count": 8,
+   "reward": "hat_rice",
+   "kind": "field_notes",
+   "place": "sweltering",
+   "where": "Ask the Professor, at the tent on the beach."
+  },
+  {
+   "id": "elephant_wash",
+   "name": "Elephant Wash",
+   "ask": "Three elephants have been in the mud. There is no sponge. You know what to do.",
+   "done": "Three clean elephants. One very dirty tongue.",
+   "count": 3,
+   "reward": "hat_turban",
+   "kind": "elephant_wash",
+   "place": "sweltering",
+   "where": "By the mud hole, in the jungle."
+  },
+  {
+   "id": "regatta",
+   "name": "The King's Regatta",
+   "ask": "Go through all the golden rings on a hippo.",
+   "done": "A very wet victory. The King is pleased, and so is the hippo.",
+   "count": 17,
+   "reward": "hat_crown",
+   "kind": "race",
+   "place": "sweltering",
+   "on": "Hippos only. (Crocodiles, if you must.)",
+   "mounts": [
+    "hippo",
+    "crocodile"
+   ],
+   "rings": [
+    [
+     359,
+     -416
+    ],
+    [
+     349,
+     -414
+    ],
+    [
+     351,
+     -405
+    ],
+    [
+     365,
+     -402
+    ],
+    [
+     379,
+     -405.5
+    ],
+    [
+     391,
+     -405.5
+    ],
+    [
+     405,
+     -406
+    ],
+    [
+     421,
+     -407
+    ],
+    [
+     437,
+     -406
+    ],
+    [
+     449,
+     -392
+    ],
+    [
+     448,
+     -372
+    ],
+    [
+     438,
+     -354
+    ],
+    [
+     422,
+     -341
+    ],
+    [
+     402,
+     -335
+    ],
+    [
+     380,
+     -331
+    ],
+    [
+     358,
+     -327
+    ],
+    [
+     338,
+     -322
+    ]
+   ],
+   "where": "It starts in the lagoon. You need a hippo."
+  },
+  {
+   "id": "lost_and_found",
+   "name": "Lost and Found",
+   "ask": "Six things have floated off. Bring them to the counter of Lost Property. A tongue helps.",
+   "done": "Everything is back where nobody left it.",
+   "count": 6,
+   "reward": "hat_lampshade",
+   "kind": "lost",
+   "place": "drains",
+   "where": "At the counter. Things float about in the water, and in both tunnels."
+  },
+  {
+   "id": "big_flush",
+   "name": "The Big Flush",
+   "ask": "Pull the chain, be IN the water, and collect twenty gold rings in the pipe. You may go more than once.",
+   "done": "Twenty rings. Clean behind the ears, too.",
+   "count": 20,
+   "reward": "hat_teacup",
+   "kind": "flush",
+   "place": "drains",
+   "where": "In the round room at the end of the long tunnel."
+  },
+  {
+   "id": "deep_end",
+   "name": "The Deep End",
+   "ask": "Something very large lives out past the buoys. Nobody has come back to say what.",
+   "done": "You have come back. Nobody believes a word of it.",
+   "count": 1,
+   "reward": "hat_lure",
+   "kind": "deep",
+   "where": "Swim out past the buoys, to where the bay gets deep. Or do not.",
+   "place": "deep",
+   "always": true
+  },
+  {
+   "id": "in_and_out",
+   "name": "In and Out",
+   "ask": "Be swallowed, and be out again within a minute and a half.",
+   "done": "Hardly chewed at all.",
+   "count": 1,
+   "reward": "top_bather",
+   "kind": "race",
+   "where": "Three tablets, one tickle. The clock starts when you are swallowed.",
+   "place": "deep"
+  },
+  {
+   "id": "feeding_time",
+   "name": "Feeding Time",
+   "ask": "There is a very small one in a cave at the back. Find three different things that he might like.",
+   "done": "He did not like any of it. He likes you.",
+   "count": 3,
+   "reward": "",
+   "kind": "feeding",
+   "where": "Inside, in the cave at the back. Throw him anything that is not tied down.",
+   "place": "deep",
+   "after": "He has come along."
+  },
+  {
+   "id": "bottle_post",
+   "name": "Bottle Post",
+   "ask": "Six bottles are floating about in the sea. Somebody has been writing letters.",
+   "done": "That was the last of them. The Captain sends his other beard, with his regards.",
+   "count": 6,
+   "reward": "face_beard",
+   "kind": "bottles",
+   "where": "In the water: by the pier, below the cliff, off both islands, and further out than you ought to go.",
+   "place": "deep",
+   "always": true
+  }
+ ]
+}

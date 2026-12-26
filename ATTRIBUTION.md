@@ -1,0 +1,137 @@
+# Who made what
+
+## Audio
+
+The Human Simulator includes original creature sound effects and **Sun Silence of the Spin Trail**, an original recording by **David & Otto**. The authors authorize distribution with the game only; no standalone redistribution or additional music license is granted. The authorized audio recording is unchanged, and loops from 18.8 to 168.8 seconds.
+
+## Everything else
+
+Third-party materials below are distributed under their specified licenses. Original game code and assets are not offered under an additional open-source license. CC BY and CC BY-SA works need this credit to stay with them; please keep this file and the `licenses` folder with any copy. The CC BY-SA files (the farm, the jungle, their animals and hats, the laurels, the windmill, the ship's wheel) must also stay under that licence when they are passed on, changed or not. That applies to those files, not to the rest of the game.
+
+For version 0.15.0 the pictures were stored again, to make the archive smaller: colour pictures as WebP, relief pictures (normal maps) with a coarser blue channel or as smaller JPEGs, the others packed better without any change. Their size in pixels and what they show are the same.
+
+## Street, buildings, café, lamps, hedges, scooter, furniture: `assets/town`
+
+**Amazon Lumberyard Bistro**, by Amazon Lumberyard, 2017, published in NVIDIA's Open Research Content Archive (ORCA): https://developer.nvidia.com/orca/amazon-lumberyard-bistro
+Licence: **CC BY 4.0** (`licenses/CC-BY-4.0.txt`). Citation: *Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), July 2017.*
+Taken from the glTF edition at https://github.com/zeux/niagara_bistro, commit `2bdb6a410f8ebd475d3737e7c8e038ed2b00b02e`, itself from https://github.com/NVIDIAGameWorks/rtxdi-assets, which carries an MIT licence, © 2023 NVIDIA GameWorks (`licenses/bistro-github-MIT.txt`).
+Changes: split into 92 separate models, materials turned from specular-gloss into metal-rough, pictures made smaller and saved as JPEG or PNG, the wall on one side of the square removed, buildings also reused along the seafront. Everything to do with alcohol and smoking, and the paintings, is left out. Some of its textures also dress the home, decks, promenade, paddock and parcels. The drains (`assets/drains`) are built by script and wear its brick, stone and paving. Its blank back walls were given windows, shutters, sills and drainpipes made by script from its own textures, and it has plainer copies of its leaves and larger models for further away.
+
+The three scooters (`assets/vehicles`) are its parked scooter, stood upright and split into body, handlebars, wheels and stand so that it can be ridden.
+
+The plainer copies were made with **meshoptimizer** 1.3.0 by Arseny Kapoulkine (MIT, https://github.com/zeux/meshoptimizer), which is a tool and is not included.
+
+## Trees and bushes: `assets/trees`
+
+Grown with **EZ-Tree** by Daniel Greenheck, https://github.com/dgreenheck/ez-tree, commit `dcf309bd86bd521083d9c70f01f2de45fdc7c457`, and npm package `@dgreenheck/ez-tree` 1.1.0. Licence: **MIT**, © 2024 Daniel Greenheck (`licenses/ez-tree-MIT.txt`). Leaf pictures are from the same package. Bark: *Bark Brown 02* and *Bark Willow 02* by Poly Haven (**CC0**), from the same package, and *pine bark* by Poly Haven (**CC0**), from the scene below.
+
+## Rocks, cliffs, ferns, castle ruins, pebbles, logs: `assets/nature`, and woodland and trail ground
+
+By **Poly Haven** (https://polyhaven.com), **CC0 1.0**. Taken from two scenes in https://github.com/BabylonJS/Assets, commit `45ed004fdd76b7291b6ce89c511554ecd1ca1eb5`:
+- `meshes/MeshBlending/coastalCliff.glb` (`licenses/coastal-cliff-poly-haven-CC0.txt`)
+- `meshes/PineForest/pine-forest-ruins-f35-b10.glb`, from the Pine Forest collection (`licenses/pine-forest-poly-haven-CC0.txt`)
+
+Changes: unpacked, split into separate models, pictures re-saved. The cliffs keep their shape and bumps but take their colour from the ground's cliff picture below. Poly Haven did not produce or endorse this version.
+
+## Ground: `assets/terrain`
+
+- Grass and cliff: **ambientCG** *Ground037* and *Rock023*, **CC0** (`licenses/ambientcg-CC0.txt`), from the demo in https://github.com/TokisanGames/Terrain3D, commit `ea9067bfcecf8f91d2db0cf96697b4ff7010f5a7`.
+- Woodland floor and stony trail: Poly Haven, CC0, from the Pine Forest scene above.
+- Sand: `textures/sand.jpg` from https://github.com/BabylonJS/Assets (commit above), Babylon.js contributors, **CC BY 4.0**. Changed: paler, and its surface relief worked out from it.
+
+## The farm, the jungle and their animals: `assets/farm`, `assets/jungle`, `assets/animals`, `assets/farm_hats`, `assets/jungle_hats`, `assets/prizes`, `assets/ship_wheel`
+
+**0 A.D.** by **Wildfire Games**, http://www.wildfiregames.com/, https://play0ad.com
+Licence: **CC BY-SA 3.0**, http://creativecommons.org/licenses/by-sa/3.0/ (`licenses/0ad-art-CC-BY-SA-3.0.txt`). Taken from https://github.com/0ad/0ad, commit `61a3b9507d974084e6badb88a0826bd89a6d5b8b`, folder `binaries/data/mods/public/art`.
+For the farm: buildings, walls, carts, well, crates, hay, orchard trees, vines and lavender; cow, sheep, pig, hen, donkey, dog and rabbit with their pictures and movements; the straw hat and the captain's cap; one wagon wheel, which is now the ship's wheel. For the jungle: palms, bamboo, banyan, baobab, teak, fig, banana and all the smaller plants; temple, palace, dome, houses, towers, gate, lighthouse, tent, pillars, obelisk, rope bridge, wreck and camp fire; elephants, giraffes, hippos, crocodile, zebra, peacock, tiger and rhino with their pictures and movements; the crown, the turban and the rice hat. For the winner of Shove: the golden laurels. For the bay: the fin whale, the shark and the small fish, with their pictures and movements. Changes: converted to glTF, scaled, split or joined, some shapes made rounder and pictures sharper, one piglet made from a pig, the gate's doors opened, stone steps built from the temple's masonry picture, the whale made slate blue instead of brown. The cow, zebra, tiger and giraffe clothes use the pictures of those animals. These changed files are released under the same licence.
+
+**Windmill** by **ahedov**, https://www.blendswap.com/blends/view/69174, licence **CC BY-SA 3.0** (`licenses/windmill-CC-BY-SA-3.0.txt`), taken from https://github.com/mrdoob/three.js, commit `0fe7e6bb91025073059da5e532e569a2e0f377a0`. Changes: scaled, sails made a separate piece that turns, pictures smaller. The changed files (`mill_tower` and `mill_sails` in `assets/farm`) are released under the same licence.
+
+## The ship: `assets/ship`
+
+**Dutch Ship Medium** by **Poly Haven**, https://polyhaven.com/a/dutch_ship_medium, **CC0 1.0** (`licenses/dutch-ship-medium-poly-haven-CC0.txt`), taken from https://github.com/godotengine/godot-demo-projects, commit `64e8cd6dd1495acf1dfa1461d632b9b18abeab0e`. Changes: split into hull, rigging and sails, scaled, pictures re-saved.
+
+## Things to wear and to throw: `assets/things`
+
+From **Khronos glTF Sample Assets**, https://github.com/KhronosGroup/glTF-Sample-Assets, commit `6927e3f720516e33929f0361d564a2c075f4b3d2`. All were scaled and their pictures made smaller.
+
+| In the game | Model | Made by | Licence | Other changes |
+|---|---|---|---|---|
+| Very Cool Shades | SunglassesKhronos | Eric Chadwick | CC BY 4.0 | Logos removed, lenses darker |
+| Zipline Pilot's Cap | FlightHelmet | Gary Hsu (conversion) | CC0 | Stand, mask and hose removed, badge painted over |
+| Enormous Trainers | MaterialsVariantsShoe | Shopify | CC BY 4.0 | One colour kept, badge painted over |
+| Traffic Cone | TrafficCone | hinndia | CC BY 4.0 | One cone of two, ground removed |
+| Flower Pot | DiffuseTransmissionPlant | Eric Chadwick (materials), Rico Cilliers (original) | CC BY 4.0, CC0 | |
+| Moon Helmet | SciFiHelmet | Michael Pavlovic, Norbert Nopper (conversion) | CC0 | |
+| The fish | BarramundiFish | Microsoft | CC0 | |
+| Boom box | BoomBox | Microsoft | CC0 | |
+| Flask | WaterBottle | Microsoft | CC0 | Logo painted over |
+| Avocado | Avocado | Microsoft | CC0 | |
+| Garden lantern | Lantern | sbtron, Frank Galligan (compression) | CC0 | |
+| Toy car | ToyCar | Guido Odendahl, Eric Chadwick | CC0 | Cloth removed |
+| Sofa | SheenWoodLeatherSofa | Eric Chadwick (improvements), Fran Calvente (original) | CC BY 4.0, CC0 | |
+
+And in `assets/lost`, for the Lost Property office, from the same place and commit:
+
+| In the game | Model | Made by | Licence | Other changes |
+|---|---|---|---|---|
+| Armchair | ChairDamaskPurplegold | Eric Chadwick, © 2021 Wayfair | CC BY 4.0 | Label left out |
+| Old camera | AntiqueCamera | Maximillan Kamps, UX3D | CC0 | Logo painted over |
+| Teacup, and Doreen's Best Cup | DiffuseTransmissionTeacup | Polyhaven.com and Eric Chadwick | CC0 | The hat is cup and saucer in one |
+| Wall lamps | AnisotropyBarnLamp | Eric Chadwick, © 2023 Wayfair, LLC | CC BY 4.0 | |
+| Vase of flowers | GlassVaseFlowers | Eric Chadwick (vase), Rico Cilliers (flowers) | CC0 | |
+| Glass lamp, and The Lampshade | StainedGlassLamp | Eric Chadwick, © 2021 Wayfair | CC BY 4.0 | The hat is the shade alone |
+
+The Khronos, 3D Commerce, UX3D and other marks in the original files are not used here.
+
+## The people: `assets/people`, the hat in `assets/hats` and the hair in `assets/wigs`
+
+**Bodies, clothes, hair**: **MakeHuman** (https://www.makehumancommunity.org), **CC0 1.0** (`licenses/makehuman-assets-CC0.txt`).
+- Base body, body and face shapes, joints and weights: https://github.com/makehumancommunity/makehuman, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`.
+- Clothes, shoes, hats, hair, eyebrows, eyes and skins: MakeHuman's own system assets, all listed as CC0 at https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html. They were taken in an older, smaller edition from the npm package `makehuman-data` 0.0.2. The notes inside that 2016 edition still name the licence MakeHuman used then (AGPL3); MakeHuman has since released these assets as CC0. Nothing from the package's other, user-made clothes was used.
+
+Changes: 28 invented people put together from them, recoloured, the badge on the shirts painted out, everything that clothes cover cut away from the bodies and their pictures, tied to a small skeleton. They are not based on anybody real. The wigs are five of the hair models, stretched to the Human's round head and dyed.
+
+**How they move**: the **Carnegie Mellon University Graphics Lab Motion Capture Database**, http://mocap.cs.cmu.edu, free for use in research and commercial projects (`licenses/cmu-motion-capture.txt`), in Bruce Hahne's BVH edition from https://github.com/una-dinosauria/cmu-mocap, commit `09a07f54f3bbb58797325f009282d0b2048a2871`. *The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.* Changes: 55 clips moved onto another skeleton, cut into loops and stood on the ground. `tools/make_people_moves.py` lists the clip numbers.
+
+## The monster and its water: `expansions/ocean`
+
+**Enormouth**, the module *Deep Ocean Encounter* 1.0.0, made for The Human Simulator. Everything in it that comes from others is **CC0 1.0** (`licenses/enormouth-CC0-1.0.txt`); no credit is required, and it is given anyway:
+
+| What | From | Made by |
+|---|---|---|
+| The body and its skin | Bronze Whale Statue, https://polyhaven.com/a/bronze_whale_statue | Tina (Poly Haven) |
+| How it swims | Animated Fish, https://quaternius.itch.io/lowpoly-animated-fish | Quaternius |
+| The rocks on its back | Rock Moss Set 01, https://polyhaven.com/a/rock_moss_set_01 | Kless Gyzen (Poly Haven) |
+| The pole on its head | Modular Wooden Pier, https://polyhaven.com/a/modular_wooden_pier | Rico Cilliers (Poly Haven) |
+| The lantern | Lantern 01, https://polyhaven.com/a/Lantern_01 | Rajil Jose Macatangay (Poly Haven) |
+| The lifebuoy round its fin | Lifebuoy, https://polyhaven.com/a/lifebuoy | Hank Kaamura (Poly Haven) |
+| Spray, mist and bubbles | Particle Pack, https://opengameart.org/content/particle-pack-80-sprites | Kenney, who names the makers of its filter templates: Indigo Ray, Craig Nisbet, Zoltan Erdokovy, Heliagon, ThreeDee, Killst4r and Tim2501 |
+| Foam | Caustic Lighting, https://opengameart.org/content/caustic-lighting | Davis3D |
+| Foam | Caustic textures, https://opengameart.org/content/caustic-textures | Calinou |
+
+What was changed in each is in `expansions/ocean/ATTRIBUTION.md`. The mouth, the skeleton, the movements, the shaders, the staging and the code of the module were made for this project. Changed in the module for this game: the name of one enum in `scripts/ocean_encounter.gd`, because this game has something else called `Quality`, and the import settings of its pictures, which the engine wrote anew. Nothing of the module's test beach is included.
+
+The game uses parts of it again: the pole and the lantern, smaller, as the *Dinner Light*; the lifebuoy for the line of buoys; the whole creature, much smaller, for Nibble; the two foam pictures for the skin and the lake inside.
+
+## Letters
+
+**Fredoka**, © 2016 The Fredoka Project Authors, https://github.com/hafontia/Fredoka-One, **SIL Open Font License 1.1** (`licenses/fredoka-OFL-1.1.txt`), from npm `@fontsource-variable/fredoka` 5.3.1.
+
+## Made for this game by script
+
+The Human, clothes, scarf, gnome, goats, horns, birds, the turtles and their things, the drains and the long pipe, the inside of the monster with its bulbs, tablets and the dangly thing, the Captain's beard, toys, home, paddock, decks, promenade, pier, parcels, race rings, towers and the shape of the land: functional stand-ins, no outside artwork beyond the textures credited above. Sky, sea, grass, wheat, wool, mud, fire, butterflies, fireflies, the lighthouse beam, damp brick, water below ground, ripples, the walls, the lake and the bulbs inside the monster, the light under the sea, turtle skin and shell, leaves, tongue, face, cloth, goat hair, feathers and the rooms behind windows are shaders written for this project. The noises of the monster and of its inside (`assets/sounds`) were worked out from noise, pulses, filters and echoes by `tools/make_sounds.py`: no recording and no generator was used, and none of them is music.
+
+The game runs on the **Godot Engine** 4.8 (MIT, https://godotengine.org/license). It is not in the source archive. The Mac app and the Windows game contain Godot's official, unchanged program for each system; its licence and those of the libraries in it are `licenses/godot-MIT.txt` and `licenses/godot-third-party.txt`.
+
+## Muse City, wardrobe and friendly visitors (0.18.0)
+
+Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included. 
+
+## Tidecrown and Briarstride (0.18.0)
+
+The Grok giants expansion consists of original game-specific procedural models, PBR textures, particle sprites, encounter scripts and creature/environment effects. Its source provenance and deterministic regeneration instructions are in `expansions/giants/PROVENANCE.md` and `tools/generate_giants_assets.py`. No external assets or new soundtrack tracks.
+
+## Designer menu icons (0.18.0)
+
+Microsoft Fluent Emoji 3D artwork, copyright Microsoft Corporation, MIT license (`licenses/Microsoft-Fluent-Emoji-MIT.txt`). Source: https://github.com/microsoft/fluentui-emoji, pinned commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc. Transparent crop and proportional resize to 64px canvas; two bright original Person pictograms composited for the two-player icon. Per-asset provenance: `assets/ui/fluent-emoji-sources.json`.

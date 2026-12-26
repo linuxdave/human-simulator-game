@@ -1,0 +1,87 @@
+{
+ "ivy_bistro_1": [
+  0.0424,
+  0.106,
+  0.212
+ ],
+ "ivy_building_1": [
+  0.06,
+  0.15,
+  0.3181
+ ],
+ "conifer_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "tree_large_linde_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "flowers_bistro_1": [
+  0.006,
+  0.0149,
+  0.0299
+ ],
+ "flower_bistro_1": [
+  0.0156,
+  0.0389,
+  0.0779
+ ],
+ "flower_bistro_2": [
+  0.0168,
+  0.042,
+  0.0839
+ ],
+ "bux_hedge_box_long_high_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "streetlight_flowers_group_1": [
+  0.006,
+  0.015,
+  0.0299
+ ],
+ "bux_hedge_box_long_low_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "bux_hedge_box_low_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "paris_flowers_01c_1": [
+  0.0157,
+  0.0393,
+  0.0785
+ ],
+ "bux_hedge_box_high_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "bux_hedge_ball_small_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "bux_hedge_box_long_low_bend_1": [
+  0.06,
+  0.15,
+  0.32
+ ],
+ "paris_flowers_01d_1": [
+  0.0149,
+  0.0374,
+  0.0747
+ ],
+ "bux_hedge_cylinder_low_1": [
+  0.06,
+  0.15,
+  0.32
+ ]
+}

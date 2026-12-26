@@ -1,0 +1,271 @@
+{
+ "kinds": {
+  "chair": {
+   "pack": "town",
+   "mesh": "paris_bistro_chair_1",
+   "mass": 7,
+   "shape": "hull",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "cafe_chair": {
+   "pack": "town",
+   "mesh": "paris_bistro_interior_chair_1",
+   "mass": 6,
+   "shape": "hull",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "bin_a": {
+   "pack": "town",
+   "mesh": "paris_trashcan_01a_1",
+   "mass": 14,
+   "shape": "cyl",
+   "grip": 0.7,
+   "bounce": 0.2
+  },
+  "bin_b": {
+   "pack": "town",
+   "mesh": "paris_trashcan_01b_1",
+   "mass": 14,
+   "shape": "cyl",
+   "grip": 0.7,
+   "bounce": 0.2
+  },
+  "cone": {
+   "pack": "things",
+   "mesh": "cone",
+   "mass": 3,
+   "shape": "hull",
+   "grip": 0.8,
+   "bounce": 0.3
+  },
+  "boombox": {
+   "pack": "things",
+   "mesh": "boombox",
+   "mass": 6,
+   "shape": "ball",
+   "grip": 0.5,
+   "bounce": 0.45
+  },
+  "flask": {
+   "pack": "things",
+   "mesh": "flask",
+   "mass": 1.6,
+   "shape": "egg",
+   "grip": 0.5,
+   "bounce": 0.4
+  },
+  "avocado": {
+   "pack": "things",
+   "mesh": "avocado",
+   "mass": 3,
+   "shape": "egg",
+   "grip": 0.6,
+   "bounce": 0.45
+  },
+  "fish": {
+   "pack": "things",
+   "mesh": "fish",
+   "mass": 5,
+   "shape": "long",
+   "grip": 0.35,
+   "bounce": 0.3
+  },
+  "toy_car": {
+   "pack": "things",
+   "mesh": "toy_car",
+   "mass": 9,
+   "shape": "box",
+   "grip": 0.12,
+   "bounce": 0.2
+  },
+  "sofa": {
+   "pack": "things",
+   "mesh": "sofa",
+   "mass": 38,
+   "shape": "box",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "crate": {
+   "pack": "farm",
+   "mesh": "crate",
+   "mass": 11,
+   "shape": "box",
+   "grip": 0.6,
+   "bounce": 0.1
+  },
+  "basket": {
+   "pack": "farm",
+   "mesh": "basket",
+   "mass": 3.5,
+   "shape": "cyl",
+   "grip": 0.6,
+   "bounce": 0.25
+  },
+  "sack": {
+   "pack": "farm",
+   "mesh": "sack",
+   "mass": 20,
+   "shape": "box",
+   "grip": 0.9,
+   "bounce": 0.0
+  },
+  "bench": {
+   "pack": "farm",
+   "mesh": "bench",
+   "mass": 15,
+   "shape": "box",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "lunch": {
+   "pack": "farm",
+   "mesh": "food",
+   "mass": 3,
+   "shape": "box",
+   "grip": 0.6,
+   "bounce": 0.15
+  },
+  "lid": {
+   "pack": "drains",
+   "mesh": "lid",
+   "mass": 16,
+   "shape": "cyl",
+   "grip": 0.6,
+   "bounce": 0.15
+  },
+  "armchair": {
+   "pack": "lost",
+   "mesh": "armchair",
+   "mass": 17,
+   "shape": "box",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "glass_lamp": {
+   "pack": "lost",
+   "mesh": "glass_lamp",
+   "mass": 6,
+   "shape": "cyl",
+   "grip": 0.8,
+   "bounce": 0.05,
+   "light": [
+    0.62,
+    6.5,
+    1.5
+   ]
+  },
+  "camera": {
+   "pack": "lost",
+   "mesh": "camera",
+   "mass": 8,
+   "shape": "hull",
+   "grip": 0.8,
+   "bounce": 0.05
+  },
+  "vase": {
+   "pack": "lost",
+   "mesh": "vase",
+   "mass": 3,
+   "shape": "cyl",
+   "grip": 0.8,
+   "bounce": 0.1
+  },
+  "teacup": {
+   "pack": "lost",
+   "mesh": "teacup",
+   "mass": 2.5,
+   "shape": "cyl",
+   "grip": 0.7,
+   "bounce": 0.15
+  },
+  "road_sign": {
+   "pack": "town",
+   "mesh": "traffic_sign_1",
+   "mass": 13,
+   "shape": "hull",
+   "grip": 0.7,
+   "bounce": 0.1
+  },
+  "coat_rack": {
+   "pack": "town",
+   "mesh": "paris_coat_rack_01a_1",
+   "mass": 9,
+   "shape": "hull",
+   "grip": 0.7,
+   "bounce": 0.05
+  },
+  "radiator": {
+   "pack": "town",
+   "mesh": "paris_radiator_1",
+   "mass": 24,
+   "shape": "box",
+   "grip": 0.8,
+   "bounce": 0.05
+  },
+  "house_plant": {
+   "pack": "things",
+   "mesh": "house_plant",
+   "mass": 7,
+   "shape": "cyl",
+   "grip": 0.8,
+   "bounce": 0.1
+  },
+  "sarcophagus": {
+   "pack": "jungle",
+   "mesh": "sarcophagus",
+   "k": 0.55,
+   "mass": 45,
+   "shape": "box",
+   "grip": 0.7,
+   "bounce": 0.0
+  },
+  "barn_lamp": {
+   "pack": "lost",
+   "mesh": "barn_lamp",
+   "mass": 4,
+   "shape": "hull",
+   "grip": 0.8,
+   "bounce": 0.1,
+   "light": [
+    0.3,
+    6.0,
+    1.6
+   ]
+  },
+  "post": {
+   "pack": "level",
+   "mesh": "parcel",
+   "k": 0.52,
+   "mass": 4,
+   "shape": "box",
+   "grip": 0.6,
+   "bounce": 0.25,
+   "also": [
+    [
+     "parcel_lid",
+     0.54
+    ]
+   ]
+  },
+  "tablet": {
+   "pack": "belly",
+   "mesh": "tablet",
+   "mass": 12,
+   "shape": "cyl",
+   "grip": 0.8,
+   "bounce": 0.2
+  },
+  "letter": {
+   "pack": "things",
+   "mesh": "flask",
+   "k": 1.6,
+   "mass": 2.2,
+   "shape": "egg",
+   "grip": 0.5,
+   "bounce": 0.4
+  }
+ }
+}

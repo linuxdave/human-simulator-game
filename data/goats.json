@@ -1,0 +1,73 @@
+{
+ "note": "The paddock and who lives in it. Strays start somewhere else until they are brought back.",
+ "pen": {
+  "at": [
+   120.0,
+   53.0
+  ],
+  "size": [
+   7.0,
+   9.0
+  ]
+ },
+ "goats": [
+  {
+   "name": "Auntie Gloria",
+   "coat": [
+    "#e6dccb",
+    "#6b4a30"
+   ],
+   "yaw": 120
+  },
+  {
+   "name": "Small Dennis",
+   "coat": [
+    "#d8d2c8",
+    "#2b2622"
+   ],
+   "yaw": -40
+  },
+  {
+   "name": "Keith",
+   "coat": [
+    "#efe9dc",
+    "#8a4a22"
+   ],
+   "at": [
+    80.5,
+    31.5
+   ],
+   "yaw": 200,
+   "stray": true,
+   "roam": 5.0
+  },
+  {
+   "name": "The Baroness",
+   "coat": [
+    "#f3efe6",
+    "#d9cdb6"
+   ],
+   "at": [
+    30.5,
+    25.0
+   ],
+   "yaw": 60,
+   "stray": true,
+   "roam": 6.0
+  },
+  {
+   "name": "Meredith",
+   "coat": [
+    "#c9b79c",
+    "#3a2417"
+   ],
+   "at": [
+    64.0,
+    8.0
+   ],
+   "yaw": -90,
+   "stray": true,
+   "roam": 7.0
+  }
+ ]
+}

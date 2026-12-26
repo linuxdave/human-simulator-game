@@ -1,0 +1,323 @@
+{
+ "turtles": [
+  {
+   "id": "pemberton",
+   "name": "Mr. Pemberton",
+   "at": [
+    15.1,
+    401.0,
+    23.15
+   ],
+   "yaw": -90,
+   "turns": false,
+   "job": "lost",
+   "tone": "#5f6b33",
+   "shell": [
+    "#3d2410",
+    "#b98b3e"
+   ],
+   "wear": [
+    {
+     "pack": "turtle_things",
+     "mesh": "glasses"
+    },
+    {
+     "pack": "turtle_things",
+     "mesh": "bow",
+     "bone": "body"
+    },
+    {
+     "pack": "hats",
+     "mesh": "trilby",
+     "at": [
+      0,
+      1.392,
+      0.215
+     ],
+     "k": 1.32,
+     "turn": [
+      -6,
+      0,
+      4
+     ]
+    }
+   ],
+   "lines": [
+    "Good afternoon. Is it afternoon?",
+    "Somebody flushed. Six things floated off the shelves. If you see one, do put it on the counter.",
+    "Everything that falls down a drain comes to us. Everything. We have eleven thousand left socks.",
+    "We are not slow. We are thorough.",
+    "This lamp has been here since 1974. How does one lose a lamp?"
+   ],
+   "idle": [
+    "Hm.",
+    "S for sofa. S for sock. S for other sock.",
+    "Form 27. Where is Form 27?",
+    "Next, please."
+   ],
+   "after": [
+    "Where was I?",
+    "That is not on the form.",
+    "Most irregular.",
+    "I shall write that down."
+   ]
+  },
+  {
+   "id": "doreen",
+   "name": "Doreen",
+   "at": [
+    18.55,
+    401.0,
+    24.1
+   ],
+   "yaw": -60,
+   "pace": 0.4,
+   "path": [
+    [
+     16.65,
+     401.0,
+     24.6
+    ],
+    [
+     19.35,
+     401.0,
+     21.5
+    ],
+    [
+     22.25,
+     401.0,
+     21.3
+    ],
+    [
+     18.95,
+     401.0,
+     23.8
+    ]
+   ],
+   "tone": "#6d7440",
+   "shell": [
+    "#5a2230",
+    "#d98f5a"
+   ],
+   "wear": [
+    {
+     "pack": "lost",
+     "mesh": "teacup_hat",
+     "at": [
+      0,
+      1.372,
+      0.222
+     ],
+     "k": 0.52,
+     "turn": [
+      -4,
+      0,
+      -5
+     ]
+    }
+   ],
+   "lines": [
+    "Tea, dear? It has been brewing since Thursday.",
+    "If you go through the tunnel, do not pull the chain. Or do. It is great fun.",
+    "I was quite fast when I was young. I once finished a sandwich in an afternoon.",
+    "Mind Agatha. She is having a lie-down. Nine years, so far.",
+    "You are very tall. And very quick. It is making me dizzy."
+   ],
+   "idle": [
+    "Milk? No? Seaweed?",
+    "Lovely and damp today.",
+    "Where did I put the kettle?",
+    "One lump or a hundred?"
+   ],
+   "after": [
+    "Ooh.",
+    "I have not done that since the war of 1903.",
+    "My tea!",
+    "Again, dear?"
+   ]
+  },
+  {
+   "id": "clive",
+   "name": "Clive",
+   "at": [
+    40.35,
+    400.86,
+    -21.5
+   ],
+   "yaw": 200,
+   "k": 0.66,
+   "pace": 0.8,
+   "job": "flush",
+   "path": [
+    [
+     40.35,
+     400.86,
+     -21.5
+    ],
+    [
+     44.35,
+     400.86,
+     -18.5
+    ],
+    [
+     48.95,
+     400.86,
+     -18.9
+    ],
+    [
+     42.95,
+     400.86,
+     -19.5
+    ]
+   ],
+   "tone": "#7c9a35",
+   "shell": [
+    "#1f3a52",
+    "#6fc0c8"
+   ],
+   "wear": [
+    {
+     "pack": "things",
+     "mesh": "cone",
+     "at": [
+      0,
+      1.365,
+      0.215
+     ],
+     "k": 0.95,
+     "turn": [
+      -7,
+      0,
+      8
+     ]
+    }
+   ],
+   "lines": [
+    "I went down the pipe once. ONCE. It was BRILLIANT.",
+    "Pull the chain, and be IN the water. That is the whole trick.",
+    "There are gold rings in the pipe. I got two. With my face.",
+    "I am the fastest turtle in the world. I have a cone.",
+    "One day I am going to see the sea. Is it big?"
+   ],
+   "idle": [
+    "Vroom.",
+    "Watch this. Did you see? I moved.",
+    "Whoosh!",
+    "Are you going in? Are you? Are you?"
+   ],
+   "after": [
+    "AGAIN!",
+    "Did you SEE that?",
+    "I am the wind.",
+    "Best day ever."
+   ]
+  },
+  {
+   "id": "agatha",
+   "name": "Aunt Agatha",
+   "at": [
+    2.95,
+    400.4,
+    12.5
+   ],
+   "yaw": 35,
+   "k": 1.08,
+   "asleep": true,
+   "floats": true,
+   "tone": "#69704a",
+   "shell": [
+    "#33401f",
+    "#a8b060"
+   ],
+   "wear": [
+    {
+     "pack": "jungle_hats",
+     "mesh": "rice_hat",
+     "at": [
+      0,
+      1.345,
+      0.235
+     ],
+     "k": 0.36,
+     "turn": [
+      18,
+      0,
+      0
+     ]
+    }
+   ],
+   "lines": [
+    "Zzz."
+   ],
+   "idle": [
+    "Zzz.",
+    "Zzz... not the blue one...",
+    "...five more years...",
+    "Zzz... is it Thursday...",
+    "...tell him the sofa is taken..."
+   ],
+   "after": [
+    "Zzz?",
+    "Hm? No. Zzz.",
+    "...rude...",
+    "Zzz."
+   ]
+  }
+ ],
+ "lost": [
+  {
+   "kind": "toy_car",
+   "at": [
+    -2.45,
+    400.7,
+    35.3
+   ],
+   "say": "A motor car. There is a ticket on it. Two tickets."
+  },
+  {
+   "kind": "boombox",
+   "at": [
+    14.75,
+    401.1,
+    49.4
+   ],
+   "say": "Ah. The quiet one. We like that one."
+  },
+  {
+   "kind": "sofa",
+   "at": [
+    26.55,
+    400.7,
+    11.7
+   ],
+   "say": "A sofa! Who loses a SOFA? Thank you. We have been standing since March."
+  },
+  {
+   "kind": "cone",
+   "at": [
+    47.35,
+    401.0,
+    -31.7
+   ],
+   "say": "One hat, for a very pointed person."
+  },
+  {
+   "kind": "flask",
+   "at": [
+    12.55,
+    401.0,
+    -24.0
+   ],
+   "say": "Somebody's lunch. Still warm. How odd."
+  },
+  {
+   "kind": "chair",
+   "at": [
+    4.35,
+    400.7,
+    9.5
+   ],
+   "say": "One chair. The other three are in the café, I believe."
+  }
+ ]
+}

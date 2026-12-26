@@ -1,0 +1,12 @@
+{
+ "spacing": 0.5,
+ "size": 512,
+ "origin": [
+  202.0,
+  -548.0
+ ],
+ "sea": -2.6,
+ "height": "res://data/terrain/sweltering.i16",
+ "height_scale": 0.00390625,
+ "control": "res://assets/terrain/sweltering_control.png"
+}

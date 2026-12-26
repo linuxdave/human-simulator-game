@@ -1,0 +1,19 @@
+{
+"assets": {
+"skin": {
+"tris": 9000
+},
+"shell": {
+"tris": 4200
+},
+"plate": {
+"tris": 2598
+},
+"eyes": {
+"tris": 1600
+},
+"lids": {
+"tris": 2398
+}
+}
+}

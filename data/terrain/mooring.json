@@ -1,0 +1,12 @@
+{
+ "spacing": 0.5,
+ "size": 512,
+ "origin": [
+  466.0,
+  -116.0
+ ],
+ "sea": -2.6,
+ "height": "res://data/terrain/mooring.i16",
+ "height_scale": 0.00390625,
+ "control": "res://assets/terrain/mooring_control.png"
+}

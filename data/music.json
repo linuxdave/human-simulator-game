@@ -1,0 +1,205 @@
+{
+ "about": "Which recordings play where. 'everywhere' is the theme: it plays in every area that has no recording of its own, and goes on without a break from one area to the next. The slots under 'zones' are for real, cleared recordings that belong to one area; a file that is not there is simply passed over. loop_begin and loop_end count samples (0: the whole file goes round), rate says how many samples there are in a second. No music is made or fetched by the game.",
+ "everywhere": [
+  {
+   "slot": "MUS-00",
+   "file": "res://assets/music/sun_silence_of_the_spin_trail.wav",
+   "title": "Sun Silence of the Spin Trail",
+   "credit": "David & Otto",
+   "licence": "Original recording by David & Otto; authorized for distribution with The Human Simulator only. No standalone redistribution or additional license grant.",
+   "rate": 48000,
+   "loop_begin": 902400,
+   "loop_end": 8102400
+  }
+ ],
+ "zones": {
+  "headland": [
+   {
+    "slot": "MUS-01-a",
+    "file": "res://assets/music/headland_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-01-b",
+    "file": "res://assets/music/headland_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "seafront": [
+   {
+    "slot": "MUS-02-a",
+    "file": "res://assets/music/seafront_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-02-b",
+    "file": "res://assets/music/seafront_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "old_town": [
+   {
+    "slot": "MUS-03-a",
+    "file": "res://assets/music/old_town_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-03-b",
+    "file": "res://assets/music/old_town_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "hills": [
+   {
+    "slot": "MUS-04-a",
+    "file": "res://assets/music/hills_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-04-b",
+    "file": "res://assets/music/hills_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "cafe": [
+   {
+    "slot": "MUS-05-a",
+    "file": "res://assets/music/cafe_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-05-b",
+    "file": "res://assets/music/cafe_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "mooring": [
+   {
+    "slot": "MUS-06-a",
+    "file": "res://assets/music/mooring_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-06-b",
+    "file": "res://assets/music/mooring_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "sea": [
+   {
+    "slot": "MUS-07-a",
+    "file": "res://assets/music/sea_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "sweltering": [
+   {
+    "slot": "MUS-08-a",
+    "file": "res://assets/music/sweltering_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-08-b",
+    "file": "res://assets/music/sweltering_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ],
+  "drains": [
+   {
+    "slot": "MUS-09-a",
+    "file": "res://assets/music/drains_a.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   },
+   {
+    "slot": "MUS-09-b",
+    "file": "res://assets/music/drains_b.ogg",
+    "title": "",
+    "credit": "",
+    "licence": "",
+    "rate": 48000,
+    "loop_begin": 0,
+    "loop_end": 0
+   }
+  ]
+ }
+}

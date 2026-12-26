@@ -1,0 +1,14 @@
+.godot/
+*.tmp
+.DS_Store
+__pycache__/
+build/
+
+.godot/
+.DS_Store
+export_credentials.cfg
+
+# Local soundtrack files; only commit media expressly cleared for distribution.
+assets/music/*
+!assets/music/sun_silence_of_the_spin_trail.wav
+!assets/music/sun_silence_of_the_spin_trail.wav.import

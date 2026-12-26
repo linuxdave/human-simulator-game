@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://expansions/ocean/scripts/creature.gd" id="1"]
+
+[node name="Enormouth" type="Node3D"]
+script = ExtResource("1")

@@ -1,0 +1,19 @@
+{
+ "id": "ocean",
+ "title": "Deep Ocean Encounter",
+ "version": "1.0.0",
+ "build": "20261225.d7366e1b",
+ "content_sha256": "d7366e1b0a04ac31c94d52605d47b6a96ab2acecb099e705eead293a2239dba8",
+ "godot": "4.8",
+ "renderer": "forward_plus",
+ "physics_tested_with": "Jolt Physics",
+ "entry": "res://expansions/ocean/OceanEncounter.tscn",
+ "manifest": "res://expansions/ocean/manifest/ocean.json",
+ "autoloads": [],
+ "global_classes": [],
+ "input_actions": [],
+ "audio_files": 0,
+ "network": false,
+ "writes_files": false,
+ "licence": "Third-party assets are CC0 1.0, see ATTRIBUTION.md"
+}

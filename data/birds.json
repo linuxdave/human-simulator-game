@@ -1,0 +1,11 @@
+{
+ "note": "Flocks. at is x, z; radius in metres; from is how high above the ground to look for something to stand on; aloft birds never land.",
+ "flocks": [
+  { "kind": "pigeon", "n": 18, "at": [36, 30], "radius": 9 },
+  { "kind": "pigeon", "n": 10, "at": [-13, 16], "radius": 6 },
+  { "kind": "gull", "n": 12, "at": [60, -14], "radius": 13 },
+  { "kind": "gull", "n": 9, "at": [45, -34], "radius": 9 },
+  { "kind": "gull", "n": 7, "at": [112, 36], "radius": 14 },
+  { "kind": "gull", "n": 12, "at": [96, -6], "radius": 40, "aloft": true }
+ ]
+}
