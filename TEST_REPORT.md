@@ -6,3 +6,5 @@ This is an early playable preview. Tests that deliberately exercise visual artif
 
 To rerun ordinary headless regression with disposable saves:
 `godot --headless --fixed-fps 60 --path . res://tests/run_all.tscn -- --test-save --report report.json`
+
+Later covered tests on the successor identified brief high-contrast transitions (up to three per second) in a particular close-up Enormouth observer view and abrupt camera movement in the new city. These issues are being addressed; they are not evidence that all scenes are flash-free. Tidecrown stays hard-disabled.

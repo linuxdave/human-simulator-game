@@ -57,6 +57,8 @@ Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, incl
 
 ## Early-preview notes
 
+**Visual safety notice:** This preview includes bright effects and abrupt camera movement. Tidecrown is disabled; additional testing identified brief high-contrast flashes around the older Enormouth ocean encounter in certain close-up split-screen views. Avoid that encounter if sensitive to flashing imagery. A targeted fix is being developed for the next release.
+
 This is a growing playable prototype, not a finished commercial release. V22 passed targeted High-quality RTX 3090 tests and a family playtest; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 
 ## Controls
