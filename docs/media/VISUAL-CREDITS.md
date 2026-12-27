@@ -18,3 +18,7 @@ The game's own fictional Human, gnome-style companion, house, zipline, city stru
 - Godot Engine 4.8, [MIT License](https://godotengine.org/license).
 
 The source assets' existing CC BY/CC BY-SA/MIT notices and applicable terms remain in force. These media files do not grant any broader license to the Human Simulator project, its original artwork, or third-party assets. Use alongside the corresponding game's public asset notices and licenses.
+
+## V0.22.0 cinematic gallery (December 27, 2026)
+
+The current 17.2-second silent montage and eight featured images are genuine native Godot 4.8 captures of released V0.22.0, using a staged camera in an isolated fictional profile. Daylight, golden-hour, night, snow and clear-weather settings are the game's own. No generated concept art or new music; no whale encounter, private save data or actual likeness. Older V20 images remain in the media history. Licensed models and textures are documented in the repository's ATTRIBUTION.md and licenses/; the additional landfill assets are Poly Haven CC0.

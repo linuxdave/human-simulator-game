@@ -6,9 +6,9 @@ Be a Human. Lick traffic cones. Fly a helicopter. Dress up your character, paint
 
 ![The Human Simulator — native gameplay](docs/media/gameplay.webp)
 
-[Watch the 12-second gameplay preview](docs/media/gameplay.mp4) · [Visual credits](docs/media/VISUAL-CREDITS.md)
+[Watch the 17-second cinematic gameplay montage](docs/media/gameplay.mp4) · [Visual credits](docs/media/VISUAL-CREDITS.md)
 
-Authentic in-engine captures; staged camera angles, not performance measurements.
+Authentic v0.22.0 in-engine captures across weather, time of day and islands; staged camera paths, not performance measurements.
 
 ## Play the public edition
 
@@ -34,16 +34,16 @@ Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are requ
 
 ### See the world
 
-| Fly above the city | Drive the streets |
+| Golden-hour skyline | Old Nibbling after dark |
 |---|---|
-| ![Helicopter above Muse City](docs/media/airborne-city.webp) | ![Driveable car](docs/media/city-road.webp) |
-| **Rise above skyscrapers** | **Explore the city's roads** |
-| ![Glass elevator](docs/media/glass-lift.webp) | ![Meet a garden gnome](docs/media/human-and-gnome.webp) |
-| **Ride a real glass elevator** | **Find playful companions** |
-| ![Jungle lagoon](docs/media/jungle-lagoon.webp) | ![Farm island](docs/media/farm-windmill.webp) |
-| **Discover the far-off jungle** | **Visit the peaceful farms** |
-| ![Ocean adventure](docs/media/ocean-adventure.webp) | ![City and nature](docs/media/gameplay-poster.webp) |
-| **Watch out for huge creatures** | **Explore your own way** |
+| ![Skyscrapers at blue hour](docs/media/city-blue-hour.webp) | ![A snowy town square at night](docs/media/snow-village.webp) |
+| **City lights at sunset** | **Winter in the village** |
+| ![A snowy home and its companion](docs/media/snow-home.webp) | ![Sunny Farm Island](docs/media/farm-clear.webp) |
+| **Snowy morning at home** | **Clear skies on Farm Island** |
+| ![Golden light at the jungle lagoon](docs/media/jungle-dusk.webp) | ![Night-time downtown](docs/media/night-street.webp) |
+| **Jungle at golden hour** | **Night across the city** |
+| ![Number Two Works](docs/media/sewage-works.webp) | ![Trash heaps on Mount Stinkmore](docs/media/dump-detail.webp) |
+| **The Number Two Works** | **Mount Stinkmore** |
 
 ### What's new in v0.22.0
 
