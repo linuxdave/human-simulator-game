@@ -18,18 +18,56 @@ var stones: Array[ShaderMaterial] = []
 func need(pack: String) -> void:
 	if _loaded.has(pack): return
 	_loaded[pack] = true
+	if pack == "rocks": _caves(); return
 	var path := "res://assets/%s/%s.gltf" % [pack, pack]
 	if not ResourceLoader.exists(path): push_error("missing asset pack: " + path); return
 	var root := (load(path) as PackedScene).instantiate()
 	for n: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false): _mesh[pack + "/" + String(n.name)] = _dress(pack, n.mesh)
 	root.free()
+	if pack == "nature": _thick_rocks()
 	if pack == "trees": _join_levels(pack)
 	if pack == "town": _thin_leaves()
+	_walls(pack)
 
 
 func mesh(pack: String, asset: String) -> Mesh:
 	need(pack)
 	return _mesh.get(pack + "/" + asset)
+
+
+## The rock faces came from photographs as thin as paper. The copies made by tools/thick_rocks.gd have edges as thick as a rock.
+func _thick_rocks() -> void:
+	for asset: String in ["cliff_a", "cliff_b"]:
+		var thin := _mesh.get("nature/" + asset) as Mesh; var thick := load("res://assets/rocks/%s.res" % asset) as ArrayMesh
+		if thin and thick: thick.surface_set_material(0, thin.surface_get_material(0)); _mesh["nature/" + asset] = thick
+
+
+## The caves, dug by tools/dig_caves.gd: each is one closed piece of rock, outside and vault, and it is as solid as it looks. The rock faces that they cut through are here too.
+func _caves() -> void:
+	need("nature")
+	for asset: String in ["cove", "cove_cliff_1", "cove_cliff_2", "cove_cliff_3"]:
+		if not ResourceLoader.exists("res://assets/rocks/%s.res" % asset): continue
+		var m := load("res://assets/rocks/%s.res" % asset) as ArrayMesh; if m == null: push_error("missing cave: " + asset); continue
+		for i in m.get_surface_count():
+			if STONE.has(m.surface_get_name(i)): m.surface_set_material(i, _mats.get("nature|" + m.surface_get_name(i))); continue
+			var under := 1.0 if m.surface_get_name(i) == "inside" else 0.0; var key := "rocks|%d" % int(under)
+			if not _mats.has(key): var s := ShaderMaterial.new(); s.shader = preload("res://shaders/cave.gdshader"); s.resource_name = key; s.set_shader_parameter("under", under); s.set_shader_parameter("ground_surface", load("res://assets/terrain/ground_surface.webp")); s.set_meta("solid", true); _mats[key] = s; stones.append(s)
+			m.surface_set_material(i, _mats[key])
+		_mesh["rocks/" + asset] = m
+
+
+## What some models lacked. Two houses had an open back: tools/town_walls.gd built the missing walls, out of the materials that the town has anyway. And one saw through the temple's roof from inside: tools/inner_sides.gd gave it a ceiling.
+const WALLS := { "town": ["paris_building_6", "paris_building_01_main_1"], "jungle": ["temple", "hut"], "farm": ["hayshed", "farmhouse"] }
+func _walls(pack: String) -> void:
+	for asset: String in WALLS.get(pack, []):
+		if not ResourceLoader.exists("res://assets/walls/%s.res" % asset): continue
+		var m := load("res://assets/walls/%s.res" % asset) as ArrayMesh; if m == null: push_error("missing walls: " + asset); continue
+		for i in m.get_surface_count(): m.surface_set_material(i, _mats.get(pack + "|" + m.surface_get_name(i)))
+		_mesh[pack + "/" + asset + "__wall"] = m
+
+
+## The walls or ceilings that a model came without, or null.
+func wall(pack: String, asset: String) -> Mesh: return _mesh.get(pack + "/" + asset + "__wall")
 
 
 ## The plainer copy of a big model, for further away, or null.

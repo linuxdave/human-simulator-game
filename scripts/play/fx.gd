@@ -33,7 +33,7 @@ static func sparks(parent: Node, at: Vector3, n: int, life: float, up: float, sp
 
 static func confetti(parent: Node, at: Vector3) -> void: burst(parent, at, 90, 1.8, Vector2(0.05, 0.03), 6.5, 38.0, [Color(0.9, 0.1, 0.08), Color(0.1, 0.35, 0.95), Color(1.0, 0.8, 0.1), Color(0.1, 0.7, 0.25), Color(1, 1, 1)])
 static func hearts(parent: Node, at: Vector3) -> void: burst(parent, at, 16, 1.1, Vector2(0.12, 0.12), 2.2, 35.0, [Color(0.95, 0.12, 0.22), Color(1.0, 0.45, 0.55)], -1.0, true, "heart")
-static func splash(parent: Node, at: Vector3) -> void: burst(parent, at, 110, 1.1, Vector2(0.07, 0.07), 6.0, 30.0, [Color(0.85, 0.95, 1.0), Color(1, 1, 1), Color(0.6, 0.85, 0.92)] if at.y < Belly.LOW else [Color(0.26, 0.60, 0.14), Color(0.46, 0.80, 0.28), Color(0.13, 0.38, 0.09)], -16.0, true)
+static func splash(parent: Node, at: Vector3) -> void: if not DumpGoo.splash(parent, at): burst(parent, at, 110, 1.1, Vector2(0.07, 0.07), 6.0, 30.0, [Color(0.85, 0.95, 1.0), Color(1, 1, 1), Color(0.6, 0.85, 0.92)] if at.y < Belly.LOW else [Color(0.26, 0.60, 0.14), Color(0.46, 0.80, 0.28), Color(0.13, 0.38, 0.09)], -16.0, true)
 
 
 ## Soft puffs that spread along the ground, grow and are gone.

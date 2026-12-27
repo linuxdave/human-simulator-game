@@ -1,16 +1,16 @@
 ; Public installer: entirely offline and per-user, no private updater, feed, keys or account data.
 Unicode true
 Name "The Human Simulator"
-OutFile "Human-Simulator-Setup-0.20.0.exe"
+OutFile "Human-Simulator-Setup-0.22.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\Human Simulator Public"
 InstallDirRegKey HKCU "Software\HumanSimulatorPublicInstaller" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "0.20.0.0"
+VIProductVersion "0.22.0.0"
 VIAddVersionKey "ProductName" "The Human Simulator"
 VIAddVersionKey "FileDescription" "Human Simulator Windows x64 Setup"
-VIAddVersionKey "FileVersion" "0.20.0"
-VIAddVersionKey "ProductVersion" "0.20.0"
+VIAddVersionKey "FileVersion" "0.22.0"
+VIAddVersionKey "ProductVersion" "0.22.0"
 
 !include "MUI2.nsh"
 !include "x64.nsh"
@@ -40,7 +40,7 @@ Section "Install game" SEC_MAIN
   CreateShortCut "$SMPROGRAMS\Human Simulator Public\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\HumanSimulatorPublicInstaller" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "DisplayName" "The Human Simulator"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "DisplayVersion" "0.20.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "DisplayVersion" "0.22.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "InstallLocation" "$INSTDIR"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HumanSimulatorPublic" "NoModify" 1

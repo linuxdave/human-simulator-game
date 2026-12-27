@@ -1,16 +1,27 @@
 extends Node
 ## Save (autoload): what the player owns, wears and has done. It lives in the native game's own folder and never touches the browser version's save.
-## Each version owns its own folder. V18 may adopt a compatible V17 save into its new folder; previous files are always left intact.
+## Each version owns its own folder. A new one goes on from the newest older save that can still be read; the files of other versions are only ever read.
 ## Stable ids are shared with the browser version, so one of its save codes (HUMAN1. or HUMAN2.) can be brought in: it only ever adds.
 
 const SPACE := "human-simulator-native"
 const VERSION := 1
 var root := "user://saves"
 const START := ["top_red", "bot_green", "style_tee_sun", "style_tee_dots", "style_short_plain", "style_short_check", "style_trousers", "style_beanie", "style_sunnies", "style_shoes"]
+const FIRST_SHARED := [0, 17, 0]		# before this one every version began anew, on purpose
+## What every version since then has written, every time. This is history, so nothing is ever added here: whatever came later may be missing in an older game.
+const ALWAYS := {
+	"": ["space", "v", "items", "outfit", "outfit2", "pets", "pet", "company", "missions", "settings", "stats", "home", "at", "born", "hour", "crates", "areas", "animals", "ridden", "tasted", "washed", "found", "opened", "rings", "imported", "letters"],
+	"outfit": ["hat", "hair", "face", "top", "bottom", "shoes", "hand", "extra"], "outfit2": ["hat", "hair", "face", "top", "bottom", "shoes", "hand", "extra"],
+	"settings": ["quality", "edges", "step", "mood", "clock", "sensitivity", "invert_y", "shake", "music", "sfx", "mute", "fov", "fullscreen", "vsync", "goats", "snow", "deep"],
+	"stats": ["seconds", "jumps", "flops", "licks", "flings", "butted", "rides", "crashes", "bounces", "zips", "flushes", "swallowed", "spat"],
+	"home": ["wall", "things", "given"] }
 var folder := "user://saves"
 var state := {}
 var dirty := false
+var notice := ""					# something about the save that the player should hear once they are playing
 var _wait := 0.0
+var _failed := 0					# how often in a row it could not be written
+var _broken: Array[String] = []		# files of this version that are not a whole game: put aside before the first write, never written over
 
 
 func fresh() -> Dictionary:
@@ -27,64 +38,77 @@ func path() -> String: return folder + "/game.json"
 
 
 func load_game() -> void:
-	state = fresh()
-	for p in [path(), path() + ".bak"]:
-		if not FileAccess.file_exists(p): continue
-		var j := JSON.new(); var d = j.data if j.parse(FileAccess.get_file_as_string(p)) == OK else null
-		if d is Dictionary and d.get("space", "") == SPACE: state = clean(d); return
-	# A brand-new V20 save retains the compatible V19 world and map preferences.
-	if folder == root + "/0.20.0" and not FileAccess.file_exists(path()) and not FileAccess.file_exists(path()+".bak"):
-		if adopt_style_save(["0.19.0","0.18.0","0.17.1","0.17.0"]): return
-	# A brand-new V19 save may adopt the nearest known compatible release.
-	# Never fall back if a V19 primary or backup file already exists.
-	if folder == root + "/0.19.0" and not FileAccess.file_exists(path()) and not FileAccess.file_exists(path() + ".bak"):
-		if adopt_style_save(["0.18.0", "0.17.1", "0.17.0"]): return
-	# Only a brand-new V18 save may adopt a known compatible V17 save.
-	if folder == root + "/0.18.0" and not FileAccess.file_exists(path()) and not FileAccess.file_exists(path() + ".bak"):
-		if adopt_style_save(): return
-	if _compatible_hotfix_save(): return
+	state = fresh(); notice = ""; _broken = []
+	for p in _files(folder):
+		var d := _read(p)
+		if _whole(d, true):
+			state = clean(d); if _broken.size(): notice = "The last save could not be read, so this is the one from just before it."
+			return
+		_broken.append(p)
+	if _go_on_from_earlier(): return
+	if _broken.size(): notice = "Your save could not be read, and there is no older one. It has been kept next to the new one."
 	if folder.begins_with(root): _settings_from(earlier())
 
 
-func adopt_style_save(versions: Array = ["0.17.1", "0.17.0"]) -> bool:
-	for version: String in versions:
-		for suffix: String in ["", ".bak"]:
-			var p := root + "/" + version + "/game.json" + suffix
-			if not FileAccess.file_exists(p): continue
-			var j := JSON.new()
-			if j.parse(FileAccess.get_file_as_string(p)) != OK or not j.data is Dictionary: continue
-			var old: Dictionary = j.data
-			if old.get("space") != SPACE or old.get("v") != VERSION: continue
-			if not old.get("items") is Array or not old.get("outfit") is Dictionary or not old.get("outfit2") is Dictionary or not old.get("settings") is Dictionary or not old.get("missions") is Dictionary or not old.get("stats") is Dictionary: continue
-			state = clean(old)
-			# First edit/store creates the new version save. Old files remain untouched.
+## Where one version keeps its game, the newest first: the save, and the copy before. One that was written but never got its place comes before both, unless somebody has put another file in that place since.
+func _files(dir: String) -> Array[String]:
+	var p := dir + "/game.json"; var out: Array[String] = []; for f: String in [p, p + ".new", p + ".bak"]: if FileAccess.file_exists(f): out.append(f)
+	if out.has(p) and out.has(p + ".new") and FileAccess.get_modified_time(p + ".new") >= FileAccess.get_modified_time(p): out.erase(p); out.insert(1, p)
+	return out
+
+
+## What is in a file, if it is one of ours at all.
+func _read(p: String) -> Dictionary: return _parse(FileAccess.get_file_as_string(p))
+func _parse(text: String) -> Dictionary:
+	var j := JSON.new(); if j.parse(text) != OK or not j.data is Dictionary: return {}
+	return j.data if j.data.get("space") is String and j.data.space == SPACE else {}
+
+
+## The three numbers of a version. Folders with any other name have none, except this version's own: a trial build such as 0.21.0-rc1 may go on from the versions before it, but nobody goes on from a trial build.
+static func numbers(version: String, own := false) -> Array:
+	var m := RegEx.create_from_string("^(\\d+)\\.(\\d+)\\.(\\d+)" + ("" if own else "$")).search(version); return [int(m.get_string(1)), int(m.get_string(2)), int(m.get_string(3))] if m else []
+
+
+## Older versions with a game that may come along, the newest first. By number, not by date: dates change when a folder is copied.
+func older_versions() -> Array:
+	var mine := numbers(folder.get_file(), true); if mine.is_empty() or folder.get_base_dir() != root or not DirAccess.dir_exists_absolute(root): return []
+	var out := Array(DirAccess.get_directories_at(root)).filter(func(d: String) -> bool: var n := numbers(d); return n.size() == 3 and n < mine and n >= FIRST_SHARED)
+	out.sort_custom(func(a: String, b: String) -> bool: return numbers(a) > numbers(b)); return out
+
+
+## Nothing readable in this version's own folder: the newest older game that is whole comes along. Nothing is written here; the first ordinary save makes this version's own file.
+func _go_on_from_earlier() -> bool:
+	var damaged := ""
+	for version: String in older_versions():
+		var files := _files(root + "/" + version)
+		for p in files:
+			var d := _read(p); if not _whole(d): continue
+			state = clean(d)
+			if _broken.size() or damaged != "": notice = "The save of %s could not be read, so you go on from %s. The damaged one has been kept." % [folder.get_file() if _broken.size() else damaged, version]
+			elif p != files[0]: notice = "The last save of %s could not be read, so this is the one from just before it." % version
 			return true
+		if files.size() and damaged == "": damaged = version
 	return false
 
 
-## 0.17.1 changes only menus and input. Copy a valid compatible 0.17.0 game
-## into the new version once; never overwrite or mutate the previous save,
-## and never fall back to old game progress if a 0.17.1 file already exists.
-func _compatible_hotfix_save() -> bool:
-	if str(ProjectSettings.get_setting("application/config/version", "0")) != "0.17.1" or folder != root.path_join("0.17.1"):
-		return false
-	if FileAccess.file_exists(path()) or FileAccess.file_exists(path() + ".bak"):
-		return false
-	var previous := root.path_join("0.17.0/game.json")
-	for source in [previous, previous + ".bak"]:
-		if not FileAccess.file_exists(source): continue
-		var j := JSON.new()
-		if j.parse(FileAccess.get_file_as_string(source)) != OK or not j.data is Dictionary: continue
-		var old: Dictionary = j.data
-		if old.get("space") != SPACE or old.get("v") != VERSION: continue
-		if not old.get("items") is Array or not old.get("outfit") is Dictionary or not old.get("outfit2") is Dictionary or not old.get("settings") is Dictionary or not old.get("missions") is Dictionary or not old.get("stats") is Dictionary:
-			continue
-		state = clean(old)
-		# Keep the normal atomic save/backup path; the old version's file
-		# and backup were only ever opened for reading.
-		if not store(): push_warning("could not store migrated 0.17.1 save; source 0.17.0 is intact")
-		return true
-	return false
+## A whole game of ours. Every version writes all that it knows, every time: if something is missing or is of another kind, then this is not what the game has written.
+## However well it reads, it must not pass for a save, or what is missing would be gone for good with the next one. In a file of this very version nothing at all may be missing.
+func _whole(d: Dictionary, own := false) -> bool:
+	var model := fresh()
+	for part: String in ALWAYS:		# the whole comes first, so its parts are known to be there
+		var want: Dictionary = model[part] if part else model; var got: Dictionary = d[part] if part else d
+		for k: String in want:
+			if not got.has(k):
+				if own or ALWAYS[part].has(k): return false
+			elif not _like(got[k], want[k]): return false
+	return d.space == SPACE and d.v == VERSION
+
+
+## The same kind of value. With and without a point is one kind, because JSON does not tell them apart.
+static func _like(a: Variant, b: Variant) -> bool:
+	if b is int or b is float: return (a is int or a is float) and is_finite(a)
+	return typeof(a) == typeof(b)
+static func _real(a: Variant) -> bool: return _like(a, 0.0)
 
 
 ## The save of the version played last before this one, or nothing.
@@ -96,8 +120,7 @@ func earlier() -> String:
 
 
 func _settings_from(p: String) -> void:
-	if p == "": return
-	var j := JSON.new(); if j.parse(FileAccess.get_file_as_string(p)) == OK and j.data is Dictionary and j.data.get("space", "") == SPACE: state.settings = clean(j.data).settings
+	if p != "": state.settings = clean(_read(p)).settings
 
 
 ## Anything missing, damaged or unknown is put right; ids that this version does not know are kept, not thrown away.
@@ -106,10 +129,13 @@ func clean(d: Dictionary) -> Dictionary:
 	for k in ["items", "pets", "company", "crates", "areas", "animals", "ridden", "tasted", "washed", "found", "opened", "rings", "imported", "letters"]:
 		if d.get(k) is Array: for v in d[k]: if v is String and not s[k].has(v): s[k].append(v)
 	for k in ["outfit", "outfit2", "settings", "stats"]:
-		if d.get(k) is Dictionary: for q in s[k]: if d[k].has(q) and (typeof(d[k][q]) == typeof(s[k][q]) or (d[k][q] is float and s[k][q] is int) or (d[k][q] is int and s[k][q] is float)): s[k][q] = d[k][q]
+		if d.get(k) is Dictionary: for q in s[k]: if d[k].has(q) and _like(d[k][q], s[k][q]): s[k][q] = d[k][q]
 	for o: Dictionary in [s.outfit, s.outfit2]: for slot in o: if o[slot] != "" and not s.items.has(o[slot]): o[slot] = ""
-	if d.get("missions") is Dictionary: for m in d.missions: if d.missions[m] is Dictionary: s.missions[m] = { "done": bool(d.missions[m].get("done", false)), "count": int(d.missions[m].get("count", 0)), "best": float(d.missions[m].get("best", 0.0)) }
+	if d.get("missions") is Dictionary:
+		for m in d.missions:
+			var q: Variant = d.missions[m]; if q is Dictionary: s.missions[m] = { "done": bool(q.done) if q.get("done") is bool or _real(q.get("done")) else false, "count": int(q.count) if _real(q.get("count")) else 0, "best": float(q.best) if _real(q.get("best")) else 0.0 }
 	if d.get("muse_city") is Dictionary: s.muse_city = d.muse_city.duplicate(true)
+	if d.get("landfill") is Dictionary: s.landfill = d.landfill.duplicate(true)
 	for key: String in ["dyes", "dyes2"]:
 		if d.get(key) is Dictionary:
 			for id in d[key]:
@@ -122,26 +148,42 @@ func clean(d: Dictionary) -> Dictionary:
 	if d.get("pet") is String and s.pets.has(d.pet): s.pet = d.pet
 	if not d.has("company") and s.pet != "": s.company = [s.pet]		# saves from the browser know only one
 	s.company = s.company.filter(func(p: String) -> bool: return s.pets.has(p))
-	if d.get("at") is Array and d.at.size() == 4: s.at = d.at
-	if d.get("home") is Dictionary: for k in s.home: if typeof(d.home.get(k)) == typeof(s.home[k]) or (d.home.get(k) is float and s.home[k] is int): s.home[k] = d.home[k]
+	if d.get("at") is Array and d.at.size() == 4 and d.at.all(_real): s.at = d.at
+	if d.get("home") is Dictionary: for k in s.home: if _like(d.home.get(k), s.home[k]): s.home[k] = d.home[k].duplicate(true) if d.home[k] is Array or d.home[k] is Dictionary else d.home[k]
+	s.home.given = s.home.given.filter(func(v: Variant) -> bool: return v is String)
+	for id in s.home.things.keys(): var a: Variant = s.home.things[id]; if not (a is Array and a.size() == 8 and a[0] is String and a.slice(1).all(_real)): s.home.things.erase(id)		# what it is, where it stands and how it is turned
 	var paint := {}
 	for part in s.home.palette:
 		if part is String and StylePalette.HOUSE_PARTS.has(part) and s.home.palette[part] is String and StylePalette.valid(s.home.palette[part]) and s.home.palette[part] != "":
 			paint[part] = s.home.palette[part]
 	s.home.palette = paint
-	if d.get("home") is Dictionary and d.home.get("told", false): s.home.told = true
-	if d.get("born") is float or d.get("born") is int: s.born = d.born
-	if d.get("hour") is float or d.get("hour") is int: s.hour = fposmod(float(d.hour), 24.0)
+	if d.get("home") is Dictionary and d.home.get("told") is bool and d.home.told: s.home.told = true
+	if _real(d.get("born")): s.born = d.born
+	if _real(d.get("hour")): s.hour = fposmod(float(d.hour), 24.0)
 	if d.get("settings") is Dictionary and not d.settings.has("clock"): s.settings.mood = "passes"		# before 0.11.0 the time of day stood still, because there was no other way
 	return s
 
 
+## Writes everything into a new file, looks whether it is all there, and only then puts it in its place, with the one before as its copy. Until that has worked the save is still due, and at every moment one whole game is on the disk.
 func store() -> bool:
-	DirAccess.make_dir_recursive_absolute(folder); state.v = VERSION; var t := path() + ".new"; var f := FileAccess.open(t, FileAccess.WRITE)
+	dirty = true; DirAccess.make_dir_recursive_absolute(folder); _put_aside(); state.v = VERSION; var t := path() + ".new"; var text := JSON.stringify(state, "\t")
+	if not _whole(_parse(text), true): push_error("the save would not have been whole, so it was put right first"); text = JSON.stringify(clean(state), "\t")		# whatever is written here must be readable next time
+	var f: FileAccess = null if _broken.has(t) else FileAccess.open(t, FileAccess.WRITE)
 	if f == null: push_warning("could not write the save"); return false
-	f.store_string(JSON.stringify(state, "\t")); f.close()
+	f.store_string(text); f.close()
+	if FileAccess.get_file_as_string(t) != text: push_warning("the save was not written completely, so the one before it stays"); return false		# a full disk must not cost both the save and its copy
+	if _broken.size(): push_warning("a damaged save cannot be put aside yet, so the new one waits beside it"); return false
 	if FileAccess.file_exists(path()): DirAccess.rename_absolute(path(), path() + ".bak")
-	var ok := DirAccess.rename_absolute(t, path()) == OK; dirty = false; Bus.saved.emit(); return ok
+	if DirAccess.rename_absolute(t, path()) != OK: push_warning("the save is written, but does not get its place yet"); return false
+	dirty = false; Bus.saved.emit(); return true
+
+
+## What is not a whole game stays on the disk under another name, so that it can still be mended, and so that it never takes the place of the good copy.
+func _put_aside() -> void:
+	for p: String in _broken.duplicate():
+		var to := p + ".damaged"; var n := 1
+		while FileAccess.file_exists(to) or DirAccess.dir_exists_absolute(to): n += 1; to = "%s.damaged%d" % [p, n]
+		if not FileAccess.file_exists(p) or DirAccess.rename_absolute(p, to) == OK: _broken.erase(p)
 
 
 func touch() -> void: dirty = true; _wait = 0.6
@@ -151,7 +193,11 @@ func _process(dt: float) -> void:
 	if not get_tree().paused: state.stats.seconds += dt
 	if dirty:
 		_wait -= dt
-		if _wait <= 0.0: store()
+		if _wait <= 0.0:
+			if store(): _failed = 0
+			else:
+				_wait = 5.0; _failed += 1		# not every frame
+				if _failed == 2: Bus.toast.emit("Your game cannot be saved right now. Is the disk full? It keeps trying.", "")
 
 
 func _notification(what: int) -> void:

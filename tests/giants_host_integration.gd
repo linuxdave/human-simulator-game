@@ -31,6 +31,14 @@ func _ready() -> void:
 	var c1 = host.get_controller(0)
 	var c2 = host.get_controller(1)
 	check(is_instance_valid(c2) and c2.is_host_valid(),"actual split-screen host binds P2")
+	# Being swallowed by Tidecrown used to flash. It is asleep, whatever a save says, until that has been measured on the computer it is played on.
+	swim(p1,245)
+	check(Save.state.settings.giant_ocean == "awake" and not host._ocean_on() and not c1.ocean_enabled and not c2.ocean_enabled and not host.reserves_lane(p1),"Tidecrown is asleep although the save says awake")
+	check(not c1.trigger_encounter("ocean") and c1.get_active_encounter()=="none","nothing can bring it on")
+	if DisplayServer.get_name() != "headless":
+		push_error("This test wakes Tidecrown, and nobody may see that: run it headless."); get_tree().quit(2); return
+	GiantsHost.woken_by_a_test = true
+	host._apply_settings()
 	host.set_physics_process(false)
 	# Assert the explicit reservation begins before the deeper encounter. Old
 	# Enormouth remains active elsewhere, e.g. directly south of the bay.

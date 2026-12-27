@@ -154,6 +154,10 @@ func let_go() -> void:
 	body = null; on_thing = false
 
 
+## Put away at once, for whoever is about to sit down in something: nobody would reel it in there.
+func stow() -> void: let_go(); state = IN; goal = {}; tip = human.mouth()
+
+
 func _process(dt: float) -> void:
 	tube.visible = state != IN; if state == IN: return
 	var m := human.rig.mouth_point(); var b := tip

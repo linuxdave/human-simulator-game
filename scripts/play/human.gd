@@ -2,7 +2,7 @@ class_name Human extends CharacterBody3D
 ## The Human: how it runs, jumps, flaps, flops, floats and is pulled about by its own tongue.
 
 signal landed(speed: float)
-enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT }
+enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT, HOP }
 const SPEED_WALK := 4.4
 const SPEED_RUN := 8.4
 const JUMP := 8.9				# about 2.2 m
@@ -51,6 +51,11 @@ var _deck := Vector3.ZERO		# how fast the deck was going a moment ago
 var _shape: CapsuleShape3D
 var _paddle := 0.0				# until the next splash, wading
 var _going := 0.0				# how long it has been going at full tilt: whoever has no key for it runs by itself
+var hung := 0.0					# how long it has been caught between two walls, too steep to stand on and too close to fall
+var _peg := Vector3.INF			# where it was a moment ago, and how long it has not got a hand's breadth away from there
+var _pegged := 0.0
+var way_out := WayOut.new(self)
+var _leap := {}					# the one great hop it is in: from, to, how high, how far along, and what it did before
 
 
 func _ready() -> void:
@@ -121,9 +126,12 @@ func _physics_process(dt: float) -> void:
 		SLIDE: if slide: slide.carry(self, dt)
 		BEHIND: _along()
 		NAP: _doze()
+		HOP: _over(dt)
 		PREY: under = global_position + Vector3.DOWN * 1000.0		# whatever has it moves it: see Hunt
 		_: _walk(dt)
 	pull = Vector3.ZERO
+	if state != WALK: hung = 0.0
+	way_out.tick(dt)
 	for k in puppet: if puppet[k] is int and puppet[k] == 2: puppet[k] = 1
 	if state != PREY and (global_position.y < world.terrain.sea - 12.0 or not global_position.is_finite() or (world.drains and world.drains.astray(global_position)) or (world.deep and world.deep.astray(global_position))): rescue()
 
@@ -181,7 +189,7 @@ func _walk(dt: float) -> void:
 	else: air += dt; var g := gravity() * (1.0 if velocity.y > 0.0 else 1.32); velocity.y = maxf(velocity.y - g * dt, -34.0); if velocity.y > 3.2 and not held("jump") and _bounce <= 0.0 and not tongue.swinging(): velocity.y -= g * 1.1 * dt
 	_bounce = maxf(_bounce - dt, 0.0)
 	if _early > 0.0 and not flop:
-		if _late > 0.0: velocity.y = JUMP; _early = 0.0; _late = 0.0; Save.state.stats.jumps += 1; rig.kick(-0.5); floor_snap_length = 0.0
+		if _late > 0.0: velocity.y = JUMP; _early = 0.0; _late = 0.0; hung = 0.0; Save.state.stats.jumps += 1; rig.kick(-0.5); floor_snap_length = 0.0
 		elif not flapped and air > 0.12 and state == WALK: velocity.y = maxf(velocity.y, 0.0) * 0.35 + JUMP_FLAP; flapped = true; _early = 0.0; rig.flap()
 	elif on: floor_snap_length = 0.32
 	if pressed("flop") and not flop: state = FLOP; flop_left = 1.1; Save.state.stats.flops += 1; velocity += facing() * (3.4 if on else 2.0) + Vector3.UP * (3.6 if on else 0.8)
@@ -194,6 +202,11 @@ func _walk(dt: float) -> void:
 	var before := velocity; _fall = minf(_fall, velocity.y) if not on else 0.0
 	if on and velocity.y <= 0.0 and flat.length() > 0.5: _step_up(flat * dt)
 	move_and_slide(); _touch(before, dt); _which_deck(on); if state == FLOP or rig.loose > 0.0: _feel_ground()
+	if global_position.distance_to(_peg) > 0.1: _peg = global_position; _pegged = 0.0
+	else: _pegged += dt
+	var caught := not is_on_floor() and get_slide_collision_count() > 0 and velocity.y < 0.5 and (get_real_velocity().length() < 0.6 or _pegged > 0.25) and not tongue.swinging()		# pressed into a notch it may shake fast and still get nowhere
+	hung = minf(hung + dt, 0.5) if caught else 0.0 if is_on_floor() else maxf(hung - dt * 3.0, 0.0)		# a body between three walls trembles a little, that does not count as getting away
+	if caught and hung > 0.15: _late = LATE; air = 0.0; flapped = false; velocity.y = maxf(velocity.y, -1.0)		# from there one can push off as well as from a floor
 	if is_on_floor() and not on:
 		landed.emit(-_fall); rig.land(-_fall)
 		if state == FLOP and rig.tossed():		# once more, not so high, and then it stays down for a moment
@@ -206,7 +219,7 @@ func _walk(dt: float) -> void:
 		if velocity.y < -5.0: Fx.splash(get_parent(), Vector3(global_position.x, top_, global_position.z)); Fx.splash(get_parent(), Vector3(global_position.x, top_ + 0.3, global_position.z))
 	elif on and flat.length() > 1.5 and global_position.y < top_ - 0.04:		# wading
 		_paddle -= dt
-		if _paddle <= 0.0: _paddle = 1.1 / flat.length(); Fx.burst(get_parent(), Vector3(global_position.x, top_ + 0.03, global_position.z) + flat.normalized() * 0.25, 7, 0.45, Vector2(0.05, 0.05), 1.9, 45.0, [Color(0.80, 0.94, 0.95), Color(1, 1, 1)], -9.0, true)
+		if _paddle <= 0.0: _paddle = 1.1 / flat.length(); var goo := DumpGoo.drops(global_position); Fx.burst(get_parent(), Vector3(global_position.x, top_ + 0.03, global_position.z) + flat.normalized() * 0.25, 7, 0.45, Vector2(0.05, 0.05), 1.9, 45.0, goo if goo.size() else [Color(0.80, 0.94, 0.95), Color(1, 1, 1)], -9.0, true)
 
 
 ## Hit by a snowball: a small hat of snow, and a step back.
@@ -276,7 +289,26 @@ func _swim(dt: float) -> void:
 func flung(v: Vector3) -> void: velocity = v; rig.toss(v); _hopped = false; state = WALK; floor_snap_length = 0.0; _bounce = 0.25
 
 
+## One great hop, over whatever is in the way and as high as it has to be, at the world's own gravity: out of a hole that nobody can climb out of. Whoever sits on a scooter takes it along.
+func leap(to: Vector3) -> bool:
+	if state not in [WALK, FLOP, SWIM, DRIVE]: return false
+	tongue.let_go(); aboard = null; _leap = {"from": global_position, "to": to, "high": way_out.height(global_position, to), "t": 0.0, "then": DRIVE if state == DRIVE else WALK, "layer": collision_layer, "mask": collision_mask}
+	state = HOP; collision_layer = 0; collision_mask = 0; var d := to - global_position; if Vector2(d.x, d.z).length() > 0.3: heading = atan2(d.x, d.z)
+	rig.flap(); Fx.dust(get_parent(), global_position + Vector3.UP * 0.1); return true
+
+
+func _over(dt: float) -> void:
+	var high: float = _leap.high; var t := minf(float(_leap.t) + dt / (2.0 * sqrt(2.0 * high / gravity())), 1.0); _leap.t = t; air += dt; hung = 0.0
+	velocity = ((_leap.from as Vector3).lerp(_leap.to, t) + Vector3.UP * (4.0 * high * t * (1.0 - t) + 0.02) - global_position) / dt; move_and_slide()
+	if t >= 1.0: _set_down(); velocity = Vector3.DOWN * 3.0; last_safe = global_position; rig.land(9.0); Fx.dust(get_parent(), global_position + Vector3.UP * 0.1); if camera: camera.shake(0.15)
+
+
+## Solid again, and doing what it did before.
+func _set_down() -> void: state = _leap.get("then", WALK); collision_layer = _leap.get("layer", 2 | 8); collision_mask = _leap.get("mask", 1 | 4 | 16); _leap = {}; floor_snap_length = 0.32; air = 0.0; flapped = false
+
+
 func put(at: Vector3, turn := heading) -> void:
+	if state == HOP: _set_down()
 	if giant_locked and world.giants: world.giants.cancel_player(self, "player_relocated")
 	if is_instance_valid(city_car): city_car.detach(self)
 	if is_instance_valid(city_lift): city_lift.detach(self)
@@ -293,4 +325,4 @@ func put(at: Vector3, turn := heading) -> void:
 	if camera: camera.snap()
 
 
-func rescue() -> void: put((last_safe if last_safe.is_finite() and last_safe != Vector3.ZERO else Vector3(96, 15, 52)) + Vector3.UP * 0.6); Bus.toast.emit("Back on dry land.", "")
+func rescue(says := "Back on dry land.") -> void: put(way_out.good(last_safe if last_safe.is_finite() and last_safe != Vector3.ZERO else WayOut.HOME) + Vector3.UP * 0.6); Bus.toast.emit(says, "")

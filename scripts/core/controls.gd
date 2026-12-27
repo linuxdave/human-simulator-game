@@ -25,23 +25,63 @@ var swapped := false	# the other way round
 var hands: Array[Dictionary] = [{ "keys": "all", "pad": -1, "mouse": true }]		# one for each player: which keys, which gamepad (-1 any, -2 none), and who has the mouse
 var _pads := [false, false]
 var pretend: Array[int] = []		# gamepads that tests say are there
+var seats: Array[int] = [-2, -2]	# while two play: the gamepad that goes with the left of the keyboard, and the one that goes with the right
+var gone: Array[int] = []			# seats whose gamepad has dropped out. It is waited for, and nobody is handed somebody else's instead
+var _kinds := ["", ""]				# what those gamepads call themselves, to know them again
+var _last := -1						# the gamepad that was touched last
+signal pad_gone(who: int)			# only when that player really had it in their hands
+signal pad_back(who: int)
 
 
-func _enter_tree() -> void: _lay_out(); Input.joy_connection_changed.connect(func(_d: int, _c: bool) -> void: if two: _lay_out())
+func _enter_tree() -> void: _lay_out(); Input.joy_connection_changed.connect(_plugged)
 
 
 ## They share the keyboard: the first player has the left of it and the mouse, the second the right. With one gamepad, the second player has that too. With two, each has one.
 func share(on: bool) -> void: two = on; _lay_out()
-func swap() -> void: swapped = not swapped; _lay_out()
+func seat(who: int) -> int: return 1 - who if swapped else who		# and the other way round: who sits there
+func swap() -> void: swapped = not swapped; _hand_out(); if two: Bus.hands_changed.emit()
 
 
+## Everything is given out afresh.
 func _lay_out() -> void:
-	var there := pretend if pretend.size() else Input.get_connected_joypads(); hands = [{ "keys": "all", "pad": -1, "mouse": true }]
+	var there := pretend if pretend.size() else Input.get_connected_joypads(); gone.clear()
+	seats[0] = there[0] if there.size() > 1 else -2; seats[1] = there[1] if there.size() > 1 else there[0] if there.size() == 1 else -2
+	for i in 2: _kinds[i] = _kind(seats[i])
+	_hand_out(); if two: Bus.hands_changed.emit()
+
+
+func _kind(d: int) -> String: return Input.get_joy_guid(d) if Input.get_connected_joypads().has(d) else ""
+
+
+## A gamepad has come or gone while the game runs. A new one goes to whoever has lost theirs, or else to whoever has none; all others stay in the hands they are in.
+func _plugged(d: int, here: bool) -> void:
+	if not two:
+		if here and gone.size(): gone.clear(); pad_back.emit(0)
+		elif not here and pad and d == _last: gone.assign([0]); pad = false; pad_gone.emit(0)
+		return
+	var s := seats.find(d); var had := _pads.duplicate()
+	if here:
+		if s >= 0 and not gone.has(s): return
+		var alike := gone.filter(func(i: int) -> bool: return _kinds[i] == _kind(d)); s = alike[0] if alike.size() == 1 else s if s >= 0 else gone[0] if gone.size() else seats.rfind(-2)
+	if s < 0 or (not here and gone.has(s)): return
+	var who := seat(s); var missed := gone.has(s); gone.erase(s)
+	if here: seats[s] = d; _kinds[s] = _kind(d)
+	else: gone.append(s)
+	_hand_out(who); _pads[1 - who] = had[1 - who]; _pads[who] = here and (missed or who == 1)
+	if not here:
+		if had[who]: pad_gone.emit(who)
+	elif missed: pad_back.emit(who)
+	elif who == 1: Bus.hands_changed.emit()
+
+
+## Whoever is given something else to hold lets go of everything first (only one of them, or both). The engine looks for a button where it was in the list when it went down; after this it is somewhere else, and would stay down for ever.
+func _hand_out(only := -1) -> void:
+	for a: String in TABLE: for who in 2: if not SHARED.has(a) and only != 1 - who and InputMap.has_action(("2_" if who else "") + a): Input.action_release(("2_" if who else "") + a)
+	hands = [{ "keys": "all", "pad": -1, "mouse": true }]
 	if two:
-		hands = [{ "keys": "left", "pad": there[0] if there.size() > 1 else -2, "mouse": true }, { "keys": "right", "pad": there[1] if there.size() > 1 else there[0] if there.size() == 1 else -2, "mouse": false }]
+		hands = [{ "keys": "left", "pad": seats[0], "mouse": true }, { "keys": "right", "pad": seats[1], "mouse": false }]
 		if swapped: hands.reverse()
 		_pads = [hands[0].pad >= 0 and not hands[0].mouse, hands[1].pad >= 0 and not hands[1].mouse]
-		Bus.hands_changed.emit()
 	for a: String in TABLE:
 		for who in 2:
 			var n := ("2_" if who else "") + a; if InputMap.has_action(n): InputMap.erase_action(n)
@@ -57,7 +97,7 @@ func _lay_out() -> void:
 
 func _input(e: InputEvent) -> void:
 	var joy := e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5)
-	if joy: pad = true
+	if joy: pad = true; _last = e.device
 	elif e is InputEventKey or e is InputEventMouseButton: pad = false
 	else: return
 	if two: for i in 2: _pads[i] = _touched(i, e, joy)
@@ -99,5 +139,5 @@ func how(who: int) -> String:
 ## Who has what, for the pause menu.
 func who_has() -> String:
 	if not two: return ""
-	var say := func(h: Dictionary) -> String: return ("a gamepad, or " if h.pad >= 0 else "") + ("W A S D and the mouse" if h.keys == "left" else "the arrows, Enter,  /  .  ,  and L")
-	return "Blue has %s.\nOrange has %s." % [say.call(hands[0]), say.call(hands[1])]
+	return "Blue has %s.\nOrange has %s." % [holds(0), holds(1)]
+func holds(who: int) -> String: var h := hands[who]; return ("a gamepad, or " if h.pad >= 0 and not gone.has(seat(who)) else "") + ("W A S D and the mouse" if h.keys != "right" else "the arrows, Enter,  /  .  ,  and L")

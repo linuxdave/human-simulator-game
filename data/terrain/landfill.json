@@ -1,0 +1,12 @@
+{
+ "spacing": 0.5,
+ "size": 1024,
+ "origin": [
+  -711.5,
+  -250.0
+ ],
+ "sea": -2.6,
+ "height": "res://data/terrain/landfill.i16",
+ "height_scale": 0.00390625,
+ "control": "res://assets/terrain/landfill_control.png"
+}

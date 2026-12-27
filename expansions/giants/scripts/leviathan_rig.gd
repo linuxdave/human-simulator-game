@@ -31,6 +31,7 @@ var _jaw_open_target: float = 0.0
 var _jaw_open_current: float = 0.0
 var _swim_speed: float = 1.0
 var _audio_enabled: bool = true
+var _there: float = 1.0
 
 
 func _ready() -> void:
@@ -129,6 +130,10 @@ func _build_rig() -> void:
 	spray_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spray_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	spray_mat.albedo_color = Color(0.84, 0.96, 1.0, 0.58)
+	# White drops as big as a car: right in front of a camera, one after the other, each of them was a flash. Close by they are not drawn at all.
+	spray_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	spray_mat.distance_fade_min_distance = 7.0
+	spray_mat.distance_fade_max_distance = 18.0
 	var mist_tex := AssetLoader.load_texture("spray_mist.png")
 	if mist_tex != null:
 		spray_mat.albedo_texture = mist_tex
@@ -185,6 +190,16 @@ func set_vortex_active(active: bool, intensity: float = 0.9) -> void:
 		_geyser_particles.emitting = active
 
 
+## 0: all there, 1: not to be seen any more.
+func set_fade(gone: float) -> void:
+	if _model_root == null:
+		return
+	for m in _model_root.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).transparency = clampf(gone, 0.0, 1.0)
+		(m as GeometryInstance3D).visible = gone < 0.995
+	_there = 1.0 - clampf(gone, 0.0, 1.0)
+
+
 func play_call() -> void:
 	if _audio_enabled and _audio_call != null and _audio_call.stream != null and is_inside_tree():
 		_audio_call.play()
@@ -230,7 +245,7 @@ func step_animation(delta: float) -> void:
 	if _tail_fluke != null:
 		_tail_fluke.rotation_degrees.x = sin(_anim_time * 1.45 - 2.1) * 16.0
 	if _biolum_light != null:
-		_biolum_light.light_energy = 3.2 + 2.8 * _jaw_open_current + 0.8 * sin(_anim_time * 2.2)
+		_biolum_light.light_energy = (3.2 + 2.8 * _jaw_open_current + 0.8 * sin(_anim_time * 2.2)) * _there
 
 
 func _find_node_by_name(root: Node, target: String) -> Node3D:

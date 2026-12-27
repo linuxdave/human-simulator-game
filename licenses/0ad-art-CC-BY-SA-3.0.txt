@@ -7,6 +7,7 @@ Used here, changed (converted to glTF, scaled, some split or joined, pictures re
   assets/farm_hats
   assets/jungle
   assets/jungle_hats
+  assets/walls/farmhouse.res, hayshed.res, hut.res and temple.res   (inner sides for four of the models above)
   assets/animals    with their pictures and movements
   assets/ship_wheel  (the ship itself is by Poly Haven, see dutch-ship-medium-poly-haven-CC0.txt)
 The cow, zebra, tiger and giraffe clothes in the game use the pictures of those animals.

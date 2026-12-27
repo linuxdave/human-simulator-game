@@ -104,6 +104,18 @@
   [
    -11.1,
    11.1
+  ],
+  [
+   -12.4,
+   7.9
+  ],
+  [
+   -12.4,
+   9.2
+  ],
+  [
+   -12.4,
+   10.5
   ]
  ],
  "gifts": {
@@ -132,7 +144,10 @@
   "city_landing": "toy_car",
   "city_mail": "cafe_chair",
   "city_scout": "bin_b",
-  "neighborhood_hello": "lunch"
+  "neighborhood_hello": "lunch",
+  "dump_feed": "dookie_big",
+  "dump_sort": "bin_own",
+  "dump_plunge": "toilet_pink"
  },
  "came": {
   "barn_lamp": "Another lamp has been delivered to your house. This one stays indoors.",
@@ -160,7 +175,10 @@
   "toy_car": "A toy car has been delivered to your house. It is a road vehicle, not a helicopter.",
   "cafe_chair": "A café chair has arrived from the city. It flew first class.",
   "bin_b": "A city bin has been delivered to your house. It was the last thing on the roof.",
-  "lunch": "A picnic lunch has arrived from your friends. Everybody brought one thing."
+  "lunch": "A picnic lunch has arrived from your friends. Everybody brought one thing.",
+  "dookie_big": "Something has been delivered to your house. The Muncher says thank you. It is still warm.",
+  "bin_own": "A bin has been delivered to your house. It is clean. That will not last.",
+  "toilet_pink": "A pink toilet has been delivered to your house. It goes with nothing. Congratulations."
  },
  "names": {
   "armchair": "The armchair",
@@ -191,7 +209,23 @@
   "lunch": "Somebody's lunch",
   "lid": "The manhole cover",
   "post": "The parcel",
-  "tablet": "The fizzy tablet"
+  "tablet": "The fizzy tablet",
+  "dookie": "A poop",
+  "dookie_big": "A really big poop",
+  "nugget": "A small poop",
+  "sort_carton": "A box",
+  "sort_news": "Last week's news",
+  "sort_pizza": "A pizza box",
+  "sort_bottle": "A bottle",
+  "sort_flask": "Another bottle",
+  "sort_tin": "A tin",
+  "sort_soda": "A can",
+  "sort_can": "A can",
+  "sort_banana": "A banana skin",
+  "sort_bone": "Half a fish",
+  "sort_plunger": "A plunger",
+  "bin_own": "Your own bin",
+  "toilet_pink": "The pink toilet"
  },
  "walls": [
   [

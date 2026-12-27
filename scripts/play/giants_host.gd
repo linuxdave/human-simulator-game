@@ -16,6 +16,7 @@ var _bound: Dictionary = {}
 var _locks: Dictionary = {}
 var _apart := false
 var _settings_key := ""
+var films: Dictionary = {}		# one for every player: what is to be seen while Tidecrown is about
 
 func setup(m: Main) -> void:
 	main = m
@@ -33,7 +34,15 @@ func _exit_tree() -> void:
 func get_controller(who: int) -> Node3D:
 	return director.get_controller(who) if is_instance_valid(director) else null
 
+## Being swallowed by Tidecrown made the whole picture flash, and that can hurt people. Until the new version has been checked, it does not come, whatever a save says.
+## Only a test may wake it, and never where the picture can be seen.
+const TIDECROWN_CHECKED := false
+static var woken_by_a_test := false
+
+static func tidecrown_comes() -> bool: return TIDECROWN_CHECKED or woken_by_a_test
+
 func _ocean_on() -> bool:
+	if not tidecrown_comes(): return false
 	return Save.state.settings.get("deep", "awake") == "awake" and Save.state.settings.get("giant_ocean", "awake") == "awake"
 
 func _forest_on() -> bool:
@@ -79,6 +88,7 @@ func unbind_player(h: Human) -> void:
 	cancel_player(h, "player_removed")
 	if is_instance_valid(director): director.unbind_player(h.player)
 	_bound.erase(h.player)
+	if films.has(h.player): films[h.player].free(); films.erase(h.player)
 
 func _mind() -> void:
 	if not is_instance_valid(director): return
@@ -88,6 +98,7 @@ func _mind() -> void:
 			director.unbind_player(who)
 			_bound.erase(who)
 			_locks.erase(who)
+			if films.has(who): films[who].free(); films.erase(who)
 		elif not Human.all.has(old):
 			unbind_player(old)
 	for h in Human.all:
@@ -95,6 +106,10 @@ func _mind() -> void:
 
 func _bind(h: Human) -> void:
 	_bound[h.player] = h
+	var film := GiantFilm.new()
+	film.setup(main, h)
+	add_child(film)
+	films[h.player] = film
 	var host := {
 		"player_id": str(h.player),
 		"player": h,
@@ -112,8 +127,11 @@ func _bind(h: Human) -> void:
 		"is_capturable_companion": func(n: Node3D) -> bool: return n is Pet and n.human == h and n.following and n.visible,
 		"place_player": func(at: Transform3D) -> void: _place(h, at),
 		"camera_snap": _snap.bind(h),
+		"may_start": func(kind: String) -> bool: return _may_start(h, kind),
+		"show_scene": film.show_scene,
+		"spit_origin": func(landing: Transform3D, _mouth: Vector3) -> Vector3: return film.origin(landing),
 		"camera": func() -> Camera3D: return h.camera.cam if is_instance_valid(h.camera) else null,
-		"config": {"require_companion_opt_in": true, "ocean_zones": ["se_lane"], "ocean_approach_direction": OUTWARD, "ocean_enabled": _ocean_on(), "forest_enabled": _forest_on(), "camera_rumble_scale": 1.0 if Save.state.settings.get("shake",true) else 0.0},
+		"config": {"require_companion_opt_in": true, "ocean_zones": ["se_lane"], "ocean_approach_direction": OUTWARD, "ocean_enabled": _ocean_on(), "forest_enabled": _forest_on(), "ocean_spit_flight": Vector2(0.30, 0.82), "camera_rumble_scale": 1.0 if Save.state.settings.get("shake",true) else 0.0},
 	}
 	var ctrl = director.bind_player(h.player, host, false)
 	ctrl.encounter_started.connect(_started.bind(h))
@@ -146,7 +164,7 @@ func _busy(h: Human) -> bool:
 	if main.drains and main.drains.inside: return true
 	if main.deep and main.deep.hunted(h): return true
 	if h.giant_locked: return false
-	return not h.playing() or h.state == Human.PREY or h.state == Human.NAP or h.state == Human.FLOP
+	return not h.playing() or h.state == Human.PREY or h.state == Human.NAP or h.state == Human.FLOP or h.state == Human.HOP
 
 func _vehicle(h: Human) -> bool:
 	if not is_instance_valid(h): return true
@@ -164,6 +182,17 @@ func _water(p: Vector3) -> Dictionary:
 			var q := p + Vector3(cos(a), 0.0, sin(a))*30.0
 			if main.world.bed(q) > level - 4.5: eligible = false; break
 	return {"zone": "se_lane" if eligible else "enormouth", "level": level, "depth": depth, "offshore": Deep.SHORE + Deep.beyond(p), "near_land": not eligible}
+
+## Only one Tidecrown at a time: two of them would swim through each other. And none while somebody is steering something close by,
+## who cannot be shown another picture for a moment.
+func _may_start(h: Human, kind: String) -> bool:
+	if kind != "ocean": return true
+	for o in Human.all:
+		if o == h or not is_instance_valid(o): continue
+		var c = get_controller(o.player)
+		if is_instance_valid(c) and c.get_active_encounter() == "ocean": return false
+		if _vehicle(o) and o.global_position.distance_to(h.global_position) < 160.0: return false
+	return true
 
 func _in_woods(p: Vector3) -> bool:
 	if p.y > 100.0 or not WOODS.has_point(Vector2(p.x, p.z)): return false

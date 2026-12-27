@@ -28,9 +28,7 @@ func _part(n: Node3D, m: Mesh, coat: Material, at: Vector3) -> void:
 
 ## On the beach, where everybody can read it. Nobody does.
 func _notice(at: Vector3, yaw: float) -> void:
-	at.y = world.terrain.height_at(at.x, at.z); var n := StaticBody3D.new(); n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at); n.collision_layer = 1; n.collision_mask = 0; add_child(n); var g := MeshInstance3D.new(); g.mesh = Packs.mesh("level", "signpost"); g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; n.add_child(g)
-	var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.09; s.height = 2.6; c.shape = s; c.position.y = 1.3; n.add_child(c)
-	for q: Array in [["The deep bit   (NO)", Vector3(0.44, 2.25, 0.116), 38, Color(0.08, 0.10, 0.20)], ["The safe bit", Vector3(-0.48, 1.83, 0.116), 38, Color(1, 1, 1)], ["Missing: 1 buoy, 1 captain", Vector3(0.46, 1.41, 0.116), 28, Color(0.08, 0.10, 0.20)]]: var l := Label3D.new(); l.font = load("res://assets/ui/fredoka.woff2"); l.text = q[0]; l.position = q[1]; l.font_size = q[2] * 2; l.pixel_size = 0.0026; l.modulate = q[3]; l.outline_size = 0; l.double_sided = false; l.shaded = true; l.visibility_range_end = 45.0; n.add_child(l)
+	at.y = world.terrain.height_at(at.x, at.z); Signs.on_stake(self, at, deg_to_rad(yaw), [["deep", 2.36, 0.46, -0.02], ["safe", 1.92, -0.42, 0.03], ["missing", 1.48, 0.53, 0.015]])
 
 
 func _process(_dt: float) -> void:

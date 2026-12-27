@@ -6,8 +6,12 @@ var helipads: Array[Dictionary] = []
 var rooftops: Array[Vector3] = []
 var scavenger_spots: Array[Vector3] = []
 var elevators: Array[MuseElevator] = []
+var fronts: Dictionary = {}          # by plot, "x,z": where a building stands and how its ground floor meets the pavement
 var lamp_lights: Array[OmniLight3D] = []
 const SEED: int = 20261226
+const Quay := preload("res://expansions/muse_city/scripts/quay.gd")
+## What the roads leave free between them: a block is 60 by 50 m, less 14 and 12 m of asphalt. Whatever is wider lies on the road.
+const PLOT := Vector2(60.0 - 14.0, 50.0 - 12.0)
 const DISTRICTS: Array[String] = ["downtown", "skyglass", "midtown", "garden", "harbour", "university", "arts", "market"]
 func _ready() -> void:
     build()
@@ -38,6 +42,8 @@ func _build_foundation() -> void:
     var deck: MeshInstance3D = MuseMeshFactory.box(Vector3(MuseCityConfig.SIZE.x, 0.25, MuseCityConfig.SIZE.y), MuseMaterialFactory.sidewalk())
     deck.position = Vector3(c.x, MuseCityConfig.DECK_Y + 0.12, c.z)
     add_child(deck)
+    # The pavement carries people and cars where it is drawn. Without this they stood 24.5 cm inside it, and no car could climb back on to a road.
+    MuseMeshFactory.add_collision(self, Vector3(MuseCityConfig.SIZE.x, 0.25, MuseCityConfig.SIZE.y), Vector3(c.x, MuseCityConfig.DECK_Y + 0.12, c.z))
 func _build_roads() -> void:
     var c: Vector3 = MuseCityConfig.CENTER
     var y: float = MuseCityConfig.DECK_Y + 0.26
@@ -112,8 +118,11 @@ func _build_blocks(rng: RandomNumberGenerator) -> void:
             var pad: bool = district in ["downtown", "skyglass"] and h >= 45.0 and idx % 2 == 0
             var lot_mat: Material = MuseMaterialFactory.grass() if district in ["garden","university"] else MuseMaterialFactory.plaza()
             MuseMeshFactory.solid_box(self, Vector3(42.0,0.16,34.0), Vector3(bx,MuseCityConfig.DECK_Y+0.31,bz), lot_mat)
-            var res: Dictionary = MuseBuildingFactory.build(self, {"name": "B%d_%d_%s" % [gx, gz, district], "pos": Vector3(bx, MuseCityConfig.DECK_Y + 0.25, bz), "height": h, "width": rng.randf_range(17.0, 24.0), "depth": rng.randf_range(15.0, 22.0), "material": mat, "archetype": arch, "helipad": pad, "roof_props": true, "pad_name": "Tower%d" % idx})
+            var wide: float = rng.randf_range(17.0, 24.0)
+            var deep: float = rng.randf_range(15.0, 22.0)
+            var res: Dictionary = MuseBuildingFactory.build(self, {"name": "B%d_%d_%s" % [gx, gz, district], "pos": Vector3(bx, MuseCityConfig.DECK_Y + 0.25, bz), "height": h, "width": wide, "depth": deep, "material": mat, "archetype": arch, "helipad": pad, "roof_props": true, "pad_name": "Tower%d" % idx, "lift": idx % 3 == 0})
             stats["buildings"] = int(stats["buildings"]) + 1
+            fronts["%d,%d" % [gx, gz]] = {"at": Vector3(bx, MuseCityConfig.DECK_Y + 0.25, bz), "front": res["front"]}
             rooftops.append(res["roof_pos"] as Vector3)
             stats["accessible_rooftops"] = int(stats["accessible_rooftops"]) + 1
             if h > 100.0:
@@ -125,15 +134,20 @@ func _build_blocks(rng: RandomNumberGenerator) -> void:
                 scavenger_spots.append((res["roof_pos"] as Vector3) + Vector3(2.0, 1.4, 2.0))
             # Elevator for every 3rd building: lobby at street face, roof exit at bulkhead
             if idx % 3 == 0:
+                # In front of the building, and of its wide base if it has one: the cabin must not run through the wall.
+                var front: float = maxf(13.0, deep * (0.75 if arch == "podium_tower" else 0.5) + 1.95)
                 var el := MuseElevator.new()
-                el.position = Vector3(bx, MuseCityConfig.DECK_Y + 1.6, bz + 13.0)
+                el.position = Vector3(bx, MuseCityConfig.DECK_Y + 1.6, bz + front)
                 add_child(el)
-                el.setup(Vector3(bx, MuseCityConfig.DECK_Y + 0.25, bz + 13.0), res["roof_pos"] as Vector3, "B%d" % idx)
+                el.setup(Vector3(bx, MuseCityConfig.DECK_Y + 0.40, bz + front), res["roof_pos"] as Vector3, "B%d" % idx, deep * 0.5 - 0.2, pad)
                 elevators.append(el)
                 stats["elevators"] = int(stats["elevators"]) + 1
             _street_edge(bx, bz, rng)
     # Ground helipads (total pads >=6 guaranteed even if tower pads vary)
-    var ground_pads: Array = [[Vector3(c.x - 195.0, MuseCityConfig.DECK_Y + 0.32, c.z - 155.0), "Harbour"], [Vector3(c.x + 185.0, MuseCityConfig.DECK_Y + 0.32, c.z + 145.0), "East"], [Vector3(c.x, MuseCityConfig.DECK_Y + 0.32, c.z - 178.0), "North"], [Vector3(c.x - 195.0, MuseCityConfig.DECK_Y + 0.32, c.z + 150.0), "Garden"]]
+    # On open pavement, clear of the streets; the one in the east stands on a pier, as every plot there is built over.
+    var pier := Vector3(c.x + MuseCityConfig.SIZE.x * 0.5 + 8.75, MuseCityConfig.DECK_Y + 0.32, c.z + 100.0)
+    _heliport_pier(pier)
+    var ground_pads: Array = [[Vector3(c.x - 209.0, MuseCityConfig.DECK_Y + 0.32, c.z - 174.0), "Harbour"], [pier, "East"], [Vector3(c.x - 30.0, MuseCityConfig.DECK_Y + 0.32, c.z - 174.0), "North"], [Vector3(c.x - 209.0, MuseCityConfig.DECK_Y + 0.32, c.z + 174.0), "Garden"]]
     for cfg in ground_pads:
         var holder := Node3D.new()
         holder.position = cfg[0] as Vector3
@@ -141,6 +155,18 @@ func _build_blocks(rng: RandomNumberGenerator) -> void:
         MuseHelipad.make(holder, Vector3.ZERO, String(cfg[1]))
         helipads.append({"pos": (cfg[0] as Vector3) + Vector3(0.0, 0.3, 0.0), "name": String(cfg[1])})
         stats["helipads"] = int(stats["helipads"]) + 1
+## A platform on four posts in the water beside the east quay, level with its pavement, with a kerb on the three open sides.
+func _heliport_pier(at: Vector3) -> void:
+    var top: float = MuseCityConfig.DECK_Y + 0.245
+    MuseMeshFactory.solid_box(self, Vector3(17.5, 0.6, 17.5), Vector3(at.x, top - 0.3, at.z), MuseMaterialFactory.quay())
+    for side: float in [-1.0, 1.0]:
+        MuseMeshFactory.solid_box(self, Vector3(17.5, 0.5, 0.4), Vector3(at.x, top, at.z + side * 8.55), MuseMaterialFactory.stone(1))
+        for x: float in [-6.5, 6.5]:
+            var post: MeshInstance3D = MuseMeshFactory.cyl(0.6, 12.6, MuseMaterialFactory.stone(2), 16)
+            post.position = Vector3(at.x + x, top - 0.5 - 6.3, at.z + side * 6.5); add_child(post)
+            MuseMeshFactory.add_post(self, 0.6, 12.6, post.position)
+    MuseMeshFactory.solid_box(self, Vector3(0.4, 0.5, 17.5), Vector3(at.x + 8.55, top, at.z), MuseMaterialFactory.stone(1))
+
 func _street_edge(bx: float, bz: float, rng: RandomNumberGenerator) -> void:
     # Furniture along the south sidewalk of each block: tree, bench/planter, lamp every block,
     # real OmniLight only every 6th lamp (budget: <=14 street lights city-wide)
@@ -158,30 +184,34 @@ func _street_edge(bx: float, bz: float, rng: RandomNumberGenerator) -> void:
 func _build_parks(rng: RandomNumberGenerator) -> void:
     var c: Vector3 = MuseCityConfig.CENTER
     # Central plaza (the skipped centre block)
-    MuseMeshFactory.solid_box(self, Vector3(52.0, 0.22, 42.0), Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 0.36, c.z + 25.0), MuseMaterialFactory.plaza())
+    MuseMeshFactory.solid_box(self, Vector3(PLOT.x, 0.22, PLOT.y), Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 0.36, c.z + 25.0), MuseMaterialFactory.plaza())
     var fountain: MeshInstance3D = MuseMeshFactory.cyl(4.2, 1.0, MuseMaterialFactory.stone(0), 24)
     fountain.position = Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 0.9, c.z + 25.0)
     add_child(fountain)
+    MuseMeshFactory.add_post(self, 4.2, 1.0, fountain.position)
     var water: MeshInstance3D = MuseMeshFactory.cyl(3.7, 0.15, MuseMaterialFactory.mat("fwater", Color(0.35, 0.6, 0.8), 0.15, 0.1), 24)
     water.position = Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 1.35, c.z + 25.0)
     add_child(water)
     scavenger_spots.append(Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 1.8, c.z + 25.0))
     # Two parks with paths, trees, shelters
     for park_pos in [Vector3(c.x - 150.0, MuseCityConfig.DECK_Y, c.z + 125.0), Vector3(c.x + 150.0, MuseCityConfig.DECK_Y, c.z - 125.0)]:
-        MuseMeshFactory.solid_box(self, Vector3(48.0, 0.22, 36.0), park_pos + Vector3(0.0, 0.36, 0.0), MuseMaterialFactory.grass())
+        MuseMeshFactory.solid_box(self, Vector3(PLOT.x, 0.22, 36.0), park_pos + Vector3(0.0, 0.36, 0.0), MuseMaterialFactory.grass())
         for k in range(6):
             MuseStreetFurniture.tree(self, park_pos + Vector3(rng.randf_range(-20.0, 20.0), 0.45, rng.randf_range(-13.0, 13.0)), rng.randf_range(0.9, 1.5))
             stats["trees"] = int(stats["trees"]) + 1
         MuseStreetFurniture.bus_shelter(self, park_pos + Vector3(0.0, 0.45, 15.0), 0.0)
-    var lobby_el: MuseElevator = MuseDiscoverables.build_lobby(self, Vector3(c.x + 88.0, MuseCityConfig.DECK_Y + 0.3, c.z + 62.0), Vector3(c.x + 94.5, MuseCityConfig.DECK_Y + 6.3, c.z + 57.5))
+    # On the open north promenade, its front to the street and the bay behind it: on its old plot the hall and its lift stood inside a tower.
+    var lobby_at := Vector3(c.x + 30.0, MuseCityConfig.DECK_Y + 0.1, c.z - 174.0)
+    var lobby_el: MuseElevator = MuseDiscoverables.build_lobby(self, lobby_at, lobby_at + Vector3(6.5, 5.5, -4.5))
     elevators.append(lobby_el)
     stats["elevators"] = int(stats["elevators"]) + 1
-    # District signs (original text)
-    var signs: Array = [["MUSE CITY", Vector3(c.x + 30.0, 13.0, c.z - 185.0)], ["SKYGLASS QUARTER", Vector3(c.x - 60.0, 10.0, c.z - 40.0)], ["HARBOUR", Vector3(c.x - 195.0, 8.0, c.z - 140.0)], ["UNIVERSITY", Vector3(c.x + 120.0, 8.0, c.z + 90.0)], ["ARTS DISTRICT", Vector3(c.x + 60.0, 8.0, c.z + 150.0)], ["OLD MARKET", Vector3(c.x - 120.0, 8.0, c.z + 60.0)]]
+    # The names of the quarters, on the pavement at the corners of their crossings, both posts clear of the road: x, z, and which way they look
+    var signs: Array = [["quarter", -60.0 + 9.4, -50.0 + 7.0, 0.0], ["harbour", -180.0 - 8.0, -150.0 + 8.4, PI * 0.5], ["university", 120.0 + 9.4, 100.0 - 7.0, 0.0], ["arts", 60.0 + 9.4, 150.0 - 7.0, 0.0], ["old_market", -120.0 + 9.4, 50.0 + 7.0, 0.0]]
     for cfg in signs:
-        MuseStreetFurniture.street_sign(self, cfg[1] as Vector3, String(cfg[0]))
+        MuseStreetFurniture.street_sign(self, Vector3(c.x + float(cfg[1]), MuseCityConfig.DECK_Y + 0.245, c.z + float(cfg[2])), String(cfg[0]), float(cfg[3]))
+    # And the name of the whole city where the bridge arrives, for whoever comes across.
+    MuseStreetFurniture.street_sign(self, Vector3(c.x + 228.0, MuseCityConfig.DECK_Y + 0.39, c.z + 189.0), "muse_city", 1.3, 2.4)
 func _build_quay_and_beach() -> void:
-    var c: Vector3 = MuseCityConfig.CENTER
-    # South quay ramp: boats beach here, players walk up (bed reconciliation in guide)
-    MuseMeshFactory.solid_box(self, Vector3(20.0, 0.5, 12.0), Vector3(c.x, MuseCityConfig.DECK_Y - 0.9, c.z + 203.0), MuseMaterialFactory.quay())
+    # Steps up from the water on every side, and the south quay ramp: boats beach here, players walk up.
+    Quay.build(self)
     # Physical parked cars and marked bays are managed by MuseTraffic.

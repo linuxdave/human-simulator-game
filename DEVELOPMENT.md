@@ -50,7 +50,7 @@ What was done, without turning anything down: the sum is right now; a few other 
 | `every case` | A picture of every way it is drawn now, to compare how they look |
 | `biggest flash, ....jpg` | The frame before the worst flash and the flash itself, side by side |
 
-**The parts that are drawn as 0.15.0 did can flash white on purpose.** Not for children, or for anybody who does not take flashing light well. The saved game is not touched. Useful extras after the name: `--quick` (only before and now), `--only title`, `--size 2560x1440` (in a window), `--frames 600`.
+**Do not display the graphics diagnostic tests to any player: older render paths can flash white.** Not for children, or for anybody who does not take flashing light well. The saved game is not touched. Useful extras after the name: `--quick` (only before and now), `--only title`, `--size 2560x1440` (in a window), `--frames 600`.
 
 If something still flickers with your card, *Settings > Edges: MSAA* draws every frame by itself at the full size of the screen, with four samples for every edge and without older frames. It needs more of the graphics card than FSR 2 and turns nothing down.
 

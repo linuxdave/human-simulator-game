@@ -87,8 +87,8 @@ var _nod := 0.0
 func _carried() -> bool:
 	var tick := Time.get_ticks_msec(); _nod = 0.0
 	if human.state == Human.RIDE: at = human.global_position + Vector3(0, -0.85 - 0.62 * place, 0) + human.facing() * -0.15; _yaw = human.heading; _nod = sin(tick * 0.009) * 0.25
-	elif human.state == Human.CITY_CAR and human.city_car: at = human.city_car.global_transform * Vector3(0.0,1.0,1.25); _yaw=human.heading; _nod=0.03
-	elif human.state == Human.CITY_LIFT and human.city_lift and human.city_lift.cabin: at=human.city_lift.cabin.global_position+Vector3(-0.7,0.05,0.65); _yaw=human.heading; _nod=0.03
+	elif human.state == Human.CITY_CAR and human.city_car: at = human.city_car.global_transform * Vector3(-0.55 + 0.37*(place%4),1.0 + 0.35*floori(place/4.0),1.25); _yaw=human.heading; _nod=0.03
+	elif human.state == Human.CITY_LIFT and human.city_lift and human.city_lift.cabin: at=human.city_lift.cabin.global_position+Vector3(-1.05 + 0.42*(place%6),0.05,1.0 - 0.4*floori(place/6.0)); _yaw=human.heading; _nod=0.03
 	elif human.state == Human.HELICOPTER and human.helicopter: at = human.helicopter.global_transform * Vector3(-0.7 + 0.35*(place%4),1.0 + 0.35*floori(place/4.0),1.5); _yaw = human.heading; _nod = 0.03
 	elif human.state == Human.SLIDE and human.slide: var l := human.slide; at = l.spot(minf(l.s + 3.8 + 1.8 * place, l.long()), sin(l.s * 0.19 + place * 2.1) * 0.75); _yaw = human.heading + PI; _nod = -0.35 + sin(tick * 0.012) * 0.12		# he goes first, backwards
 	elif human.perch(): at = human.rig.global_transform * (human.perch().rack() + Vector3(0, 0.30 * place, 0)); _yaw = human.heading; _nod = -0.06 + sin(tick * 0.021) * 0.02 * human.perch().speed / 6.0

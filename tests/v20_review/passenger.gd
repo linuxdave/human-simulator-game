@@ -1,0 +1,6 @@
+extends "res://tests/v20_review/base.gd"
+func _ready() -> void:
+	await boot("PASSENGER"); var p := main.human; var car: MuseRoadCar = parked()[2]; main.duo.start(); var g := main.duo.guest; await board_car(p, car); await place(g, car._door_pos(g) + Vector3.UP * 0.35); press_use(g); await ticks(90); press_use(p); await ticks(240)
+	say("driver has left", "driver %s; passenger's prompt '%s'" % [car.driver, offer(g)]); press_use(g); await ticks(90); say("the passenger presses Use", "still in the car: %s, now driver: %s" % [g.city_car == car, car.driver == g]); g.puppet = {"drive": Vector2(0, -1)}; await ticks(240); expect(absf(car.speed) > 1.0, "the passenger can take over the wheel", "%.1f m/s" % car.speed)
+	# P1 presses "Go home" in the pause menu while P2 is somewhere else
+	p.put(Vector3(-460, 4, -300)); still(p); await ticks(30); var was := g.global_position; main.ui.call("go_home", 0) if main.ui.has_method("go_home") else main.ui._home(); await ticks(30); expect(g.global_position.distance_to(was) < 60.0, "player two is not pulled home along with player one", ""); say("P1 chooses Go home", "P1 %s; P2 was %s, is %s, still in the car: %s" % [p.global_position, was, g.global_position, g.city_car != null]); done()

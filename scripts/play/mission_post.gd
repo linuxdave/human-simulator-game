@@ -22,7 +22,7 @@ var _sway := PackedVector3Array()
 var _sway_v := PackedVector3Array()
 var _last := Vector3.ZERO
 var _pile: Pile
-var _sign: Label3D
+var _boards: Array[MeshInstance3D] = []		# two that lean against each other beside the pile
 var _beam: MeshInstance3D
 var _arrow: MeshInstance3D
 var _t := 0.0
@@ -46,7 +46,7 @@ func setup(m: Main) -> void:
 	main = m; world = m.world; _r.randomize(); best = Save.state.missions.get(id, {}).get("best", 0.0); var p: Array = Data.missions[id].pile; at = main._floor(p[0], p[1])
 	_pile = Pile.new(); _pile.post = self; _pile.collision_layer = 1 | 8; _pile.collision_mask = 0; var s := BoxShape3D.new(); s.size = Vector3(1.15, 0.6, 0.45); var c := CollisionShape3D.new(); c.shape = s; c.position.y = 0.3; _pile.add_child(c); add_child(_pile); _pile.global_position = at; _pile.rotation.y = deg_to_rad(p[2]); _pile.add_to_group("usable")
 	for q: Array in [[-0.42, 0.0, 0.1], [0.0, 0.0, -0.2], [0.42, 0.0, 0.15], [-0.20, EACH, 0.3], [0.23, EACH, -0.1]]: var g := parcel(); _pile.add_child(g); g.position = Vector3(q[0], q[1], 0.0); g.rotation.y = q[2]
-	_sign = Label3D.new(); _sign.font = load("res://assets/ui/fredoka.woff2"); _sign.font_size = 64; _sign.outline_size = 20; _sign.pixel_size = 0.0052; _sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y; _sign.outline_modulate = Color(0.05, 0.08, 0.15); _sign.position = at + Vector3.UP * 1.55; _sign.visibility_range_end = 26.0; add_child(_sign)
+	var beside: Array = Data.missions[id].board; _boards = Signs.on_legs(self, "post", main._floor(beside[0], beside[1]), deg_to_rad(beside[2]))
 	var y := StandardMaterial3D.new(); y.albedo_color = Color(1.0, 0.72, 0.10); y.emission_enabled = true; y.emission = Color(1.0, 0.60, 0.05); y.emission_energy_multiplier = 0.9; y.roughness = 0.4; var k := CylinderMesh.new(); k.top_radius = 0.26; k.bottom_radius = 0.0; k.height = 0.46; k.radial_segments = 24; k.material = y; _arrow = MeshInstance3D.new(); _arrow.mesh = k; _arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_arrow)
 	var b := CylinderMesh.new(); b.top_radius = 0.7; b.bottom_radius = 0.7; b.height = 30.0; b.cap_top = false; b.cap_bottom = false; var light := ShaderMaterial.new(); light.shader = preload("res://shaders/beam.gdshader"); b.material = light; _beam = MeshInstance3D.new(); _beam.mesh = b; _beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _beam.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(_beam); _show()
 
@@ -57,7 +57,7 @@ static func parcel() -> Node3D:
 
 
 func _show() -> void:
-	_pile.visible = not running; _pile.collision_layer = 0 if running else 1 | 8; _sign.visible = not running; _arrow.visible = running; _beam.visible = running; _sign.text = String(Data.missions[id].name) + ("\nbest %.1f s" % best if best > 0.0 else "")
+	_pile.visible = not running; _pile.collision_layer = 0 if running else 1 | 8; _arrow.visible = running; _beam.visible = running; for b in _boards: MissionRace.tell(b, best, "Take the parcels!")
 
 
 ## The next person, how many are done, and how long it has taken: for the corner of the screen.

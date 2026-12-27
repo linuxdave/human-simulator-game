@@ -644,6 +644,16 @@
   "hat_flowerpot": [
    "Your head needs watering."
   ],
+  "hat_dookie": [
+   "Is that chocolate? Say it is chocolate.",
+   "Your Majesty. You smell.",
+   "Something has landed on your head."
+  ],
+  "hat_plunger": [
+   "Is your head blocked?",
+   "Did it make a noise coming off?",
+   "Are you the plumber?"
+  ],
   "style_beanie": [
    "That little hat looks warm.",
    "What a cheerful hat!"

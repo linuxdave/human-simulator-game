@@ -71,7 +71,7 @@ func _process(dt: float) -> void:
 	var split := part.y-part.x < 0.99
 	var w := clampf(available.x*(part.y-part.x)*0.27, 188.0, 315.0)
 	var height := w*0.76
-	size = Vector2(w,height+70.0)
+	size = Vector2(w,height+84.0)
 	position = Vector2(available.x*part.x+18.0,available.y-size.y-24.0)
 	if not split: position.y -= 8.0
 	_frame += dt
@@ -104,10 +104,13 @@ func _make_markers() -> void:
 	if m.jungle and m.jungle.regatta and not m.jungle.regatta.spots.is_empty(): _marker(_p(m.jungle.regatta.spots[0]),"mission","Regatta")
 	_marker(Vector2(-482,-447),"mission","City missions")
 	_marker(Vector2(35,-59),"mission","Flight school")
+	if m.landfill:
+		for q: Array in [["hopper","mission","The Muncher"],["skip_green","mission","Sorting hall"],["throne","landmark","Mount Stinkmore"],["bridge","landmark","Truck bridge"]]: _marker(_p(m.landfill.works.spot(q[0]).origin),q[1],q[2])
 	# Zipline endpoints and City bridge connection are actual geometry.
 	var z: Dictionary = m.world.plan.zipline
 	_marker(Vector2(z.a[0],z.a[2]),"landmark","Zipline")
-	_marker(Vector2(MuseBridge.PATH[0].x,MuseBridge.PATH[0].z),"landmark","City bridge")
+	for end: Vector3 in [MuseBridge.PATH[0],MuseBridge.PATH[-1]]: _marker(_p(end),"landmark","City bridge")
+	for lift: MuseElevator in m.muse_city.gen.elevators: _marker(_p(lift._street_exit),"lift","Lift")
 	_ready_markers = true
 
 func _map_to_screen(v: Vector2) -> Vector2:
@@ -123,6 +126,31 @@ func _clamp_marker(v: Vector2) -> Vector2:
 	var f := maxf(absf(d.x)/e.x,absf(d.y)/e.y)
 	return c+d/maxf(1.0,f)
 
+## At the edge, but not under the compass or the scale.
+func _edge(q: Vector2) -> Vector2:
+	var edge := _clamp_marker(q)
+	var compass := grid_rect.position+Vector2(grid_rect.size.x-17,18)
+	var scale_meter: float = [25,100,500][mode]
+	var scale_width := scale_meter/map_world.size.x*grid_rect.size.x
+	var scale_zone := Rect2(grid_rect.end-Vector2(scale_width+32,30),Vector2(scale_width+32,30))
+	if edge.distance_to(compass)<27: edge.x = compass.x-30
+	if scale_zone.has_point(edge): edge.y = scale_zone.position.y-12
+	return edge
+
+## What does not always stand in the same place: helicopters nobody sits in, cars one can get into, and for a swimmer the nearest steps up.
+func _live_markers(h: Human, mission: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []; var city := ui.main.muse_city; var near: Dictionary = {}
+	for craft in city.helis:
+		if craft.pilot_actor != null or craft.phase not in [MuseHelicopter.Phase.PARKED,MuseHelicopter.Phase.TOUCHDOWN]: continue
+		var m := {"pos":_p(craft.global_position),"kind":"heli","label":"Helicopter"}; out.append(m)
+		if near.is_empty() or _p(h.global_position).distance_to(m.pos) < _p(h.global_position).distance_to(near.pos): near = m
+	if mission.get("fly",false) and h.helicopter == null and not near.is_empty(): near.edge = true
+	for car in city.traffic.cars: if not car.ai and car.driver == null: out.append({"pos":_p(car.global_position),"kind":"car","label":"Car"})
+	if h.state == Human.SWIM:
+		var ring: Vector3 = MuseCityAdapter.Quay.nearest(h.global_position).ring
+		if _p(ring).distance_to(_p(h.global_position)) < 150.0: out.append({"pos":_p(ring),"kind":"steps","label":"Steps","edge":true})
+	return out
+
 func _visible_position(v: Vector2) -> bool:
 	return grid_rect.grow(-10).has_point(v)
 
@@ -134,7 +162,7 @@ func _draw() -> void:
 	var h := _actor()
 	if not h or not visible or not atlas: return
 	var w := size.x
-	grid_rect = Rect2(6,29,w-12,size.y-74)
+	grid_rect = Rect2(6,29,w-12,size.y-88)
 	var interior: bool = (ui.main.deep and ui.main.deep.holds(h.global_position)) or (ui.main.drains and ui.main.drains.holds(h.global_position))
 	_hidden_interior=interior
 	var pos := _p(h.global_position)
@@ -172,10 +200,8 @@ func _draw() -> void:
 	_text("MAP  %s  %s" % [MODE[mode],player_name],Vector2(12,20),16,BLUE if who==0 else ORANGE)
 	# Abbreviated and legible at reduced split-screen size.
 	var key := "%s Zoom  %s Hide" % [Controls.label("map_zoom",who),Controls.label("map_toggle",who)]
-	var y := size.y-27
-	_pin(Vector2(15,y-4),"home"); _text("Home",Vector2(25,y),11)
-	_pin(Vector2(73,y-4),"helipad"); _text("Pad",Vector2(83,y),11)
-	_pin(Vector2(123,y-4),"mission"); _text("Quest",Vector2(133,y),11)
+	for i in 6:
+		var at := Vector2(15+58*(i%3),size.y-41+16*(i/3)); _pin(at-Vector2(0,4),["home","helipad","mission","lift","heli","car"][i]); _text(["Home","Pad","Quest","Lift","Heli","Car"][i],at+Vector2(10,0),11)
 	_text(key,Vector2(12,size.y-10),12,TEXT)
 	_last_location = ui.main.area if who==0 else ""
 
@@ -183,7 +209,7 @@ func _draw_labels() -> void:
 	if mode != 2: return
 	var data: Array = [
 		[Vector2(-520,-550),"MUSE CITY"],[Vector2(-84,-250),"CITY BRIDGE"],
-		[Vector2(15,130),"NIBBLING"],[Vector2(594,-80),"FARM ISLAND"],[Vector2(330,-485),"JUNGLE ISLAND"]]
+		[Vector2(15,130),"NIBBLING"],[Vector2(594,-80),"FARM ISLAND"],[Vector2(330,-485),"JUNGLE ISLAND"],[Vector2(-330,20),"MOUNT STINKMORE"],[Vector2(-520,-170),"NUMBER TWO WORKS"]]
 	for item in data:
 		var p := _map_to_screen(item[0])
 		if not grid_rect.grow(-30).has_point(p): continue
@@ -204,6 +230,8 @@ func _draw_markers(h: Human) -> void:
 	var mission: Dictionary = ui.main.muse_city.missions.current_target.get(who,{})
 	if not mission.is_empty():
 		ordered.push_front({"pos":_p(mission.pos),"kind":"target","label":mission.get("label","Target")})
+	var chore: Dictionary = ui.main.landfill.jobs.target(who) if ui.main.landfill else {}
+	if not chore.is_empty(): ordered.push_front({"pos":_p(chore.pos),"kind":"target","label":chore.label})
 	if who == 0:
 		for race in [ui.main.race, ui.main.jungle.regatta if ui.main.jungle else null]:
 			if race and race.next>0 and race.next<race.spots.size():
@@ -211,24 +239,16 @@ func _draw_markers(h: Human) -> void:
 	var post := ui.main.post
 	if post and post.running and post.who == h and not post.people.is_empty():
 		ordered.push_front({"pos":_p(post.people[0].global_position),"kind":"target","label":"Next delivery"})
-	# Nearest useful icons first, with visible mission/home prioritised.
-	var own := _p(h.global_position)
-	ordered.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
-		var pa: float = -1000000.0 if a.kind=="target" else -500000.0 if a.kind=="home" else own.distance_squared_to(a.pos)
-		var pb: float = -1000000.0 if b.kind=="target" else -500000.0 if b.kind=="home" else own.distance_squared_to(b.pos)
-		return pa < pb)
+	ordered.append_array(_live_markers(h,mission))
+	# Nearest useful icons first, with visible mission/home prioritised. A helicopter hides the pad it stands on.
+	var own := _p(h.global_position); var first := {"target":-1000000.0,"home":-500000.0,"steps":-400000.0,"heli":-300000.0}
+	ordered.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(first.get(a.kind,0.0))+own.distance_squared_to(a.pos)*0.01 < float(first.get(b.kind,0.0))+own.distance_squared_to(b.pos)*0.01)
 	for m: Dictionary in ordered:
 		var q := _map_to_screen(m.pos)
 		if m.kind=="target":
 			# Active target is never dropped by icon decluttering, even out of
 			# view or under the compass/scale. Preserve bearing from its real point.
-			var edge := _clamp_marker(q)
-			var compass := grid_rect.position+Vector2(grid_rect.size.x-17,18)
-			var scale_meter: float = [25,100,500][mode]
-			var scale_width := scale_meter/map_world.size.x*grid_rect.size.x
-			var scale_zone := Rect2(grid_rect.end-Vector2(scale_width+32,30),Vector2(scale_width+32,30))
-			if edge.distance_to(compass)<27: edge.x = compass.x-30
-			if scale_zone.has_point(edge): edge.y = scale_zone.position.y-12
+			var edge := _edge(q)
 			_pin(edge,"target")
 			if edge.distance_to(q)>1.0: draw_line(edge,edge+(q-edge).normalized()*10,AMBER,2.5,true)
 			occupied.append(edge)
@@ -236,14 +256,15 @@ func _draw_markers(h: Human) -> void:
 			if edge.x<grid_rect.end.x-50 and edge.y>grid_rect.position.y+22: _text("TARGET",edge+Vector2(11,-8),11,AMBER)
 			continue
 		if not _visible_position(q):
-			if m.kind=="home" and mode!=2:
-				var edge := _clamp_marker(q)
+			if (m.kind=="home" or m.get("edge",false)) and mode!=2:
+				var edge := _edge(q)
 				if not occupied.any(func(p: Vector2)->bool:return p.distance_to(edge)<19):
 					_pin(edge,m.kind)
 					draw_line(edge,edge+(q-edge).normalized()*10,TEXT,2,true)
 					occupied.append(edge)
 			continue
-		if mode == 2 and m.kind!="home": continue
+		if mode == 2 and m.kind not in ["home","heli"]: continue
+		if mode == 1 and m.kind == "lift": continue
 		if occupied.any(func(p: Vector2)->bool:return p.distance_to(q)<18): continue
 		_pin(q,m.kind)
 		occupied.append(q)
@@ -273,7 +294,7 @@ func _draw_markers(h: Human) -> void:
 	draw_polyline(outline,TEXT,1.5,true)
 
 func _pin(p: Vector2, kind: String) -> void:
-	var c := AMBER if kind in ["mission","target"] else Color("#eef4de")
+	var c := AMBER if kind in ["mission","target"] else ORANGE if kind=="heli" else Color("#eef4de")
 	draw_circle(p,8,PANEL)
 	match kind:
 		"home":
@@ -283,6 +304,17 @@ func _pin(p: Vector2, kind: String) -> void:
 			draw_line(p+Vector2(-3,-3),p+Vector2(-3,3),c,1.5)
 			draw_line(p+Vector2(3,-3),p+Vector2(3,3),c,1.5)
 			draw_line(p+Vector2(-3,0),p+Vector2(3,0),c,1.5)
+		"heli":
+			draw_circle(p,7,c)
+			for bar: Array in [[-3,-4,-3,4],[3,-4,3,4],[-3,0,3,0]]: draw_line(p+Vector2(bar[0],bar[1]),p+Vector2(bar[2],bar[3]),PANEL,2.0)
+		"lift":
+			draw_rect(Rect2(p-Vector2(5,6),Vector2(10,12)),c,false,1.5)
+			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-4),p+Vector2(3,-1),p+Vector2(-3,-1)]),c); draw_colored_polygon(PackedVector2Array([p+Vector2(0,4),p+Vector2(-3,1),p+Vector2(3,1)]),c)
+		"car":
+			draw_colored_polygon(PackedVector2Array([p+Vector2(-7,3),p+Vector2(-7,0),p+Vector2(-4,-1),p+Vector2(-2,-4),p+Vector2(3,-4),p+Vector2(5,-1),p+Vector2(7,0),p+Vector2(7,3)]),c); draw_circle(p+Vector2(-4,3),2,PANEL); draw_circle(p+Vector2(4,3),2,PANEL)
+		"steps":
+			draw_circle(p,5,Color("#e8402f"),false,3.5,true)
+			for i in 4: draw_arc(p,5,TAU*i/4.0,TAU*i/4.0+0.7,5,Color.WHITE,3.5,true)
 		"mission","target":
 			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-6),p+Vector2(6,0),p+Vector2(0,6),p+Vector2(-6,0)]),c)
 			if kind=="target": draw_circle(p,10,c,false,1.5,true)

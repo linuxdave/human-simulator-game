@@ -30,15 +30,19 @@ static func create_default() -> Dictionary:
 		"ocean_eligible_dwell_s": 2.0,
 		"ocean_silhouette_duration_s": 5.5,
 		"ocean_approach_duration_s": 5.5,
-		"ocean_gulp_duration_s": 2.6,
-		"ocean_spit_duration_s": 1.6,
+		"ocean_gulp_duration_s": 4.4,
+		"ocean_spit_duration_s": 3.2,
 		"ocean_retreat_duration_s": 3.0,
 		"ocean_cooldown_s": 45.0,
 		"ocean_retreat_cooldown_s": 12.0,
 		"ocean_cancel_cooldown_s": 12.0,
 		"ocean_retreat_escape_dist_m": 18.0,
 		"ocean_silhouette_dist_m": 128.0,
-		"ocean_approach_dist_m": 58.0,
+		"ocean_approach_dist_m": 76.0,
+		# Its snout is 35 m ahead of its middle. Closer than this it does not come while the player's own camera is still in use.
+		"ocean_gulp_start_dist_m": 62.0,
+		# The part of the spit during which the player is in the air (0..1).
+		"ocean_spit_flight": Vector2(0.0, 1.0),
 
 		# Forest Guardian (~17.5m Elder Canopy Warden) parameters
 		"forest_eligible_dwell_s": 2.0,

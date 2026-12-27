@@ -22,7 +22,10 @@ func _ready()->void:
 	Save.state=Save.fresh();Save.state.settings.mood="morning";Save.state.settings.snow="off";main=(load("res://scenes/main.tscn") as PackedScene).instantiate();add_child(main)
 	while not main.ready_to_play:await get_tree().process_frame
 	main.play();var h:=main.human
-	for e:MuseElevator in main.muse_city.gen.elevators:
+	# "--part 2/4" looks at every fourth lift from the second on, so four of them can run side by side. Without it: all of them.
+	var args:=OS.get_cmdline_user_args();var part:=args[args.find("--part")+1].split("/") if args.has("--part") else PackedStringArray(["1","1"])
+	var lifts:=main.muse_city.gen.elevators.filter(func(e:MuseElevator)->bool:return main.muse_city.gen.elevators.find(e)%int(part[1])==int(part[0])-1)
+	for e:MuseElevator in lifts:
 		h.put(e._street_exit+Vector3.UP*0.30);h.puppet={"move":Vector3.ZERO}
 		var floor_ok:=await until(func()->bool:return h.is_on_floor(),120)
 		e.use(h)
@@ -40,5 +43,5 @@ func _ready()->void:
 		print("LIFT_AUDIT ","PASS " if result else "FAIL ", e.building_name, " floor/board/arrive/walk/back ",[floor_ok,boarded,arrived,to_roof,back]," pos ",h.global_position," roof ",e.roof_pos," height ",e._top.y-e._ground.y)
 		if result:ok_count+=1
 		else:failed.append(e.building_name)
-	print("LIFT_AUDIT_RESULT ",ok_count,"/",main.muse_city.gen.elevators.size()," ",failed)
+	print("LIFT_AUDIT_RESULT ",ok_count,"/",lifts.size()," ",failed)
 	get_tree().quit(0 if failed.is_empty() else 1)

@@ -46,6 +46,8 @@ var _swell_intensity: float = 0.0
 var _distance_m: float = 999.0
 var _warning_level: float = 0.0
 var _retreat_direction: Vector3 = Vector3.ZERO
+var _gulp_from: float = 62.0
+var _spit_from: Vector3 = Vector3.ZERO
 
 signal encounter_started(kind: String)
 signal encounter_ended(kind: String, reason: String)
@@ -163,7 +165,7 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 			var w: Dictionary = check.get("water", {})
 			_water_level = float(w.get("level", _water_level))
 			_water_depth = maxf(0.0, float(w.get("depth", _water_depth)))
-			var dist := lerpf(float(cfg.get("ocean_silhouette_dist_m", 128.0)), float(cfg.get("ocean_approach_dist_m", 58.0)) + 16.0, t) + maxf(0.0, away_dist * 0.45)
+			var dist := lerpf(float(cfg.get("ocean_silhouette_dist_m", 128.0)), float(cfg.get("ocean_approach_dist_m", 76.0)) + 16.0, t) + maxf(0.0, away_dist * 0.45)
 			_distance_m = dist
 			_warning_level = lerpf(0.18, 0.50, t)
 			_swell_intensity = lerpf(0.10, 0.35, t)
@@ -191,7 +193,8 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 			var w: Dictionary = check.get("water", {})
 			_water_level = float(w.get("level", _water_level))
 			_water_depth = maxf(0.0, float(w.get("depth", _water_depth)))
-			var dist := lerpf(float(cfg.get("ocean_approach_dist_m", 58.0)) + 16.0, 26.0, t) + maxf(0.0, away_dist * 0.45)
+			var dist := lerpf(float(cfg.get("ocean_approach_dist_m", 76.0)) + 16.0, float(cfg.get("ocean_gulp_start_dist_m", 62.0)), t) + maxf(0.0, away_dist * 0.45)
+			_gulp_from = dist
 			_distance_m = dist
 			_warning_level = lerpf(0.50, 0.95, t)
 			_swell_intensity = lerpf(0.35, 0.95, t)
@@ -212,15 +215,19 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 				cancel(host, "interrupted_in_vehicle", cfg)
 				return
 			state_time += delta
-			var dur := float(cfg.get("ocean_gulp_duration_s", 2.6))
+			var dur := float(cfg.get("ocean_gulp_duration_s", 4.4))
 			var t := clampf(state_time / maxf(0.01, dur), 0.0, 1.0)
 			_warning_level = 1.0
 			_swell_intensity = 1.0
-			var breach_y := _water_level - 2.2 + sin(t * PI) * 10.7
-			var forward_shift := lerpf(24.0, -4.0, t)
-			_position_rig_approaching(_start_player_pos, forward_shift, breach_y - _water_level, sin(t * PI), cfg)
+			# It comes, opens its mouth, closes it round them two thirds of the way through, rises and dives, and keeps its heading all the while.
+			# It used to look at the place where they had been swimming: when it passed over that, it swung round by half a turn within a few frames, and the picture with it.
+			var forward_shift := lerpf(_gulp_from, 8.0, smoothstep(0.0, 1.0, t))
+			var height := -0.9 + 2.4 * smoothstep(0.35, 0.72, t) + 1.6 * smoothstep(0.62, 0.80, t) - 6.6 * smoothstep(0.80, 1.0, t)
+			var nose := 11.0 * smoothstep(0.45, 0.78, t) - 17.0 * smoothstep(0.80, 1.0, t)
+			_hold_course(_start_player_pos, forward_shift, height, nose, cfg)
+			_rig.set_jaw_open(lerpf(0.45, 1.0, smoothstep(0.1, 0.45, t)) if t < 0.67 else 0.0)
 			_distance_m = maxf(0.0, absf(forward_shift))
-			_rig.set_vortex_active(true, 0.72)
+			_rig.set_vortex_active(t > 0.40 and t < 0.92, 0.72)
 			_rig.step_animation(delta)
 
 			var min_ent_y := _get_min_entity_y(cfg)
@@ -228,7 +235,7 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 			pocket.y = maxf(pocket.y, min_ent_y)
 			var p: Node3D = host.get_player()
 			if p != null:
-				var p_pos := _start_player_pos.lerp(pocket, smoothstep(0.0, 0.65, t))
+				var p_pos := _start_player_pos.lerp(pocket, smoothstep(0.55, 0.70, t))
 				p_pos.y = maxf(p_pos.y, min_ent_y)
 				host.place_player(Transform3D(p.global_transform.basis, p_pos))
 			for idx in range(_captured_companions.size()):
@@ -245,6 +252,7 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 
 			var rumble_s := float(cfg.get("camera_rumble_scale", 1.0)) * 0.06 * sin(t * PI)
 			host.apply_camera_rumble(sin(state_time * 24.0) * rumble_s, cos(state_time * 21.0) * rumble_s)
+			host.show_scene("gulp", state_time, t, {"site": _start_player_pos, "way": _approach_dir, "level": _water_level, "rig": _rig})
 
 			if state_time >= dur:
 				_begin_spit_release(host, cfg)
@@ -257,19 +265,27 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 				cancel(host, "interrupted_in_vehicle", cfg)
 				return
 			state_time += delta
-			var dur := float(cfg.get("ocean_spit_duration_s", 1.6))
+			var dur := float(cfg.get("ocean_spit_duration_s", 3.2))
 			var t := clampf(state_time / maxf(0.01, dur), 0.0, 1.0)
 			_warning_level = lerpf(0.8, 0.0, t)
 			_swell_intensity = lerpf(0.9, 0.0, t)
-			_rig.set_jaw_open(lerpf(0.85, 0.0, t))
+			# Meanwhile it backs away out there and is gone before anybody could see it vanish.
+			_rig.set_jaw_open(0.0)
+			_rig.set_vortex_active(false)
+			_hold_course(_start_player_pos, 8.0 + 9.0 * state_time, -4.5, lerpf(-6.0, 0.0, smoothstep(0.0, 0.4, t)), cfg)
+			_rig.set_fade(smoothstep(0.10, 0.70, t))
 			_rig.update_swell_ring(Vector3(_safe_release_xf.origin.x, _water_level + 0.12, _safe_release_xf.origin.z), _swell_intensity * 0.6)
 			_rig.step_animation(delta)
 
 			var min_ent_y := _get_min_entity_y(cfg)
-			var pocket: Vector3 = _rig.get_mouth_pocket_world_position()
+			if state_time <= delta * 1.5:
+				_spit_from = host.get_spit_origin(_safe_release_xf, _rig.get_mouth_pocket_world_position())
+			var pocket := _spit_from
 			pocket.y = maxf(pocket.y, min_ent_y)
-			var arc_h := sin(t * PI) * 9.5
-			var cur_pos := pocket.lerp(_safe_release_xf.origin, t) + Vector3(0.0, arc_h, 0.0)
+			var flight: Vector2 = cfg.get("ocean_spit_flight", Vector2(0.0, 1.0))
+			var k := clampf((t - flight.x) / maxf(0.01, flight.y - flight.x), 0.0, 1.0)
+			var arc_h := sin(k * PI) * 9.5
+			var cur_pos := pocket.lerp(_safe_release_xf.origin, k) + Vector3(0.0, arc_h, 0.0)
 			cur_pos.y = maxf(cur_pos.y, min_ent_y)
 			host.place_player(Transform3D(_safe_release_xf.basis, cur_pos))
 			for idx in range(_captured_companions.size()):
@@ -283,6 +299,7 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 				var prop_pos := cur_pos + Vector3(1.6, 0.8, -1.2)
 				prop_pos.y = maxf(prop_pos.y, min_ent_y)
 				_captured_prop.global_position = prop_pos
+			host.show_scene("spit", state_time, t, {"landing": _safe_release_xf, "from": _spit_from, "flight": flight, "level": _water_level, "rig": _rig})
 
 			if state_time >= dur:
 				_finish_spit_release(host, cfg)
@@ -294,12 +311,13 @@ func step(delta: float, host, cfg: Dictionary, rng: RandomNumberGenerator, can_s
 			_warning_level = lerpf(0.4, 0.0, t)
 			_swell_intensity = lerpf(0.4, 0.0, t)
 			if _rig != null:
-				var next_pos := _rig.global_position + _approach_dir * (24.0 * delta) + Vector3(0, -1.6 * delta, 0)
+				var next_pos := _rig.global_position + _approach_dir * (14.0 * delta) + Vector3(0, -1.6 * delta, 0)
 				next_pos.y = maxf(next_pos.y, _get_min_rig_y(cfg))
 				_rig.global_position = next_pos
 				_rig.rotation_degrees.x = lerpf(_rig.rotation_degrees.x, -8.0, clampf(delta * 2.5, 0.0, 1.0))
 				_rig.set_jaw_open(0.0)
 				_rig.set_vortex_active(false)
+				_rig.set_fade(smoothstep(0.35, 0.95, t))
 				_rig.update_swell_ring(_rig.global_position, _swell_intensity)
 				_rig.step_animation(delta)
 			if state_time >= dur:
@@ -393,6 +411,7 @@ func _finish_spit_release(host, cfg: Dictionary) -> void:
 	host.restore_camera_offset()
 	host.set_locked(false)
 	host.camera_snap()
+	host.show_scene("end", 0.0, 1.0)
 
 	_captured_prop = null
 	_captured_companions.clear()
@@ -414,6 +433,8 @@ func cancel(host, reason: String = "cancelled", cfg: Dictionary = {}) -> void:
 		host.restore_camera_offset()
 		if host.is_locked_by_us():
 			host.set_locked(false)
+		if was_active:
+			host.show_scene("cancel", 0.0, 1.0)
 	_captured_prop = null
 	_captured_companions.clear()
 	_cleanup_rig()
@@ -495,6 +516,14 @@ func _position_rig_approaching(target_pos: Vector3, dist: float, y_offset: float
 	if pos.distance_squared_to(look_target) > 0.01:
 		_rig.look_at(look_target, Vector3.UP)
 	_rig.set_jaw_open(jaw)
+
+
+## At `dist` from there on the way it came, level or with its nose up (degrees), always towards where they were at first.
+func _hold_course(target_pos: Vector3, dist: float, y_offset: float, nose_up: float, cfg: Dictionary = {}) -> void:
+	if _rig == null:
+		return
+	var at := Vector3(target_pos.x, maxf(_water_level + y_offset, _get_min_rig_y(cfg)), target_pos.z) + _approach_dir * dist
+	_rig.global_transform = Transform3D(Basis.looking_at(-_approach_dir, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(nose_up)), at)
 
 
 func _set_state(new_state: int, event_name: String) -> void:

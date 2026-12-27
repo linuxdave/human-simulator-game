@@ -45,7 +45,10 @@ func _ready() -> void:
 	check(state.areas.has("friend_hello:kieran") and state.missions[FriendVisitors.ID].count==1, "friendly visit progress preserved")
 	check(state.dyes.hat_city_scout=="pink" and state.outfit.hat=="hat_city_scout" and state.dyes2.style_tee_dots=="yellow" and state.outfit2.top=="style_tee_dots", "city clothing and independent player dyes round-trip")
 	check(state.home.palette.siding=="mint" and state.home.palette.roof=="blue", "house customization preserved with city and friend progress")
-	check(str(ProjectSettings.get_setting("application/config/version"))=="0.18.0" and main.ui.version.text=="v0.18.0", "actual native build and HUD version exact")
+	# The build under test, whichever it is: the same number to the last digit in the project, in the corner of the picture and in both places of the Windows file.
+	var build := str(ProjectSettings.get_setting("application/config/version")); var digits := Array(build.split(".")).map(func(q: String) -> int: return int(q)); var presets := ConfigFile.new(); check(presets.load("res://export_presets.cfg")==OK, "Windows export preset is readable")
+	check(digits.size()==3 and ".".join(digits)==build and digits>=[0,18,0] and main.ui.version.text=="v"+build, "actual native build and HUD version exact")
+	for key: String in ["application/file_version","application/product_version"]: check(str(presets.get_value("preset.0.options",key,""))==build+".0", "Windows %s matches the build exactly" % key.get_file())
 	main.duo.stop(); main.queue_free(); await tick(20)
 	print("V18_INTEGRATION_SMOKE %d/%d" % [total-failed,total])
 	get_tree().quit(1 if failed else 0)

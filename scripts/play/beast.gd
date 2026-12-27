@@ -90,7 +90,7 @@ static func body(what: String, coat: int) -> Node3D:
 	return out
 
 
-static func label() -> Label3D: var l := Label3D.new(); l.font = load("res://assets/ui/fredoka.woff2"); l.font_size = 64; l.outline_size = 18; l.pixel_size = 0.0042; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.outline_modulate = Color(0.05, 0.08, 0.15); l.visibility_range_end = 28.0; l.modulate.a = 0.0; return l
+static func label() -> Label3D: var l := Label3D.new(); l.set_meta("for", "speech"); l.font = load("res://assets/ui/fredoka.woff2"); l.font_size = 64; l.outline_size = 18; l.pixel_size = 0.0042; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.outline_modulate = Color(0.05, 0.08, 0.15); l.visibility_range_end = 28.0; l.modulate.a = 0.0; return l
 
 
 ## Curly wool: thin layers over the back and sides, as the goats wear their hair.

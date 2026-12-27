@@ -2,7 +2,8 @@ class_name Deep extends Node3D
 ## Out where the bay gets deep there is something very large, and it is always hungry. It leaves people on ships and near the shore alone.
 ## It is not dangerous. It only swallows people, and it never likes the taste.
 
-const HOMES := [Vector3(40, 10, 175), Vector3(594, 12, 135), Vector3(330, -420, 135), Vector3(-520,-490,335)]		# home waters, where nothing ever happens: middle x, middle z, and how far they reach
+const HOMES := [Vector3(40, 10, 175), Vector3(594, 12, 135), Vector3(330, -420, 135), Vector3(-520,-490,335), Vector3(-400,-60,240), Vector3(-345,120,215)]		# home waters, where nothing ever happens: middle x, middle z, and how far they reach
+const BRIDGE := 45.0			# along the bridge to the city it is home waters too, this far to either side: steps lead up from the water at its piers
 const SHORE := 45.0				# what the module calls the least distance from the shore: exactly at the edge of home waters
 const ROOM := 55.0				# how much further out one can swim before the sea carries one back
 const FAR := 70.0				# the other player is not left alone further away than this
@@ -36,11 +37,12 @@ func stage_taken(by: Hunt) -> bool: return hunts.values().any(func(q: Hunt) -> b
 ## How far a spot is outside home waters. Less than nothing: inside them.
 static func beyond(p: Vector3) -> float:
 	var least := INF; for c: Vector3 in HOMES: least = minf(least, Vector2(p.x - c.x, p.z - c.y).length() - c.z)
-	return least
+	return minf(least, MuseBridge.distance_to_path(p) - BRIDGE)
 ## The same with a direction: the way out, from the nearest home waters. Nothing inside them.
 static func out_of(p: Vector3) -> Vector2:
 	var out := Vector2(1e6, 0); for c: Vector3 in HOMES: var d := Vector2(p.x - c.x, p.z - c.y); d = d.normalized() * maxf(d.length() - c.z, 0.0); if d.length() < out.length(): out = d
-	return out
+	var q := MuseBridge.closest(p); var from := Vector2(p.x - q.x, p.z - q.z); from = from.normalized() * maxf(from.length() - BRIDGE, 0.0)
+	return from if from.length() < out.length() else out
 ## A deck as if it lay still: only where it is and which way it points.
 static func level(d: Deck) -> Transform3D: return Transform3D(Basis(Vector3.UP, d.global_rotation.y), d.global_position)
 

@@ -8,21 +8,30 @@ var host: MuseActorHost
 var helis: Array[MuseHelicopter] = []
 const MISSION_IDS := {"landing_school":"city_landing", "air_mail":"city_mail", "scavenger":"city_scout"}
 const REWARDS := {"Cap - Rotor Rookie":"hat_city_rotor", "Jacket - Air Mail":"top_city_mail", "Cap - Skyline Scout":"hat_city_scout"}
-const MAIN_PAD := Vector3(52.0, 0.22, -65.0)
+const MAIN_PAD := Vector3(52.0, 0.14, -65.0)
+const Quay := preload("res://expansions/muse_city/scripts/quay.gd")
 var beacons: Array[Label3D] = []
+var boards: Array[MuseMissionBoard] = []
+var _hint := {}					# player -> seconds until they may be told again where the steps are
 
 static func register_data() -> void:
-	for pair: Array in [["hat_city_rotor","hat_pilot","Rotor Rookie","A pilot's cap for learning to land.","Three marked landings in Muse City.", ["#1d3a56","#ffe493"]], ["hat_city_scout","hat_captain","Skyline Scout","Earned above the rooftops.","Find six skyline tokens.", ["#214c3e","#ffd16b"]], ["top_city_mail","top_sailor","Air Mail Jacket","Letters arrive with a rotor breeze.","Five marked air-mail deliveries.", []]]:
+	for pair: Array in [["hat_city_rotor","hat_pilot","Rotor Rookie","A pilot's cap for learning to land.","Three marked landings in Muse City.", ["#1d3a56","#ffe493"]], ["hat_city_scout","hat_captain","Skyline Scout","Earned above the rooftops.","Find six golden stars above the city.", ["#214c3e","#ffd16b"]], ["top_city_mail","top_sailor","Air Mail Jacket","Letters arrive with a rotor breeze.","Five marked air-mail deliveries.", []]]:
 		if Data.items.has(pair[0]): continue
 		var d: Dictionary = Data.items[pair[1]].duplicate(true); d.id = pair[0]; d.name = pair[2]; d.joke = pair[3]; d.hint = pair[4]
 		if d.slot == "hat": d.wear.paint = pair[5]
 		else: d.wear.cloth.base = [0.06, 0.16, 0.34]; d.wear.cloth.trim = [0.96, 0.69, 0.08]
 		Data.items[d.id] = d; Data.item_order.append(d.id)
-	for p: Array in [["landing_school","Landing School","Take off and land at three marked helipads.","hat_city_rotor",3],["air_mail","Skyline Air Mail","Deliver five letters to roof pads.","top_city_mail",5],["scavenger","Skyline Scavenger Hunt","Find six glowing rooftop tokens.","hat_city_scout",6]]:
+	for p: Array in [["landing_school","Landing School","Take off and land at three marked helipads.","hat_city_rotor",3],["air_mail","Skyline Air Mail","Deliver five letters to roof pads.","top_city_mail",5],["scavenger","Skyline Scavenger Hunt","Find six golden stars on the roofs.","hat_city_scout",6]]:
 		var id: String = MISSION_IDS[p[0]]
-		Data.missions[id] = {"id":id,"name":p[1],"ask":p[2],"done":"You did it!","count":p[4],"reward":p[3],"kind":"city","place":"city","where":"Start at the marked boards in Muse City."}
+		Data.missions[id] = {"id":id,"name":p[1],"ask":p[2],"done":"You did it!","count":p[4],"reward":p[3],"kind":"city","place":"city","where":"Start at the boards by the plaza in Muse City." if p[0]!="landing_school" else "Start at a board: by the plaza in Muse City, or at the landing pad where the city bridge begins."}
 	if not Data.areas.any(func(a: Dictionary) -> bool: return a.id == "muse_city"):
-		Data.areas.push_front({"id":"muse_city","name":"Muse City","shape":"box","at":[-760.0,-690.0,-280.0,-290.0]})
+		# The bridge from where the seafront ends (on the left, where the seafront does not reach, from where the roadway begins), and the city with its roofs, the air above them and the pier in the east.
+		var left: Array = []; var right: Array = []
+		for i in MuseBridge.PATH.size(): for side: float in [-1.0, 1.0]: var e := MuseBridge.edge(i, side); (left if side < 0.0 else right).append([e.x, e.z])
+		right[0] = [lerpf(right[0][0], right[1][0], 0.17), lerpf(right[0][1], right[1][1], 0.17)]
+		right.reverse()
+		Data.areas.push_front({"id":"city_bridge","name":"City Bridge","shape":"poly","at":left + right})
+		Data.areas.push_front({"id":"muse_city","name":"Muse City","shape":"box","at":[-760.0,-690.0,-262.0,-290.0],"top":260.0})
 
 func setup(m: Main) -> void:
 	main = m
@@ -30,12 +39,14 @@ func setup(m: Main) -> void:
 	gen = MuseCityGenerator.new(); gen.name = "MuseCity"; add_child(gen)
 	var batching: Dictionary = MuseCityVisualBatch.optimize(gen); gen.stats["material_batches"]=batching.batches;gen.stats["merged_visuals"]=batching.removed
 	traffic = MuseTraffic.new(); traffic.name="CityTraffic";add_child(traffic)
-	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main)
+	for car in traffic.cars: car.said.connect(say)
+	for lift in gen.elevators: lift.said.connect(say)
+	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen)
 	# A starter helipad beside the old promenade, reachable by a wide platform from the new bridge.
 	MuseMeshFactory.solid_box(self, Vector3(37.0,0.6,24.0), Vector3(44.0,-0.23,-65.0), MuseMaterialFactory.quay())
 	var pad_holder := Node3D.new(); pad_holder.position = MAIN_PAD; add_child(pad_holder)
 	MuseHelipad.make(pad_holder, Vector3.ZERO, "Old Town")
-	gen.helipads.push_front({"pos":MAIN_PAD + Vector3.UP * 0.2,"name":"Old Town"})
+	gen.helipads.push_front({"pos":MAIN_PAD + Vector3.UP * 0.3,"name":"Old Town"})
 	host = MuseActorHost.new()
 	host.held_fn = func(a: Object, k: String) -> bool: return (a as Human).held(k)
 	host.pressed_fn = func(a: Object, k: String) -> bool: return (a as Human).pressed(k)
@@ -49,19 +60,57 @@ func setup(m: Main) -> void:
 	missions.mission_completed.connect(_reward)
 	missions.hud_updated.connect(_hud)
 	for p in 2:
-		var beacon:=Label3D.new(); beacon.name="CityMissionBeacon%d"%p;beacon.text="P%d · HERE"%[p+1];beacon.pixel_size=0.032;beacon.font_size=112;beacon.outline_size=14;beacon.billboard=BaseMaterial3D.BILLBOARD_ENABLED;beacon.no_depth_test=true;beacon.modulate=Color(1.0,0.88,0.23) if p==0 else Color(0.45,0.93,1.0);beacon.visible=false;add_child(beacon);beacons.append(beacon)
+		var beacon:=Label3D.new(); beacon.set_meta("for","mission"); beacon.name="CityMissionBeacon%d"%p;beacon.text="P%d · HERE"%[p+1];beacon.pixel_size=0.032;beacon.font_size=112;beacon.outline_size=14;beacon.billboard=BaseMaterial3D.BILLBOARD_ENABLED;beacon.no_depth_test=true;beacon.modulate=Color(1.0,0.88,0.23) if p==0 else Color(0.45,0.93,1.0);beacon.visible=false;add_child(beacon);beacons.append(beacon)
 		_beacon(p)
 	# The two ground pads make independent pilot seats reachable without a roof elevator.
 	var pads: Array[Dictionary] = gen.helipads.filter(func(p: Dictionary) -> bool: return String(p.name) in ["Old Town", "Harbour", "East"])
 	for p: Dictionary in pads:
-		var heli := MuseHelicopter.new(); heli.host = host; heli.position = p.pos + Vector3.UP * 0.15; heli.home_pad = heli.position; heli.name = "Aircraft_" + String(p.name).replace(" ","_"); add_child(heli); helis.append(heli)
+		var heli := MuseHelicopter.new(); heli.host = host; heli.position = p.pos + Vector3.UP * (0.06 - 0.3 - MuseHelicopter.SKID); heli.home_pad = heli.position; heli.name = "Aircraft_" + String(p.name).replace(" ","_"); add_child(heli); helis.append(heli)
 		missions.connect_helicopter(heli)
 	# Three physical repeatable mission boards at plaza and old-town starter plane.
 	for i in 3:
 		var key: String = ["landing_school","air_mail","scavenger"][i]
-		var pos := Vector3(-486.0 + 4.0 * i,4.2,-447.0)
-		var board := MuseMissionBoard.new(); board.mission = key; board.owner_city = self; board.position = pos; add_child(board)
-	var primer := MuseMissionBoard.new(); primer.mission = "landing_school"; primer.owner_city = self; primer.position = Vector3(35.0,0.25,-59.0); add_child(primer)
+		var pos := Vector3(-486.0 + 4.0 * i,3.67,-447.0)
+		var board := MuseMissionBoard.new(); board.mission = key; board.owner_city = self; board.position = pos; add_child(board); boards.append(board)
+	var primer := MuseMissionBoard.new(); primer.mission = "landing_school"; primer.owner_city = self; primer.position = Vector3(35.0,0.25,-59.0); add_child(primer); boards.append(primer)
+
+## A line for one player, in their own part of the picture.
+func say(h: Human, line: String) -> void:
+	if main.playing and is_instance_valid(h): main.ui.tell(h.player, line, 4.5)
+
+## How far a spot is outside the city's edge. Less than nothing: inside.
+static func outside(p: Vector3) -> float:
+	var d := Vector2(absf(p.x - MuseCityConfig.CENTER.x), absf(p.z - MuseCityConfig.CENTER.z)) - MuseCityConfig.SIZE * 0.5
+	return maxf(d.x, d.y) if d.x < 0.0 or d.y < 0.0 else d.length()
+
+## Where a saved game goes on: at the saved spot, but never over the water, in a lift shaft, or inside something that has been built there since.
+func safe_start(p: Vector3) -> Vector3:
+	for e in gen.elevators:
+		if absf(p.x - e.lobby_pos.x) < 2.0 and absf(p.z - e.lobby_pos.z) < 1.9: return e._street_exit
+	var space := get_world_3d().direct_space_state; var far := outside(p)
+	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.7, p + Vector3.DOWN * 3.0, 1))
+	if not r.is_empty() and r.position.y > MuseCityConfig.SEA_LEVEL - 0.4:
+		var at := Vector3(p.x, maxf(p.y, r.position.y), p.z)
+		if far > 0.0 or _room(at): return at
+		for ring: float in [1.5, 3.0, 5.0, 8.0]:
+			for i in 12:
+				var q := at + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * ring
+				var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 0.7, q + Vector3.DOWN * 1.2, 1))
+				if not g.is_empty() and g.normal.y > 0.8 and outside(g.position) < -1.0 and _room(g.position): return g.position
+	elif far > 60.0: return p if main.world.bed(p) > MuseCityConfig.SEA_LEVEL - 1.0 else main._on_ground(Main.START_AT.x, Main.START_AT.z)
+	return Quay.nearest(p).top
+
+func _room(p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.5; q.shape = c; q.transform = Transform3D(Basis(), p + Vector3.UP * 0.86); q.collision_mask = 1
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+func _help_swimmers(dt: float) -> void:
+	for h in Human.all:
+		_hint[h.player] = maxf(float(_hint.get(h.player, 0.0)) - dt, 0.0)
+		if h.state != Human.SWIM or h.asleep or _hint[h.player] > 0.0: continue
+		var ring: Vector3 = Quay.nearest(h.global_position).ring
+		if Vector2(ring.x - h.global_position.x, ring.z - h.global_position.z).length() > 70.0: continue
+		_hint[h.player] = 40.0; say(h, "Swim to a red and white ring: there are steps up.")
 
 func _seat(actor: Object, t: Transform3D) -> void:
 	var h := actor as Human
@@ -71,7 +120,7 @@ func _seat(actor: Object, t: Transform3D) -> void:
 	var newly := h.helicopter != craft
 	if newly:
 		h.last_safe = h.global_position
-		h.tongue.let_go()
+		h.tongue.stow()
 		h.aboard = null
 		h.helicopter = craft
 	h.state = Human.HELICOPTER
@@ -93,17 +142,21 @@ func _unseat(actor: Object, pos: Vector3) -> void:
 func _hud(who: int, line: String) -> void:
 	if main.playing: main.ui.tell(who, line, 6.0)
 	_beacon(who)
-	var key: String = String(missions.active_mission.get(who,""))
-	if MISSION_IDS.has(key):
-		var id: String = MISSION_IDS[key]
-		if not Save.state.missions.get(id,{}).get("done",false): Save.state.missions[id] = {"done":false,"count":int(missions.progress.get(who,{}).get(key,0)),"best":0.0}
-	Save.state.muse_city = missions.save_data(); Save.touch()
+	Save.state.muse_city = missions.save_data(); _note(String(missions.active_mission.get(who,""))); Save.touch()
+	for b in boards: b.refresh()
+
+## What the list of things to do and the card in the corner say about one of them: how far whoever is further has got.
+func _note(key: String) -> void:
+	if not MISSION_IDS.has(key): return
+	var id: String = MISSION_IDS[key]
+	if not Save.state.missions.get(id,{}).get("done",false): Save.state.missions[id] = {"done":false,"count":maxi(missions.done_so_far(0,key),missions.done_so_far(1,key)),"best":0.0}
+	Bus.mission_changed.emit(id)
 
 func _beacon(who: int) -> void:
 	if who<0 or who>=beacons.size():return
 	var t: Dictionary = missions.current_target.get(who,{})
-	var b:=beacons[who];b.visible=not t.is_empty()
-	if b.visible:
+	var b:=beacons[who];b.visible=not t.is_empty() and (who==0 or (main.duo!=null and main.duo.on()))
+	if not t.is_empty():
 		b.position=(t.pos as Vector3)+Vector3.UP*4.2
 		b.text="P%d · %s"%[who+1,t.get("label","Target")]
 
@@ -112,7 +165,7 @@ func _reward(who: int, mid: String, reward: String) -> void:
 	var item: String = REWARDS.get(reward, "")
 	var h := main.duo.human(who)
 	if id != "":
-		Save.state.missions[id] = {"done":true,"count":Data.missions[id].count,"best":0.0}; Save.touch()
+		Save.state.missions[id] = {"done":true,"count":Data.missions[id].count,"best":0.0}; Save.touch(); Bus.mission_changed.emit(id)
 	if h and item != "":
 		if not Save.has(item): main.give(item,h)
 		if main.house and id!="": main.house.deliver(id)
@@ -120,26 +173,37 @@ func _reward(who: int, mid: String, reward: String) -> void:
 		main.ui.tell(who, "Completed: " + String(Data.missions[id].name), 5.0)
 
 func start_for(h: Human, key: String) -> void:
-	var id: String = MISSION_IDS[key]
 	missions.start_mission(h.player, key)
-	if not Save.state.missions.get(id,{}).get("done",false):
-		Save.state.missions[id] = {"done":false,"count":0,"best":0.0}
-	Save.touch()
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if main == null or main.world == null: return
+	_help_swimmers(dt)
+	if beacons[1].visible != (main.duo.on() and missions.current_target.has(1)): _beacon(1)
 	var lamp: float = main.world.mood.lamp_power
 	for l in gen.lamp_lights: if is_instance_valid(l): l.light_energy = clampf(lamp*1.5,0.0,1.5)
 
+## A board on two posts, painted on both sides: what it is, what to do and how to get there. On its strip a star for everything the two of them have done, and an empty one for what is left.
 class MuseMissionBoard extends Node3D:
+	const PAINTED := { "landing_school": "school", "air_mail": "letters", "scavenger": "skyline" }
+	const ONE := Color(1.0, 0.88, 0.23)			# the colours of their beacons
+	const TWO := Color(0.45, 0.93, 1.0)
 	var mission := ""
 	var owner_city: MuseCityAdapter
-	func _ready() -> void:
-		add_to_group("usable")
-		var mat := MuseMaterialFactory.metal(2)
-		MuseMeshFactory.solid_box(self,Vector3(0.15,1.7,0.15),Vector3(0,0.65,0),mat)
-		MuseMeshFactory.solid_box(self,Vector3(2.1,0.95,0.15),Vector3(0,1.7,0),MuseMaterialFactory.mat("city_board",Color(0.04,0.17,0.24),0.6))
-		var label := Label3D.new(); label.text = {"landing_school":"LANDING SCHOOL","air_mail":"AIR MAIL","scavenger":"SKYLINE HUNT"}[mission]; label.pixel_size = 0.012; label.font_size = 64; label.position = Vector3(0,1.7,0.105); label.billboard = BaseMaterial3D.BILLBOARD_ENABLED; add_child(label)
-	func can_use(h: Human) -> bool: return h.state == Human.WALK and global_position.distance_to(h.global_position) < 3.0
-	func use_text() -> String: return {"landing_school":"Start landing school","air_mail":"Start air mail","scavenger":"Start skyline hunt"}[mission]
+	var board: MeshInstance3D
+	var _reader := 0
+	func _ready() -> void: add_to_group("usable"); board = Signs.on_posts(self,PAINTED[mission],Vector3.ZERO,0.0,1.02); refresh()
+	func refresh() -> void:
+		var ms := owner_city.missions; var all: int = MuseCityMissions.NEED[mission]; var out := []
+		for who in 2:
+			var n := ms.done_so_far(who,mission); if n == 0 and ms.active_mission.get(who,"") != mission: continue
+			var tint := ONE if who == 0 else TWO; out.append(["P%d" % (who + 1),tint,1.1])
+			for i in all: out.append(["star_on" if i < n else "star_off",tint,0.30 if i == 0 else 0.14])
+		var done: bool = Save.state.missions.get(MISSION_IDS[mission],{}).get("done",false)
+		Signs.say(board,[out if out.size() else [["Done! Play it again?" if done else "Press the button to start",Color(1.0,0.84,0.45)]]])
+	func can_use(h: Human) -> bool: _reader = h.player; return h.state == Human.WALK and global_position.distance_to(h.global_position) < 3.0
+	## Asked right after can_use, so it is worded for that player.
+	func use_text() -> String:
+		var ms := owner_city.missions; var n := ms.done_so_far(_reader,mission); var title: String = String(MuseCityMissions.TITLE[mission]).to_lower()
+		if ms.active_mission.get(_reader,"") == mission: return "Where to? · %d of %d done" % [n,MuseCityMissions.NEED[mission]]
+		return "Go on with %s" % title if n > 0 else "Start %s" % title
 	func use(h: Human) -> void: owner_city.start_for(h,mission)

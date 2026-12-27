@@ -29,6 +29,7 @@ const MAX_ALT: float = 280.0
 const MAX_SPEED: float = 38.0
 const MAX_VSPEED: float = 14.0
 const BOARD_RANGE: float = 3.0
+const SKID: float = 0.13
 func _ready() -> void:
     collision_layer = 16
     collision_mask = 1
@@ -99,9 +100,20 @@ func seat_transform_for(actor: Object) -> Transform3D:
     var n: Node3D = get_node("SeatPilot" if actor == pilot_actor else "SeatPassenger") as Node3D
     return n.global_transform
 func safe_exit_position() -> Vector3:
-    # Raycast down beside the craft: step off onto real ground, never into air/water.
-    var side: Vector3 = global_position + global_transform.basis.x * -3.4 + Vector3(0.0, 1.0, 0.0)
+    # Out onto what the craft itself stands on, where there is room to stand: by the left door, by the right one, else round the nose or the tail.
     var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+    if space != null:
+        var person := PhysicsShapeQueryParameters3D.new()
+        var body := CapsuleShape3D.new(); body.radius = 0.3; body.height = 1.5
+        person.shape = body; person.collision_mask = 1 | 2
+        for way: Vector3 in [Vector3(-3.4, 0.0, 0.0), Vector3(3.4, 0.0, 0.0), Vector3(-2.1, 0.0, 0.0), Vector3(2.1, 0.0, 0.0), Vector3(0.0, 0.0, -4.8), Vector3(0.0, 0.0, 7.4), Vector3(-1.9, 0.0, -4.4), Vector3(1.9, 0.0, -4.4)]:
+            var at: Vector3 = global_position + global_transform.basis * way
+            var floor_hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0.0, 1.6, 0.0), at + Vector3(0.0, -1.0, 0.0), 1))
+            if floor_hit.is_empty() or (floor_hit["normal"] as Vector3).y < 0.7: continue
+            person.transform = Transform3D(Basis(), (floor_hit["position"] as Vector3) + Vector3(0.0, 0.9, 0.0))
+            if space.intersect_shape(person, 1).is_empty(): return (floor_hit["position"] as Vector3) + Vector3(0.0, 0.35, 0.0)
+    # Nothing like that round it: straight down beside the craft, never into air/water.
+    var side: Vector3 = global_position + global_transform.basis.x * -3.4 + Vector3(0.0, 1.0, 0.0)
     if space != null:
         var query := PhysicsRayQueryParameters3D.create(side + Vector3(0.0, 2.0, 0.0), side + Vector3(0.0, -30.0, 0.0), 1)
         var hit: Dictionary = space.intersect_ray(query)
@@ -229,6 +241,6 @@ func _build_visuals() -> void:
             var strut: MeshInstance3D = MuseMeshFactory.cyl(0.06, 0.75, dark, 8); strut.rotation.z = sx * 0.5; strut.position = Vector3(sx * 0.85, 0.55, sz); add_child(strut)
     var nl: MeshInstance3D = MuseMeshFactory.sphere(0.09, MuseMaterialFactory.mat("navr", Color(1, 0.2, 0.15), 0.3, 0.0, 0.5)); nl.position = Vector3(-1.15, 1.2, 0.4); add_child(nl)
     var nr: MeshInstance3D = MuseMeshFactory.sphere(0.09, MuseMaterialFactory.mat("navg", Color(0.2, 1, 0.3), 0.3, 0.0, 0.5)); nr.position = Vector3(1.15, 1.2, 0.4); add_child(nr)
-    var shape := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(2.6, 2.8, 7.2); shape.shape = bs; shape.position.y = 1.4; add_child(shape)
+    var shape := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(2.6, 2.8, 7.2); shape.shape = bs; shape.position.y = 1.4 + SKID; add_child(shape)    # it stands on its skids
     var seat_p := Marker3D.new(); seat_p.name = "SeatPilot"; seat_p.position = Vector3(-0.5, 1.35, -1.1); add_child(seat_p)
     var seat_q := Marker3D.new(); seat_q.name = "SeatPassenger"; seat_q.position = Vector3(0.5, 1.35, -1.1); add_child(seat_q)

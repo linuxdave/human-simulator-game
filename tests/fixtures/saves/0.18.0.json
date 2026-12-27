@@ -1,0 +1,217 @@
+{
+	"animals": [
+		"animals_7",
+		"animals_8",
+		"animals_9"
+	],
+	"areas": [
+		"areas_4",
+		"areas_5",
+		"areas_6"
+	],
+	"at": [
+		-482.0,
+		3.4,
+		-454.0,
+		1.0
+	],
+	"born": 1766700000.0,
+	"company": [
+		"gnome",
+		"dog"
+	],
+	"crates": [
+		"crates_1",
+		"crates_2",
+		"crates_3"
+	],
+	"dyes": {
+		"body": "mint",
+		"hat_cone": "pink"
+	},
+	"dyes2": {
+		"hat_pilot": "blue"
+	},
+	"found": [
+		"found_19",
+		"found_20",
+		"found_21"
+	],
+	"home": {
+		"given": [
+			"round_houses"
+		],
+		"palette": {
+			"roof": "blue",
+			"siding": "mint"
+		},
+		"things": {
+			"beach:4": [
+				"chair",
+				104.25,
+				0.4,
+				58.5,
+				0.0,
+				0.7071,
+				0.0,
+				0.7071
+			]
+		},
+		"told": true,
+		"wall": 3
+	},
+	"hour": 20.25,
+	"imported": [
+		"imported_28",
+		"imported_29",
+		"imported_30"
+	],
+	"items": [
+		"top_red",
+		"bot_green",
+		"style_tee_sun",
+		"style_tee_dots",
+		"style_short_plain",
+		"style_short_check",
+		"style_trousers",
+		"style_beanie",
+		"style_sunnies",
+		"style_shoes",
+		"hat_cone",
+		"hat_pilot",
+		"ex_ring",
+		"face_beard",
+		"hat_from_the_future",
+		"hat_city_rotor"
+	],
+	"letters": [
+		"letters_31",
+		"letters_32",
+		"letters_33"
+	],
+	"missions": {
+		"bottle_post": {
+			"best": 0.0,
+			"count": 3,
+			"done": false
+		},
+		"city_landing": {
+			"best": 0.0,
+			"count": 3,
+			"done": true
+		},
+		"fish_home": {
+			"best": 61.5,
+			"count": 5,
+			"done": true
+		},
+		"round_houses": {
+			"best": 0.0,
+			"count": 2,
+			"done": false
+		}
+	},
+	"muse_city": {
+		"active": {
+			"0": "scavenger"
+		},
+		"progress": {
+			"0": {
+				"scavenger": 2
+			}
+		},
+		"unlocks": {
+			"0": [
+				"Cap - Rotor Rookie"
+			]
+		}
+	},
+	"opened": [
+		"opened_22",
+		"opened_23",
+		"opened_24"
+	],
+	"outfit": {
+		"bottom": "bot_green",
+		"extra": "ex_ring",
+		"face": "",
+		"hair": "",
+		"hand": "",
+		"hat": "hat_cone",
+		"shoes": "",
+		"top": "top_red"
+	},
+	"outfit2": {
+		"bottom": "bot_green",
+		"extra": "",
+		"face": "face_beard",
+		"hair": "",
+		"hand": "",
+		"hat": "hat_pilot",
+		"shoes": "",
+		"top": "top_red"
+	},
+	"pet": "gnome",
+	"pets": [
+		"gnome",
+		"dog"
+	],
+	"ridden": [
+		"ridden_10",
+		"ridden_11",
+		"ridden_12"
+	],
+	"rings": [
+		"rings_25",
+		"rings_26",
+		"rings_27"
+	],
+	"settings": {
+		"clock": 1,
+		"deep": "asleep",
+		"edges": "fsr2",
+		"fov": 75.0,
+		"fullscreen": true,
+		"giant_forest": "awake",
+		"giant_ocean": "asleep",
+		"goats": "calm",
+		"invert_y": true,
+		"mood": "dusk",
+		"music": 0.4,
+		"mute": false,
+		"quality": "high",
+		"sensitivity": 1.3,
+		"sfx": 0.55,
+		"shake": true,
+		"snow": "auto",
+		"step": -1,
+		"vsync": false
+	},
+	"space": "human-simulator-native",
+	"stats": {
+		"bounces": 39,
+		"butted": 43,
+		"crashes": 42,
+		"flings": 36,
+		"flops": 38,
+		"flushes": 44,
+		"jumps": 34,
+		"licks": 35,
+		"rides": 41,
+		"seconds": 1234.5,
+		"spat": 46,
+		"swallowed": 45,
+		"zips": 37
+	},
+	"tasted": [
+		"tasted_13",
+		"tasted_14",
+		"tasted_15"
+	],
+	"v": 1,
+	"washed": [
+		"washed_16",
+		"washed_17",
+		"washed_18"
+	]
+}

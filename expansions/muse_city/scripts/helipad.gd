@@ -9,6 +9,7 @@ static func make(parent: Node3D, local_pos: Vector3, pad_name: String) -> Dictio
     var disc: MeshInstance3D = MuseMeshFactory.cyl(7.0, 0.12, MuseMaterialFactory.mat("pad", Color(0.16, 0.17, 0.19), 0.95), 28)
     disc.position.y = 0.0
     g.add_child(disc)
+    MuseMeshFactory.add_post(g, 7.0, 0.5, Vector3(0.0, 0.06 - 0.25, 0.0))
     var ring: MeshInstance3D = MuseMeshFactory.cyl(7.15, 0.05, MuseMaterialFactory.mat("padring", Color(0.95, 0.8, 0.2), 0.7, 0.0, 0.2), 28)
     ring.position.y = -0.03
     g.add_child(ring)

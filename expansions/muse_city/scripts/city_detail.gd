@@ -1,10 +1,12 @@
 class_name MuseCityDetail extends Node3D
 ## Street-level detail from licensed meshes already bundled in V17. Shared MultiMeshes,
-## limited physics props, collision only for furniture in reserved plaza and park plots.
+## limited physics props. What one would bump into has the same collision as in the old town.
 var main: Main
 var _count := 0
-func setup(m: Main) -> void:
+var _solid: StaticBody3D
+func setup(m: Main, gen: MuseCityGenerator) -> void:
 	main=m
+	_solid=StaticBody3D.new();_solid.name="Solid";_solid.collision_layer=1;_solid.collision_mask=0;add_child(_solid)
 	# Two cafe terraces on the central plaza, leaving the fountain, board and streets clear.
 	for i in 2:
 		var c := Vector3(-508.0 + i*36.0,3.47,-465.0)
@@ -26,13 +28,27 @@ func setup(m: Main) -> void:
 	_batch("town","paris_streetlight_01b_1",lamps,220.0)
 	_batch("town","streetlight_flowers_group_1",flowers,170.0)
 	# Real decorative street furniture. Lickable props can be taken home!
-	for p: Vector3 in [Vector3(-506,3.50,-454),Vector3(-474,3.50,-454),Vector3(-670,3.50,-350),Vector3(-370,3.50,-600)]:
+	for p: Vector3 in [Vector3(-506,3.50,-454),Vector3(-474,3.50,-454),Vector3(-667.2,3.50,-350),Vector3(-367.2,3.50,-600)]:
 		_prop("bin_b",p,0.0)
-	# Storefronts readable from walking-level, readable destinations instead of repeated anonymous boxes.
-	for s: Array in [["SKYGLASS CAFÉ",Vector3(-550.0,7.0,-452.8)],["THE ROOFTOP BAKERY",Vector3(-490.0,7.0,-402.8)],["CITY AIR MAIL",Vector3(-430.0,7.0,-452.8)],["PARKSIDE MARKET",Vector3(-610.0,7.0,-352.8)]]:
-		var l:=Label3D.new();l.text=s[0];l.position=s[1];l.font_size=80;l.pixel_size=0.014;l.modulate=Color(1.0,0.91,0.68);l.outline_size=8; l.billboard=BaseMaterial3D.BILLBOARD_ENABLED;add_child(l)
+	# Four places to find again, by plot of the generator.
+	for q: Array in [["cafe","-1,0"],["bakery","0,1"],["mail","1,0"],["market","-2,2"]]:_shop(q[0],gen.fronts[q[1]])
 	# A rideable city scooter speeds the long trip once the bridge has been discovered.
 	var sc:=Scooter.park(Vector3(-298.0,3.45,-304.0),PI,Vector3.UP);sc.name="MuseCityScooter";main.world.props.add_child(sc)
+
+## The name of a shop on the free wall above its awnings, and its picture on an arm for whoever comes along the pavement: in the middle of the front,
+## or on the wider side of the lift that stands before it. A shop floor has no wall above it; there the name has a piece of its own on the edge of the roof.
+func _shop(id:String,plot:Dictionary)->void:
+	var f:Dictionary=plot.front;var base:Vector3=plot.at;var wide:=Signs.size(id).x+0.12;var side:=1.0;var x:=0.0;var y:=5.8;var face:float=f.face
+	if f.lift:
+		if float(f.right)<-float(f.left)-0.01:side=-1.0
+		var rim:float=f.right if side>0.0 else -float(f.left)
+		x=side*minf((rim+2.3)*0.5,rim-wide*0.5-1.0)
+	if f.hall:
+		y=MuseBuildingFactory.HALL+0.35+1.05
+		MuseMeshFactory.solid_box(self,Vector3(wide+2.1,2.1,0.45),base+Vector3(x,y,face-0.225),MuseMaterialFactory.stone(1))
+		MuseMeshFactory.solid_box(self,Vector3(wide+2.3,0.16,0.62),base+Vector3(x,y+1.13,face-0.225),MuseMaterialFactory.concrete(2))
+	Signs.on_wall(self,id,Transform3D(Basis(),base+Vector3(x,y,face)),3)
+	Signs.on_arm(self,id+"_round",Transform3D(Basis(),base+Vector3(x+side*(wide*0.5+0.55),y+0.60,face)),0.42)
 
 func _cafe(c: Vector3) -> void:
 	var tables: Array[Transform3D]=[]
@@ -52,5 +68,8 @@ func _batch(pack:String,asset:String,at:Array[Transform3D],end:float)->void:
 	var mesh:=Packs.mesh(pack,asset)
 	if mesh==null:return
 	var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=mesh;mm.instance_count=at.size()
-	for i in at.size():mm.set_instance_transform(i,at[i])
+	for i in at.size():
+		mm.set_instance_transform(i,at[i])
+		if pack=="trees":Solid.trunk(_solid,at[i].origin,0.33*at[i].basis.get_scale().x)
+		elif asset!="paris_table_1":Solid.add(_solid,pack,asset,at[i],mesh)		# the tables have a box of their own
 	var mi:=MultiMeshInstance3D.new();mi.multimesh=mm;mi.visibility_range_end=end;mi.visibility_range_end_margin=24.0;mi.gi_mode=GeometryInstance3D.GI_MODE_STATIC;add_child(mi)

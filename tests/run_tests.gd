@@ -401,7 +401,7 @@ func test_house_things_stay() -> void:
 	var d := at_home(-1.55, 0.5, 7.4); cone.global_position = d + Vector3.UP * 0.1; cone.linear_velocity = Vector3.ZERO; cone.sleeping = false; h.put(at_home(-1.5, 0.45, 2.6), 0.0); await ticks(60)
 	for i in 5: h.puppet = { "aim": cone.global_position, "move": Vector3.ZERO }; await ticks(3); h.puppet["tongue"] = 2; await ticks(60); if h.tongue.body == cone: break
 	ok(h.tongue.body == cone, "a tongue reaches through the front door"); h.puppet["move"] = (at_home(0.6, 0, -1.8) - h.global_position).normalized(); await ticks(260); h.puppet = { "move": Vector3.ZERO }; await ticks(420); ok(s.has(cone.global_position), "and pulls a cone in (%s)" % str((s.at.affine_inverse() * cone.global_position).snapped(Vector3.ONE * 0.1))); ok(Save.state.home.things.has(cone.uid) and Save.state.missions.get(House.ID, {}).get("count", 0) == 1, "where it now lives")
-	var a: Array = Save.state.home.things.get(cone.uid, []); cone.global_position = Vector3(40, 3, -20); await ticks(5); s._furnish(); ok(a.size() == 8 and cone.global_position.distance_to(Vector3(a[1], a[2], a[3])) < 0.05, "and still does next time"); var n := 0
+	var a: Array = Save.state.home.things.get(cone.uid, []); s._wait = 1.0; cone.global_position = Vector3(40, 3, -20); await ticks(5); s._furnish(); ok(a.size() == 8 and cone.global_position.distance_to(Vector3(a[1], a[2], a[3])) < 0.05, "and still does next time"); var n := 0
 	for kind: String in ["armchair", "vase", "bin_a", "flask", "boombox", "camera", "teacup"]: var q := Prop.make(kind, Transform3D(Basis(), at_home(-2.6 + 0.8 * n, 0.5, 0.4 + 0.5 * (n % 3)))); q.uid = "test:%d" % n; main.world.props.add_child(q); q.sleeping = false; n += 1
 	await ticks(700); ok(s.done and Save.has("shoes_rabbit"), "eight different things make a home (%s)" % str(Save.state.missions.get(House.ID))); ok(h.rig.worn.get("shoes", []).size() == 2, "a rabbit for each foot")
 	for q: Node in main.world.props.get_children(): if q is Prop and q.uid.begins_with("test:"): q.queue_free()
@@ -520,7 +520,8 @@ func winter(on: bool) -> void: Save.state.settings.snow = "on" if on else "off";
 
 
 func test_snow_lick_throw_and_roll() -> void:
-	await winter(true); await put(33, 24, 180); h.puppet = { "move": Vector3.ZERO }; await ticks(30); ok(main.winter.lies(h.global_position), "snow underfoot"); var mild := Save.state.stats.get("snowballs", 0) as int
+	const MEADOW := Vector2(72, 84)		# nothing else lies or walks about within the tongue's reach here, so it can only mean the ground
+	await winter(true); await put(MEADOW.x, MEADOW.y); h.puppet = { "move": Vector3.ZERO }; await ticks(30); ok(main.winter.lies(h.global_position), "snow underfoot"); var mild := Save.state.stats.get("snowballs", 0) as int
 	h.puppet["aim"] = h.mouth() + h.facing() * 2.0 + Vector3.DOWN * 1.2; await ticks(4); h.puppet["tongue"] = 2; await ticks(3); h.puppet["tongue"] = 1; await ticks(40); var b := h.tongue.holding() as Snowball; ok(b != null and int(Save.state.stats.snowballs) == mild + 1, "a lick takes some of it along"); if b == null: await winter(false); return
 	h.puppet["aim"] = h.mouth() + h.facing() * 6.0 + Vector3.UP * 1.0; await ticks(4); var from := b.global_position; h.puppet.erase("tongue"); await ticks(6); ok(b.flying > 0.0 and b.linear_velocity.length() > 5.0, "and lets it fly (%.1f m/s)" % b.linear_velocity.length()); var far := 0.0
 	for i in 400:
@@ -531,7 +532,7 @@ func test_snow_lick_throw_and_roll() -> void:
 	await put(95, 53, 180); await ticks(20); var c := main.snow.scoop(h.global_position + h.facing() * 1.6, h); await ticks(20); h.puppet = { "move": Vector3.ZERO, "aim": c.global_position }; await ticks(4); h.puppet["tongue"] = 2; await ticks(3); h.puppet["tongue"] = 1; await ticks(20); var held := h.tongue.holding() == c; var o := h.global_position; var t := 0
 	while t < 3600 and is_instance_valid(c) and c.r < 0.35: var a := t * 0.0045; h.puppet["move"] = (o + Vector3(sin(a) * 6.0, 0, cos(a) * 5.0 - 5.0) - h.global_position).limit_length(1.0); h.puppet["aim"] = c.global_position; await ticks(5); t += 5
 	h.puppet = { "move": Vector3.ZERO }; ok(held and is_instance_valid(c) and c.r >= 0.35, "rolled along, it grows"); if is_instance_valid(c): note("%.0f cm across after %.0f m and %.0f s" % [c.r * 200.0, c.rolled, t / 120.0]); c.queue_free()
-	await winter(false); h.puppet = { "move": Vector3.ZERO, "aim": h.mouth() + h.facing() * 2.0 + Vector3.DOWN * 1.2 }; await ticks(4); h.puppet["tongue"] = 2; await ticks(40); ok(h.tongue.holding() == null and int(Save.state.stats.snowballs) == mild + 2, "in summer the ground stays where it is"); h.puppet = { "move": Vector3.ZERO }
+	await winter(false); await put(MEADOW.x, MEADOW.y); h.puppet = { "move": Vector3.ZERO, "aim": h.mouth() + h.facing() * 2.0 + Vector3.DOWN * 1.2 }; await ticks(4); h.puppet["tongue"] = 2; await ticks(40); ok(h.tongue.holding() == null and int(Save.state.stats.snowballs) == mild + 2, "in summer the ground stays where it is"); h.puppet = { "move": Vector3.ZERO }
 
 
 ## Rolls a ball west until it is gone, which it is when it has become part of somebody.
@@ -554,7 +555,7 @@ func test_snow_somebody_is_built() -> void:
 
 
 func test_snow_people_throw_back() -> void:
-	await winter(true); var p := someone("ingrid"); var at := main.crowd.floor_at(Vector3(41.5, 0.3, 14)); p.global_position = at; p._go(Person.PAUSE, 30.0); await put(41.5, 20, 180); h.puppet = { "move": Vector3.ZERO }; await ticks(20); var b := Snowball.make(h.global_position + Vector3(0, 1.5, -0.6)); b.by = h; main.snow.add_child(b); b.throw_at(p.global_position + Vector3.UP * 1.2); var hit := false
+	await winter(true); var p := someone("ingrid"); var at := main.crowd.floor_at(Vector3(41.5, 0.3, 14)); p.global_position = at; p._go(Person.PAUSE, 30.0); alone_with(p); await put(41.5, 20, 180); h.puppet = { "move": Vector3.ZERO }; await ticks(20); var b := Snowball.make(h.global_position + Vector3(0, 1.5, -0.6)); b.by = h; main.snow.add_child(b); b.throw_at(p.global_position + Vector3.UP * 1.2); var hit := false
 	for i in 240:
 		await ticks(1)
 		if p.sk.has_node("SnowCap"): hit = true; break
@@ -563,7 +564,7 @@ func test_snow_people_throw_back() -> void:
 		await ticks(1)
 		if h.rig.sk.has_node("SnowCap"): back = true; break
 		if i % 200 == 199 and p._back_in <= 0.0: p.snowed(h)
-	ok(back, "and gets one back"); await ticks(20); p._go(Person.PAUSE, 0.1); await winter(false)
+	ok(back, "and gets one back"); await ticks(20); p._go(Person.PAUSE, 0.1); hush(false); await winter(false)
 
 
 func test_start_all_over() -> void:
@@ -795,8 +796,11 @@ func trail(s: Scooter, n: int, every := 40) -> void: for i in n: await ticks(1);
 func scooter_at(p: Vector3, yaw: float) -> Scooter: var s := Scooter.park(p, yaw); main.world.props.add_child(s); return s
 func north_yaw() -> float: var n := north(); return atan2(n.x, n.z)
 func test_scooter_ride_and_turn() -> void:
-	await on_prom(4); var s := scooter_at(h.global_position + north() * 1.2, north_yaw()); await ticks(30); ok(s.can_use(h), "can get on"); s.use(h); ok(h.state == Human.DRIVE and h.scooter == s, "rides"); h.puppet = { "move": north(), "run": 1 }; var o := h.global_position; await ticks(260); var top := s.best; note("%.1f m/s after 2.2 s and %.0f m" % [top, h.global_position.distance_to(o)]); ok(top > 13.0, "goes fast"); ok(h.global_position.distance_to(o) > 18.0 and h.global_position.y > -0.2, "along the seafront")
-	h.puppet = { "move": -north() }; await trail(s, 420); ok(h.facing().dot(-north()) > 0.85 and s.speed > 6.0, "turns round and comes back (%.2f, %.1f m/s)" % [h.facing().dot(-north()), s.speed]); h.puppet = { "move": Vector3.ZERO }; await ticks(500); ok(s.speed < 1.0, "rolls to a stop"); await press("use"); await ticks(150); ok(h.state == Human.WALK and h.is_on_floor() and h.scooter == null, "gets off"); ok(s.global_basis.y.y > 0.9, "and it stays standing (%.2f)" % s.global_basis.y.y); ok(s.look.get_parent() == s and s.collision_layer == 4, "ready to ride again"); s.queue_free()
+	# Out and back in the lane where nothing stands. Further north the turn ends in the parked scooter, and the way back in a lamp or the mission post: whoever hits one of those at this speed is thrown off, and rightly so.
+	await on_prom(-6, 4.6); var s := scooter_at(h.global_position + north() * 1.2, north_yaw()); await ticks(30); ok(s.can_use(h), "can get on"); s.use(h); ok(h.state == Human.DRIVE and h.scooter == s, "rides"); h.puppet = { "move": north(), "run": 1 }; var o := h.global_position; await ticks(260); var top := s.best; note("%.1f m/s after 2.2 s and %.0f m" % [top, h.global_position.distance_to(o)]); ok(top > 13.0, "goes fast"); ok(h.global_position.distance_to(o) > 18.0 and h.global_position.y > -0.2, "along the seafront")
+	var sea := Vector3(main.world.plan.promenade.out[0], 0, main.world.plan.promenade.out[1]); var lane := Vector3(prom(0, 5.0).x, 0, prom(0, 5.0).y)
+	for i in 420: h.puppet = { "move": (-north() - sea * clampf((h.global_position - lane).dot(sea) * 0.3, -0.35, 0.35)).normalized() }; await trail(s, 1)
+	ok(h.facing().dot(-north()) > 0.85 and s.speed > 6.0, "turns round and comes back (%.2f, %.1f m/s)" % [h.facing().dot(-north()), s.speed]); h.puppet = { "move": Vector3.ZERO }; await ticks(500); ok(h.scooter == s, "stays on"); ok(s.speed < 1.0, "rolls to a stop"); await press("use"); await ticks(150); ok(h.state == Human.WALK and h.is_on_floor() and h.scooter == null, "gets off"); ok(s.global_basis.y.y > 0.9, "and it stays standing (%.2f)" % s.global_basis.y.y); ok(s.look.get_parent() == s and s.collision_layer == 4, "ready to ride again"); s.queue_free()
 func test_scooter_steps_and_hop() -> void:
 	var q: Dictionary = main.world.plan.promenade; var t: float = q.steps[1]; var o := Vector2(q.origin[0], q.origin[1]) + Vector2(q.along[0], q.along[1]) * t; var n := Vector2(q.out[0], q.out[1]); var a := o + n * 19.0; await put(a.x, a.y); var s := scooter_at(h.global_position + Vector3.UP * 0.05, atan2(-n.x, -n.y)); await ticks(20); s.mount(h); h.puppet = { "move": Vector3(-n.x, 0, -n.y) * 0.45 }
 	var top := -INF; for i in 500: await trail(s, 1, 1 if i % 25 == 0 else 1000000); top = maxf(top, h.global_position.y); if (Vector2(h.global_position.x, h.global_position.z) - o).dot(n) < 8.5: break
@@ -903,6 +907,14 @@ func test_race_round_the_houses() -> void:
 func someone(who: String) -> Person:
 	for p in main.crowd.people: if p.d.who == who: return p
 	return null
+## Those who stroll about keep out of the way, so that what is meant for one of them does not reach somebody else who happens to pass by.
+func alone_with(p: Person) -> void: hush(true); p.visible = true; p.collision_layer = 24; p.process_mode = Node.PROCESS_MODE_INHERIT
+## Three and a half metres from somebody, on a side from which nothing stands in between, not even what an earlier test has left lying there.
+func in_sight(p: Person) -> void:
+	alone_with(p)
+	for i in 24:
+		var a := atan2(3.2, 1.5) + i * TAU / 24.0; await put(p.global_position.x + sin(a) * 3.53, p.global_position.z + cos(a) * 3.53)
+		if h.tongue._ray(h.mouth(), p.lick_point(h.mouth())).get("collider") == p: return
 ## Goes to whoever is next, on whichever side of them there is room.
 func bring(p: MissionPost) -> void:
 	var had := p.next; var look := PhysicsShapeQueryParameters3D.new(); var body := CapsuleShape3D.new(); body.radius = 0.36; body.height = 1.6; look.shape = body; look.collision_mask = 1 | 4 | 16
@@ -944,7 +956,7 @@ func test_people_are_about() -> void:
 	for p: Person in stay: ok(p.global_position.distance_to(p._home) < 1.2, "%s is where they belong (%.1f m off)" % [p.title, p.global_position.distance_to(p._home)])
 	for w: String in ["rosa", "samir"]: ok(someone(w).chair != null and someone(w).state == Person.SIT, "%s has a seat" % w)
 func test_people_lick_and_become() -> void:
-	var p := someone("farida"); Save.state.animals = []; Save.state.missions.erase("animals"); main.animals.done = false; await put(p.global_position.x + 3.2, p.global_position.z + 1.5); h.puppet = { "aim": p.global_position + Vector3.UP * 1.3 }; await ticks(4); ok(h.tongue.goal.get("node") == p, "a person can be aimed at"); h.puppet = { "aim": p.global_position + Vector3.UP * 1.3, "tongue": 2 }; await ticks(40); h.puppet = { "tongue": 0 }
+	var p := someone("farida"); Save.state.animals = []; Save.state.missions.erase("animals"); main.animals.done = false; await in_sight(p); h.puppet = { "aim": p.global_position + Vector3.UP * 1.3 }; await ticks(4); ok(h.tongue.goal.get("node") == p, "a person can be aimed at"); h.puppet = { "aim": p.global_position + Vector3.UP * 1.3, "tongue": 2 }; await ticks(40); h.puppet = { "tongue": 0 }; hush(false)
 	ok(p.state == Person.ANIMAL and Save.state.animals.size() == 1, "she is a %s now" % (main.crowd.animals[p._animal][0] if p._animal != "" else "nobody")); await ticks(40); ok(h.tongue.state == Tongue.IN, "the tongue comes straight back"); await ticks(1900); ok(p.calm(), "and later she is herself again")
 	for k: String in main.crowd.animals: if Save.state.animals.size() < 10: p.become(k)
 	await ticks(4); ok(main.animals.done and Save.has("hat_pigeon") and Save.state.missions.animals.done, "ten animals earn a pigeon"); ok(h.rig.worn.has("hat"), "and it sits on your head"); p._go(Person.WATCH, 0.1); note("%d kinds of animal" % main.crowd.animals.size())
@@ -1028,7 +1040,7 @@ func test_save_browser_codes() -> void:
 		ok(Save.has("hat_cone") and Save.has("top_red"), k + " takes nothing away"); for id: String in fx[k].pets: ok(Save.state.pets.has(id), "%s brings the pet %s" % [k, id])
 		if k == "human2": note("%d clothes and %d pets came along, %d still waiting for native outfits" % [r.items, r.pets, r.waiting])
 	var before := Save.state.duplicate(true); ok(not Save.bring_in(fx.human2.code.left(-3) + "abc").ok, "a damaged code is refused"); ok(not Save.bring_in("hello").ok and not Save.bring_in("").ok, "nonsense is refused"); ok(JSON.stringify(before) == JSON.stringify(Save.state), "and changes nothing")
-## The song itself: all there, loaded by the game, and not one sample different from the original authorized recording.
+## The song itself: all there, loaded by the game, and not one sample different from the recording that David and Otto supplied (this is the checksum inside their FLAC).
 func test_music_song_is_whole() -> void:
 	var t: Dictionary = Data.music.everywhere[0]; var s: AudioStreamWAV = Music.stream(t); if not ok(s != null, "the song loads"): return
 	var size := 8102400 * 4; var sum := HashingContext.new(); sum.start(HashingContext.HASH_MD5); sum.update(s.data.slice(0, size)); ok(sum.finish().hex_encode() == "76ecc62268b451d2c91e4492ea7c992a", "every sample as it was recorded"); ok(s.format == AudioStreamWAV.FORMAT_16_BITS and s.stereo and s.mix_rate == 48000, "48 kHz, stereo, 16 bits, not squeezed")

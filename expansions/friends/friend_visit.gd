@@ -27,7 +27,7 @@ func setup(p: Dictionary) -> void:
 		add_child(model)
 	else:
 		_make_model()
-	marker = _label(String(p.name), 45, 0.0035, 22.0)
+	marker = _label(String(p.name), 45, 0.0035, 9.0)
 	marker.position.y = 2.09
 	line = _label("", 40, 0.0034, 16.0)
 	line.position.y = 2.13
@@ -37,6 +37,7 @@ func setup(p: Dictionary) -> void:
 
 func _label(words: String, size: int, px: float, far: float) -> Label3D:
 	var l := Label3D.new()
+	l.set_meta("for", "speech")		# who they are, and what they say
 	l.text = words
 	l.font = load("res://assets/ui/fredoka.woff2")
 	l.font_size = size

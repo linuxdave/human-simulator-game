@@ -1,12 +1,15 @@
 # Who made what
 
-## Audio
+## Music: `assets/music`
 
-The Human Simulator includes original creature sound effects and **Sun Silence of the Spin Trail**, an original recording by **David & Otto**. The authors authorize distribution with the game only; no standalone redistribution or additional music license is granted. The authorized audio recording is unchanged, and loops from 18.8 to 168.8 seconds.
+**Sun Silence of the Spin Trail**, an original recording by **David & Otto**, made for The Human Simulator and supplied by them on 25 December 2026.
+Original recording and adaptive stems are authorized for distribution with The Human Simulator only. They are not released under the third-party licenses below; no separate soundtrack redistribution or blanket license is granted.
+Not changed: `sun_silence_of_the_spin_trail.wav` holds the same 8,102,400 samples as their FLAC master (16 bits, stereo, 48 kHz). The game plays its beginning once and then repeats 18.8 to 168.8 seconds.
+The three files in `adaptive` are that same recording in layers, made for the game: guitar and bass, the rest of the band, and the singer. Played together they are the recording again, sample for sample. They are David's and Otto's as well, on the same terms.
 
 ## Everything else
 
-Third-party materials below are distributed under their specified licenses. Original game code and assets are not offered under an additional open-source license. CC BY and CC BY-SA works need this credit to stay with them; please keep this file and the `licenses` folder with any copy. The CC BY-SA files (the farm, the jungle, their animals and hats, the laurels, the windmill, the ship's wheel) must also stay under that licence when they are passed on, changed or not. That applies to those files, not to the rest of the game.
+Everything below may be redistributed. CC BY and CC BY-SA works need this credit to stay with them; please keep this file and the `licenses` folder with any copy. The CC BY-SA files (the farm, the jungle, their animals and hats, the laurels, the windmill, the ship's wheel) must also stay under that licence when they are passed on, changed or not. That applies to those files, not to the rest of the game.
 
 For version 0.15.0 the pictures were stored again, to make the archive smaller: colour pictures as WebP, relief pictures (normal maps) with a coarser blue channel or as smaller JPEGs, the others packed better without any change. Their size in pixels and what they show are the same.
 
@@ -15,7 +18,7 @@ For version 0.15.0 the pictures were stored again, to make the archive smaller: 
 **Amazon Lumberyard Bistro**, by Amazon Lumberyard, 2017, published in NVIDIA's Open Research Content Archive (ORCA): https://developer.nvidia.com/orca/amazon-lumberyard-bistro
 Licence: **CC BY 4.0** (`licenses/CC-BY-4.0.txt`). Citation: *Amazon Lumberyard Bistro, Open Research Content Archive (ORCA), July 2017.*
 Taken from the glTF edition at https://github.com/zeux/niagara_bistro, commit `2bdb6a410f8ebd475d3737e7c8e038ed2b00b02e`, itself from https://github.com/NVIDIAGameWorks/rtxdi-assets, which carries an MIT licence, © 2023 NVIDIA GameWorks (`licenses/bistro-github-MIT.txt`).
-Changes: split into 92 separate models, materials turned from specular-gloss into metal-rough, pictures made smaller and saved as JPEG or PNG, the wall on one side of the square removed, buildings also reused along the seafront. Everything to do with alcohol and smoking, and the paintings, is left out. Some of its textures also dress the home, decks, promenade, paddock and parcels. The drains (`assets/drains`) are built by script and wear its brick, stone and paving. Its blank back walls were given windows, shutters, sills and drainpipes made by script from its own textures, and it has plainer copies of its leaves and larger models for further away.
+Changes: split into 92 separate models, materials turned from specular-gloss into metal-rough, pictures made smaller and saved as JPEG or PNG, the wall on one side of the square removed, buildings also reused along the seafront. Everything to do with alcohol and smoking, and the paintings, is left out. Some of its textures also dress the home, decks, promenade, paddock and parcels. The drains (`assets/drains`) are built by script and wear its brick, stone and paving. Its blank back walls were given windows, shutters, sills and drainpipes made by script from its own textures, and it has plainer copies of its leaves and larger models for further away. Two of its houses were open at the back; the missing walls (`assets/walls`) were made by script, with its own pictures.
 
 The three scooters (`assets/vehicles`) are its parked scooter, stood upright and split into body, handlebars, wheels and stand so that it can be ridden.
 
@@ -31,7 +34,7 @@ By **Poly Haven** (https://polyhaven.com), **CC0 1.0**. Taken from two scenes in
 - `meshes/MeshBlending/coastalCliff.glb` (`licenses/coastal-cliff-poly-haven-CC0.txt`)
 - `meshes/PineForest/pine-forest-ruins-f35-b10.glb`, from the Pine Forest collection (`licenses/pine-forest-poly-haven-CC0.txt`)
 
-Changes: unpacked, split into separate models, pictures re-saved. The cliffs keep their shape and bumps but take their colour from the ground's cliff picture below. Poly Haven did not produce or endorse this version.
+Changes: unpacked, split into separate models, pictures re-saved. The cliffs keep their shape and bumps but take their colour from the ground's cliff picture below. They were as thin as paper; copies with the thickness of rock, and with a way cut through for the cave, are in `assets/rocks`. The cave between them was made by script. Poly Haven did not produce or endorse this version.
 
 ## Ground: `assets/terrain`
 
@@ -43,7 +46,7 @@ Changes: unpacked, split into separate models, pictures re-saved. The cliffs kee
 
 **0 A.D.** by **Wildfire Games**, http://www.wildfiregames.com/, https://play0ad.com
 Licence: **CC BY-SA 3.0**, http://creativecommons.org/licenses/by-sa/3.0/ (`licenses/0ad-art-CC-BY-SA-3.0.txt`). Taken from https://github.com/0ad/0ad, commit `61a3b9507d974084e6badb88a0826bd89a6d5b8b`, folder `binaries/data/mods/public/art`.
-For the farm: buildings, walls, carts, well, crates, hay, orchard trees, vines and lavender; cow, sheep, pig, hen, donkey, dog and rabbit with their pictures and movements; the straw hat and the captain's cap; one wagon wheel, which is now the ship's wheel. For the jungle: palms, bamboo, banyan, baobab, teak, fig, banana and all the smaller plants; temple, palace, dome, houses, towers, gate, lighthouse, tent, pillars, obelisk, rope bridge, wreck and camp fire; elephants, giraffes, hippos, crocodile, zebra, peacock, tiger and rhino with their pictures and movements; the crown, the turban and the rice hat. For the winner of Shove: the golden laurels. For the bay: the fin whale, the shark and the small fish, with their pictures and movements. Changes: converted to glTF, scaled, split or joined, some shapes made rounder and pictures sharper, one piglet made from a pig, the gate's doors opened, stone steps built from the temple's masonry picture, the whale made slate blue instead of brown. The cow, zebra, tiger and giraffe clothes use the pictures of those animals. These changed files are released under the same licence.
+For the farm: buildings, walls, carts, well, crates, hay, orchard trees, vines and lavender; cow, sheep, pig, hen, donkey, dog and rabbit with their pictures and movements; the straw hat and the captain's cap; one wagon wheel, which is now the ship's wheel. For the jungle: palms, bamboo, banyan, baobab, teak, fig, banana and all the smaller plants; temple, palace, dome, houses, towers, gate, lighthouse, tent, pillars, obelisk, rope bridge, wreck and camp fire; elephants, giraffes, hippos, crocodile, zebra, peacock, tiger and rhino with their pictures and movements; the crown, the turban and the rice hat. For the winner of Shove: the golden laurels. For the bay: the fin whale, the shark and the small fish, with their pictures and movements. Changes: converted to glTF, scaled, split or joined, some shapes made rounder and pictures sharper, one piglet made from a pig, the gate's doors opened, stone steps built from the temple's masonry picture, the whale made slate blue instead of brown, the holes between the roots of the banyan cut out again, and inner sides added to the temple, the market stall, the farmhouse and the hay shed (`assets/walls`). The cow, zebra, tiger and giraffe clothes use the pictures of those animals. These changed files are released under the same licence.
 
 **Windmill** by **ahedov**, https://www.blendswap.com/blends/view/69174, licence **CC BY-SA 3.0** (`licenses/windmill-CC-BY-SA-3.0.txt`), taken from https://github.com/mrdoob/three.js, commit `0fe7e6bb91025073059da5e532e569a2e0f377a0`. Changes: scaled, sails made a separate piece that turns, pictures smaller. The changed files (`mill_tower` and `mill_sails` in `assets/farm`) are released under the same licence.
 
@@ -96,7 +99,7 @@ Changes: 28 invented people put together from them, recoloured, the badge on the
 
 ## The monster and its water: `expansions/ocean`
 
-**Enormouth**, the module *Deep Ocean Encounter* 1.0.0, made for The Human Simulator. Everything in it that comes from others is **CC0 1.0** (`licenses/enormouth-CC0-1.0.txt`); no credit is required, and it is given anyway:
+**Enormouth**, the module *Deep Ocean Encounter* 1.0.0, made for The Human Simulator and supplied by the project creator on 25 December 2026. Everything in it that comes from others is **CC0 1.0** (`licenses/enormouth-CC0-1.0.txt`); no credit is required, and it is given anyway:
 
 | What | From | Made by |
 |---|---|---|
@@ -114,6 +117,13 @@ What was changed in each is in `expansions/ocean/ATTRIBUTION.md`. The mouth, the
 
 The game uses parts of it again: the pole and the lantern, smaller, as the *Dinner Light*; the lifebuoy for the line of buoys; the whole creature, much smaller, for Nibble; the two foam pictures for the skin and the lake inside.
 
+## The landfill and the sewage works: `assets/landfill`
+
+**67 photographed models and 18 surfaces by Poly Haven**, https://polyhaven.com, **CC0 1.0**. Each one with its maker, its page and the SHA-256 of every file that was fetched: `licenses/landfill-poly-haven-CC0.txt`. Made by: Adam Nekola, Alexander Shulha, Amal Kumar, Aron Łyczek, Benny Weimer, Bhargav Kubal, Blemonade, Charles Nderitu, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Ethan Place, Fabi_G, Fran Calvente, Gabriel Radić, Galo Benivegna, GurJas Studios, James Ray Cock, Jenelle van Heerden, John Hutcheson, Jorge Camacho, Kirill Sannikov, Kosan Aziz, Kuutti Siitonen, Luca B, Maximilian Schuster, Monsta3D, MP, Mutanzom3D, Niklas, Pacific Penguin, PierreB3D, Plat251, Rahul Chaudhary, Rico Cilliers, Rob Tuytel, Rohit Seervi, Satyaki Mandal, Sean Buckley, Sergej Majboroda, Serhii Khromov, Tom Phillips, Ulan Cabanilla, Vibrant Nordic.
+Changes: taken apart, made plainer in three steps, dirtied, joined into heaps, pictures made smaller and put together on common sheets.
+
+Everything else there was made for this game by the scripts in `tools/landfill`, without outside artwork: the shape of the land, the hills, the works with their tanks, pipes, eggs and machines, the log flume, the toilets, every kind of poop, the hats, the goo, foam, stink and flame shaders, and the painted signs (letters: Fredoka, see below). The twelve noises `assets/sounds/dump_*` were worked out from noise, pulses, filters and echoes by `tools/landfill/sounds.py`: no recording and no generator was used, and none of them is music.
+
 ## Letters
 
 **Fredoka**, © 2016 The Fredoka Project Authors, https://github.com/hafontia/Fredoka-One, **SIL Open Font License 1.1** (`licenses/fredoka-OFL-1.1.txt`), from npm `@fontsource-variable/fredoka` 5.3.1.
@@ -126,11 +136,11 @@ The game runs on the **Godot Engine** 4.8 (MIT, https://godotengine.org/license)
 
 ## Muse City, wardrobe and friendly visitors (0.18.0)
 
-Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included. 
+Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included. Private project only.
 
 ## Tidecrown and Briarstride (0.18.0)
 
-The Grok giants expansion consists of original game-specific procedural models, PBR textures, particle sprites, encounter scripts and creature/environment effects. Its source provenance and deterministic regeneration instructions are in `expansions/giants/PROVENANCE.md` and `tools/generate_giants_assets.py`. No external assets or new soundtrack tracks.
+The Grok giants expansion consists of original game-specific procedural models, PBR textures, particle sprites, encounter scripts and creature/environment effects. Its source provenance and deterministic regeneration instructions are in `expansions/giants/PROVENANCE.md` and `tools/generate_giants_assets.py`. No external assets or new soundtrack tracks; the existing David and Otto song remains unchanged.
 
 ## Designer menu icons (0.18.0)
 

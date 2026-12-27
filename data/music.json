@@ -1,17 +1,34 @@
 {
- "about": "Which recordings play where. 'everywhere' is the theme: it plays in every area that has no recording of its own, and goes on without a break from one area to the next. The slots under 'zones' are for real, cleared recordings that belong to one area; a file that is not there is simply passed over. loop_begin and loop_end count samples (0: the whole file goes round), rate says how many samples there are in a second. No music is made or fetched by the game.",
+ "about": "Which recordings play where. 'everywhere' is the theme: it plays in every area that has no recording of its own, and goes on without a break from one area to the next. The slots under 'zones' are for real, cleared recordings that belong to one area; a file that is not there is simply passed over. loop_begin and loop_end count samples (0: the whole file goes round), rate says how many samples there are in a second. 'layers' is the same recording taken apart, sample for sample: added up, they are the file again. If one of them is missing or does not fit, the file itself plays. 'rests' are the passages, in samples, where the guitar and the bass have nothing to play: there the other layers are heard at least this much, so that the music does not seem to have stopped. 'mix' says how the layers are played. No music is made or fetched by the game.",
  "everywhere": [
   {
    "slot": "MUS-00",
    "file": "res://assets/music/sun_silence_of_the_spin_trail.wav",
    "title": "Sun Silence of the Spin Trail",
    "credit": "David & Otto",
-   "licence": "Original recording by David & Otto; authorized for distribution with The Human Simulator only. No standalone redistribution or additional license grant.",
+   "licence": "Original recording by David & Otto, for The Human Simulator only",
    "rate": 48000,
    "loop_begin": 902400,
-   "loop_end": 8102400
+   "loop_end": 8102400,
+   "layers": [
+    { "id": "rhythm", "file": "res://assets/music/adaptive/rhythm.wav" },
+    { "id": "arrangement", "file": "res://assets/music/adaptive/arrangement.wav" },
+    { "id": "opera", "file": "res://assets/music/adaptive/opera.wav" }
+   ],
+   "rests": [
+    { "from": 0, "to": 818400, "arrangement": 1.0, "opera": 1.0 },
+    { "from": 6648000, "to": 7401600, "arrangement": 1.0 }
+   ]
   }
  ],
+ "mix": {
+  "about": "1 is as loud as in the recording, and nothing is ever louder than that. The rhythm is always at 1. 'aboard' is for the ship and the helicopters; everywhere else the singer is silent and 'areas' says how much of the arrangement is heard ('elsewhere': where nothing is said). 'through' is what the music sounds like from below: nothing higher than about hz, and quieter by db. Every change takes 'seconds'.",
+  "seconds": 4.0,
+  "aboard": { "arrangement": 1.0, "opera": 1.0 },
+  "elsewhere": 0.25,
+  "areas": { "headland": 0.15, "hills": 0.2, "seafront": 0.3, "mooring": 0.3, "farmyard": 0.3, "windmill": 0.3, "old_town": 0.35, "sea": 0.35, "cafe": 0.45, "sweltering": 0.45, "puddle": 0.45, "dry": 0.45, "cake": 0.45, "camp": 0.45, "city_bridge": 0.4, "muse_city": 0.5 },
+  "through": { "drains": { "hz": 650, "db": -4.0 }, "belly": { "hz": 450, "db": -5.0 } }
+ },
  "zones": {
   "headland": [
    {

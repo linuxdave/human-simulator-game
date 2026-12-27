@@ -41,6 +41,7 @@ func _ready() -> void:
 	Bus.toast.connect(toast); Bus.area_entered.connect(_place); Bus.prompt.connect(func(t: String) -> void: hint.visible = t != "" and menu == null and main.playing; hint_label.text = t); Bus.mission_changed.connect(_task)
 	Bus.prompt2.connect(func(t: String) -> void: hint2.visible = t != "" and menu == null and main.playing; hint2_label.text = t); Bus.pair_changed.connect(_pair)
 	Input.joy_connection_changed.connect(func(device: int, connected: bool) -> void: if not connected: _menu_accept_down.erase(device))
+	Controls.pad_gone.connect(_pad_gone); Controls.pad_back.connect(_pad_back); Bus.pair_changed.connect(func(_on: bool) -> void: _lost.clear())
 
 
 static func _tag(n: String) -> int: return TextServerManager.get_primary_interface().name_to_tag(n)
@@ -97,7 +98,7 @@ func _input(e: InputEvent) -> void:
 	# keyboard-only ui_accept mapping; D-pad focus remains engine-managed.
 	if e is InputEventJoypadButton and e.button_index == JOY_BUTTON_A and _controller_accept(e):
 		return
-	if menu and (e.is_action_pressed("menu_back") or e.is_action_pressed("pause")):
+	if menu and (e.is_action_pressed("menu_back") or e.is_action_pressed("pause")) and not (_asking and _go_on.disabled):
 		get_viewport().set_input_as_handled()
 		_release_overlapping_play_actions(e)
 		close()
@@ -126,7 +127,9 @@ func _controller_accept(e: InputEventJoypadButton) -> bool:
 ## UI consumption does not undo Input singleton action state. Explicitly clear
 ## only gameplay actions that share the consumed key, so a held A/B when
 ## resuming the game can't also trigger Jump/Flop or reopen Pause.
+## Not for a key: the keyboard repeats one that is held down, and after a release that would count as pressed once more.
 func _release_overlapping_play_actions(e: InputEvent) -> void:
+	if e is InputEventKey: return
 	for action: String in ["jump", "2_jump", "flop", "2_flop", "wardrobe", "2_wardrobe", "pause"]:
 		if InputMap.has_action(action) and e.is_action(action): Input.action_release(action)
 
@@ -140,6 +143,7 @@ func cut(change: Callable, colour := Color.BLACK, slow := 0.14, who := -1) -> vo
 func playing() -> void:
 	if titler: var t := create_tween(); t.tween_property(titler, "modulate:a", 0.0, 0.5); t.tween_callback(titler.queue_free); titler = null
 	hud.visible = true; if Save.state.stats.seconds < 60.0: _lessons()
+	if Save.notice != "": tell(0, Save.notice, 12.0); Save.notice = ""
 
 
 func _lessons() -> void:
@@ -169,6 +173,14 @@ func _pair(two: bool) -> void:
 	for h: Control in [hint, hint2]: h.offset_left = 0; h.offset_right = 0
 	hint2.visible = false; for n in toasts2.get_children(): n.queue_free()
 	if two: toast2(Controls.how(1), 14.0, true)
+
+
+## A wide prompt in half a picture stands next to the map, not across it.
+func _beside_map(h: Control, map: Control) -> void:
+	if not h.visible: return
+	var half := h.get_combined_minimum_size().x * 0.5; var middle := h.anchor_left * hud.size.x; var end := part(1 if h == hint2 else 0).y * hud.size.x
+	var over := map.position.x + map.size.x + 10.0 - (middle - half) if map.visible else 0.0
+	var by := clampf(over, 0.0, maxf(end - 8.0 - middle - half, 0.0)); h.offset_left = by; h.offset_right = by		# it grows both ways from there
 
 
 func _place(_id: String, n: String) -> void:
@@ -222,6 +234,7 @@ func _process(_dt: float) -> void:
 					if n.get_meta("walk_tutorial",false):n.hide()
 	var q := _race() if task.visible else null
 	if q: task_dots.text = q.line()
+	for who in minimaps.size(): _beside_map([hint, hint2][who], minimaps[who])
 	if info.visible: var r := RenderingServer; info.text = "%d fps   %.1f ms   %s   %s %dx%d @ %.0f%%\n%d draws   %.1f M triangles   %d MB video memory\nat %.1f  %.1f  %.1f" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1), Quality.level, r.get_video_adapter_name(), get_window().size.x, get_window().size.y, get_viewport().scaling_3d_scale * 100.0, r.get_rendering_info(r.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), r.get_rendering_info(r.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, r.get_rendering_info(r.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, main.human.global_position.x if main.human else 0.0, main.human.global_position.y if main.human else 0.0, main.human.global_position.z if main.human else 0.0]
 
 
@@ -265,6 +278,7 @@ func noted(who: int) -> String: return (_boxes[who].get_child(0) as Label).text 
 # ---- menus -------------------------------------------------------------------------------------------------------
 func _open(width: float, side := Control.PRESET_CENTER_LEFT) -> VBoxContainer:
 	if menu: menu.hide(); menu.queue_free()
+	_asking = false
 	menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(menu); var p := PanelContainer.new(); p.custom_minimum_size = Vector2(width, 0); p.add_theme_stylebox_override("panel", box(NIGHT, 26, 26)); menu.add_child(p); p.set_anchors_and_offsets_preset(side, Control.PRESET_MODE_MINSIZE, 60); p.grow_vertical = Control.GROW_DIRECTION_BOTH; if side == Control.PRESET_CENTER: p.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new(); p.add_child(v); for h in Human.all: h.asleep = true
 	hud.visible = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; return v
@@ -272,8 +286,38 @@ func _open(width: float, side := Control.PRESET_CENTER_LEFT) -> VBoxContainer:
 
 func close() -> void:
 	if menu == null: return
+	if _asking: _asking = false; _lost.clear()
 	menu.queue_free(); menu = null; main.camera.view({}); if main.duo.on(): main.duo.rig.view({}); main.duo.only(-1)
-	get_tree().paused = false; hud.visible = true; Save.store(); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; await get_tree().process_frame; for h in Human.all: h.asleep = false
+	get_tree().paused = false; hud.visible = true; Save.store(); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# The key that has closed it counts as just pressed until this picture is over, and in the next physics tick as well. Whoever woke up before that would open the next menu with it, or flop.
+	var tick := Engine.get_physics_frames(); await get_tree().process_frame; await get_tree().process_frame
+	while Engine.get_physics_frames() == tick: await get_tree().process_frame
+	if menu: return		# something else has been opened meanwhile, and wakes them when it closes
+	for h in Human.all: h.asleep = false
+	if _lost.size(): _ask_pad()		# it dropped out while something else was open
+
+
+## A gamepad has dropped out in the middle of the game: everything stops, and the words say whose it was and how to go on.
+var _lost: Array[int] = []		# seats (left or right of the keyboard) whose player still has to be told
+var _asking := false			# it is this menu that is open
+var _go_on: Button
+func _pad_gone(who: int) -> void:
+	if not main.playing: return
+	if not _lost.has(Controls.seat(who)): _lost.append(Controls.seat(who))
+	if menu == null or _asking: _ask_pad()
+func _pad_back(who: int) -> void:
+	_lost.erase(Controls.seat(who)); if _asking: _ask_pad()
+	elif main.playing and menu == null: tell(who, "There is your gamepad again.")
+func _ask_pad() -> void:
+	var say := func(t: String, c: Color) -> Label: var l := label(t, 22, c); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; return l
+	var v := _open(620, Control.PRESET_CENTER); _asking = true; get_tree().paused = true; v.add_child(label("Where has it gone?" if _lost.size() else "There it is again", 38, SUN, 700)); var two := main.duo.on()
+	for who: int in _lost.map(Controls.seat):
+		v.add_child(say.call(("%s's gamepad" % ["Blue", "Orange"][who] if two else "Your gamepad") + " is not answering. Switch it on again, or plug it in.", HumanMinimap.BLUE if who == 0 else HumanMinimap.ORANGE))
+		v.add_child(say.call("Or carry on without it: %s %s." % [["Blue has", "Orange has"][who] if two else "you have", Controls.holds(who)], Color(1, 1, 1, 0.8)))
+	if _lost.is_empty(): v.add_child(say.call("Everybody ready?", Color(1, 1, 1, 0.8)))
+	# Not at once: whoever was just jumping about with the other gamepad would press it away before anybody has read it.
+	var a := button("Carry on", close); a.disabled = true; v.add_child(a); a.grab_focus(); _go_on = a; var wait := a.create_tween(); wait.tween_interval(1.2 if _lost.size() else 0.4)
+	wait.tween_callback(func() -> void: a.disabled = false; a.grab_focus())
 
 
 func button(t: String, f: Callable, size := 24) -> Button:
@@ -476,7 +520,17 @@ func _two() -> void:
 
 
 func _home() -> void:
-	close(); main.human.put(main._on_ground(Main.START_AT.x, Main.START_AT.z), deg_to_rad(222.0)); if main.duo.on(): main.duo.beside()
+	if not main.duo.on(): go_home(0); return
+	var v := _open(460); get_tree().paused = true; v.add_child(label("Who goes home?", 40, SUN, 700)); var first: Button
+	for q: Array in [["Blue", HumanMinimap.BLUE, 0], ["Orange", HumanMinimap.ORANGE, 1], ["Both", Color.WHITE, 2]]:
+		var b := button(q[0], go_home.bind(q[2])); _icon(b, "home"); b.add_theme_color_override("font_color", q[1]); b.add_theme_color_override("font_focus_color", q[1]); v.add_child(b); if first == null: first = b
+	v.add_child(_small("Whoever does not go stays where they are.", Color(1, 1, 1, 0.6), 400)); v.add_child(button("Back", pause)); first.grab_focus()
+
+
+## 0 for the first, 1 for the second, 2 for both.
+func go_home(who: int) -> void:
+	close(); main.duo.home(who)
+	if main.duo.on() and who < 2: tell(1 - who, "%s has gone home. Stay as long as you like." % ["Blue", "Orange"][who], 6.0)
 
 
 ## What there is to do, how far you are, and who you have met: one long list, laid out in four columns like a newspaper.
@@ -497,7 +551,7 @@ func things_to_do() -> void:
 ## Each line of it: whether it is a heading, what it says, the small print, and whether it is done.
 func _everything() -> Array:
 	var out := []; var under: bool = Save.state.areas.has("drains")
-	for q: Array in [["bay", "In and around town"], ["mooring", "The farm island, in the east"], ["sweltering", "The jungle island, in the north"], ["drains", "Under the town" if under else "Somewhere else"], ["deep", "Out past the buoys"], ["city", "Muse City"]]:
+	for q: Array in [["bay", "In and around town"], ["mooring", "The farm island, in the east"], ["sweltering", "The jungle island, in the north"], ["drains", "Under the town" if under else "Somewhere else"], ["deep", "Out past the buoys"], ["city", "Muse City"], ["landfill", "Mount Stinkmore and the Number Two Works"]]:
 		out.append([true, q[1], "", false])
 		for id: String in Data.missions:
 			var m: Dictionary = Data.missions[id]; var s: Dictionary = Save.state.missions.get(id, {}); var done: bool = s.get("done", false); if m.get("place", "bay") != q[0] or (q[0] == "drains" and not under and not m.get("always", false)) or (q[0] == "deep" and not Save.state.areas.has("belly") and not m.get("always", false)) or (m.get("winter", false) and not Winter.now.on and not done): continue
@@ -525,6 +579,7 @@ func settings() -> void:
 	var v := _open(640); get_tree().paused = true; var s: Dictionary = Save.state.settings; v.add_child(label("Settings", 40, SUN, 700)); var first: Button = null
 	var done := func() -> void: Bus.settings_changed.emit(); Save.touch()
 	var picks := { "Picture": ["quality", [["auto", "Automatic (now %s)" % (Quality.level if Quality.automatic() else Quality.guess())], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra"]]], "Edges": ["edges", [["fsr2", "FSR 2, out of several frames"], ["msaa", "MSAA, every frame by itself"]]], "Time of day": ["mood", [["passes", "It passes"]] + main.world.mood.list.keys().map(func(k: String) -> Array: return [k, main.world.mood.list[k].name])], "Snow": ["snow", [["auto", "When it is winter"], ["on", "Always"], ["off", "Never"]]], "Goats": ["goats", [["cheeky", "Cheeky: they butt you now and then"], ["polite", "Polite: they never do"]]], "Something in the deep": ["deep", [["awake", "Awake, and hungry"], ["asleep", "Fast asleep"]]], "Tidecrown, giant whale": ["giant_ocean", [["awake", "Awake"], ["asleep", "Fast asleep"]]], "Night woods guardian": ["giant_forest", [["awake", "Awake"], ["asleep", "Fast asleep"]]], "Look speed": ["sensitivity", [[0.6, "Slow"], [1.0, "Normal"], [1.5, "Fast"], [2.1, "Very fast"]]], "Look up and down": ["invert_y", [[false, "Normal"], [true, "Upside down"]]], "Camera shake": ["shake", [[true, "On"], [false, "Off"]]], "Full screen": ["fullscreen", [[true, "On"], [false, "Off"]]], "Music": ["music", [[0.0, "Off"], [0.35, "Quiet"], [0.7, "Medium"], [1.0, "Loud"]]], "Sounds": ["sfx", [[0.0, "Off"], [0.4, "Quiet"], [0.8, "Medium"], [1.0, "Loud"]]] }
+	if not GiantsHost.tidecrown_comes(): picks["Tidecrown, giant whale"][1] = [[s.giant_ocean, "Fast asleep, for now"]]		# there is nothing to choose, and what somebody chose before is kept
 	var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(580, 520); sc.follow_focus = true; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
 	var options := VBoxContainer.new(); options.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(options)
 	for n: String in picks:

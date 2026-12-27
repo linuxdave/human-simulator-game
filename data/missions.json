@@ -127,6 +127,8 @@
     ]
    ],
    "where": "It starts at the golden ring in the square.",
+   "sign": "houses",
+   "board": [42.8, 30.4, 115, 1.25, 0.4],
    "place": "bay"
   },
   {
@@ -143,6 +145,7 @@
     80
    ],
    "where": "The pile of parcels on the seafront.",
+   "board": [45.78, 3.25, 80],
    "place": "bay"
   },
   {
@@ -341,6 +344,8 @@
      -322
     ]
    ],
+   "sign": "regatta",
+   "board": [359.9, -411.5, 112, 1.6, 2.5],
    "where": "It starts in the lagoon. You need a hippo."
   },
   {

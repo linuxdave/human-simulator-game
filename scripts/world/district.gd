@@ -24,6 +24,8 @@ func build(d: Dictionary, terrain: Terrain, budget := 0.0) -> void:
 			var reach := FAR + small * 0.5; var f := MeshInstance3D.new(); f.mesh = plain; f.transform = g.transform; f.visibility_range_begin = reach; f.visibility_range_begin_margin = 3.0; f.set_meta("asset", it.asset + "__f1"); add_child(f); g.visibility_range_end = reach; g.visibility_range_end_margin = 3.0
 		var back := Packs.back(it.pack, it.asset)
 		if back: var w := MeshInstance3D.new(); w.mesh = back; w.transform = g.transform; w.visibility_range_end = 220.0; w.set_meta("asset", it.asset + "__back"); add_child(w)
+		var wall := Packs.wall(it.pack, it.asset)
+		if wall: var w := MeshInstance3D.new(); w.mesh = wall; w.transform = g.transform; w.set_meta("asset", it.asset + "__wall"); add_child(w)
 		Solid.add(body, it.pack, it.asset, g.transform, m)
 		if budget > 0.0 and Time.get_ticks_usec() - t0 > budget * 1000.0: await get_tree().process_frame; t0 = Time.get_ticks_usec()
 	_hides(d)
@@ -32,6 +34,8 @@ func build(d: Dictionary, terrain: Terrain, budget := 0.0) -> void:
 		if budget > 0.0 and Time.get_ticks_usec() - t0 > budget * 1000.0: await get_tree().process_frame; t0 = Time.get_ticks_usec()
 	for l: Array in d.get("lamps", []):
 		var o := OmniLight3D.new(); o.position = Vector3(l[0], l[1], l[2]); o.omni_range = 11.0; o.omni_attenuation = 1.4; o.light_color = Color(1.0, 0.74, 0.44); o.light_energy = 0.0; o.visible = false; o.distance_fade_enabled = true; o.distance_fade_begin = 55.0; o.distance_fade_length = 15.0; o.light_specular = 0.4; add_child(o); lamps.append(o)
+	for l: Array in d.get("lights", []):		# where the sun never comes: x, y, z, reach, power, colour
+		var o := OmniLight3D.new(); o.position = Vector3(l[0], l[1], l[2]); o.omni_range = l[3]; o.omni_attenuation = 1.2; o.light_energy = l[4]; o.light_color = Color(l[5], l[6], l[7]); o.light_specular = 0.3; o.distance_fade_enabled = true; o.distance_fade_begin = 60.0; o.distance_fade_length = 15.0; o.shadow_enabled = false; o.set_meta("always", true); add_child(o)
 	ready_to_play = true
 
 
@@ -47,6 +51,9 @@ static var _bare = null
 const WILD := { "palm": [0.24, 0.0, true], "palm_tall": [0.24, 0.0, true], "palm_areca": [0.13, 0.0, true], "palm_royal": [0.22, 0.0, true], "banana": [0.17, 150.0, true], "bamboo_a": [0.42, 170.0, true], "bamboo_b": [0.0, 150.0, true], "banyan": [2.7, 0.0, true], "baobab": [1.9, 0.0, true], "teak": [0.75, 0.0, true], "fig": [0.8, 0.0, true], "bush_big": [0.0, 90.0, true], "shrub_palm": [0.0, 75.0, true], "fan": [0.0, 80.0, true], "cane": [0.0, 110.0, true], "shrub_flower": [0.0, 80.0, false], "reeds": [0.0, 70.0, false] }
 
 
+const GREAT := ["banyan", "baobab", "teak", "fig"]		# one walked half a metre into the bark of these, and right into the roots of the banyan
+
+
 func _plant(p: Dictionary, body: StaticBody3D) -> void:
 	var m := Packs.mesh(p.pack, p.asset)
 	if m == null: push_warning("no mesh %s/%s" % [p.pack, p.asset]); return
@@ -58,7 +65,8 @@ func _plant(p: Dictionary, body: StaticBody3D) -> void:
 			var q: Array = list[i]; var b := Basis(Vector3.UP, deg_to_rad(q[3])) * Basis(Vector3.RIGHT, deg_to_rad(q[6])); mm.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2]) - mid)); mm.set_instance_custom_data(i, Color(q[5], 0, 0, 0))
 			if tree and not bush: Solid.trunk(body, Vector3(q[0], q[1], q[2]), 0.22 * q[4] * (1.5 if a.ends_with("_a") else 1.0))
 			elif not wild.is_empty():
-				if wild[0] > 0.0: Solid.trunk(body, Vector3(q[0], q[1], q[2]), float(wild[0]) * float(q[4]))
+				if GREAT.has(a): Solid.bark(body, "bark/" + a, m, Transform3D(b.scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2])))
+				elif wild[0] > 0.0: Solid.trunk(body, Vector3(q[0], q[1], q[2]), float(wild[0]) * float(q[4]))
 			elif rock and q[4] > 0.45: Solid.boulder(body, p.pack, a, m, Transform3D(b.scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2])))
 		var g := MultiMeshInstance3D.new(); g.multimesh = mm; g.position = mid; g.set_meta("asset", a)
 		if not wild.is_empty():

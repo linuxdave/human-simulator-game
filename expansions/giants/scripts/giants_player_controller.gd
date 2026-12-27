@@ -232,10 +232,10 @@ func step(delta: float) -> void:
 		return
 
 	# Enforce strictly one encounter at a time per player
-	var can_start_ocean: bool = (_active_encounter == "none") and not _forest.is_active()
+	var can_start_ocean: bool = (_active_encounter == "none") and not _forest.is_active() and _host.may_start("ocean")
 	_ocean.step(delta, _host, _cfg, _rng, can_start_ocean)
 
-	var can_start_forest: bool = (_active_encounter == "none") and not _ocean.is_active()
+	var can_start_forest: bool = (_active_encounter == "none") and not _ocean.is_active() and _host.may_start("forest")
 	_forest.step(delta, _host, _cfg, _rng, can_start_forest)
 
 	if _ocean.is_active():

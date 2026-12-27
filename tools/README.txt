@@ -40,6 +40,15 @@ out, with a bush, for the ring), two cliffs and the paddock in districts/headlan
 scooter taken out of districts/old_town.json; "clear" and "pen" in world_plan.json; level/goat_pen
 in collision.json. After 8, run make_farm_collision, make_jungle_collision and make_drains again.
 
+After all of these, on what they made (README.md, "Cliffs, caves and walls"):
+33  right_way_out.py       turns what came inside out          -> assets/level, drains, farm
+34  close_drains.py        three open ends in the tunnels      -> assets/drains (a second run changes nothing, for both)
+35  thick_rocks, town_walls, farm_shapes, close_cliffs, dig_caves, castle_hill, settle
+    (.tscn, in Godot, one after the other)                 -> assets/rocks, assets/walls, assets/terrain/control.png, data/terrain/height.i16, data/districts, data/collision.json
+36  inner_sides, cut_roots (.tscn, in Godot)               -> assets/walls, assets/jungle/textures
+37  paint_signs.tscn       every painted sign              -> assets/signs, tools/signs_painted.json
+38  tests/map_bake.tscn    the map in the corner           -> assets/map/world_atlas.png (last of all)
+
 find_godot.bat (Windows) and find_godot.sh (Mac, Linux) are used by Play.bat, Export.bat and export_windows.sh. The folder export holds what goes beside the finished game.
 
 lint_else.py finds a GDScript trap: an "else" that belongs to the wrong "if" on a one-line statement.

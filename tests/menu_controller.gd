@@ -84,10 +84,18 @@ func _ready() -> void:
 	check(text().begins_with("Picture:") and get_tree().paused,"A opens Settings")
 	check(icons_present(17),"all Settings actions including giant opt-outs have pictograms")
 	check(await find_prefix("Tidecrown, giant whale:",0),"D-pad reaches ocean giant setting")
+	check(text().ends_with("Fast asleep, for now"),"the menu says that Tidecrown does not come in this version")
+	await press(JOY_BUTTON_A)
+	check(text().ends_with("Fast asleep, for now") and Save.state.settings.giant_ocean == "awake","A cannot wake it, and what was chosen before is kept")
+	GiantsHost.woken_by_a_test = DisplayServer.get_name() == "headless"		# as it will be when it may come again; nobody sees this
+	main.ui.settings()
+	await frames(4)
+	check(await find_prefix("Tidecrown, giant whale:",0),"D-pad reaches it again")
 	await press(JOY_BUTTON_A)
 	check(Save.state.settings.giant_ocean == "asleep","A disables giant whale")
 	await press(JOY_BUTTON_A)
 	check(Save.state.settings.giant_ocean == "awake","A re-enables giant whale")
+	GiantsHost.woken_by_a_test = false
 	check(await find_prefix("Night woods guardian:",0),"D-pad reaches forest giant setting")
 	await press(JOY_BUTTON_A)
 	check(Save.state.settings.giant_forest == "asleep","A disables woods guardian")
@@ -162,6 +170,7 @@ func _ready() -> void:
 	check(main.ui.menu != null and focus().has_meta("style_item"),"keyboard Enter still selects wardrobe")
 	await press_key(KEY_ESCAPE)
 	check(main.ui.menu == null,"keyboard Esc closes wardrobe")
+	await as_from_a_device()
 	check(main.ui.version.get_theme_font_size("font_size") == 15,"tiny build version unchanged in HUD")
 	check(main.ui.version.text == "v" + str(ProjectSettings.get_setting("application/config/version")),"HUD shows exact current build version")
 	print("MENU_CONTROLLER: %d/%d checks passed" % [total-bad,total])
@@ -207,6 +216,64 @@ func find_prefix(t: String,d: int) -> bool:
 		if text().begins_with(t): return true
 		await press(JOY_BUTTON_DPAD_DOWN,d)
 	return false
+## The same as it really happens. A keyboard or gamepad hands its events over before a picture begins, and until that picture is over the engine counts the key as just pressed.
+## press() and press_key() hand them over in the middle of a picture, when the game has already looked. So they cannot show whether the key that closes one menu opens the next.
+const CLOSING := {"Esc":KEY_ESCAPE,"P":KEY_P,"Backspace":KEY_BACKSPACE,"Tab":KEY_TAB,"Start":JOY_BUTTON_START,"B":JOY_BUTTON_B,"Y":JOY_BUTTON_Y}
+const PAD := ["Start","A","B","Y"]
+func as_from_a_device() -> void:
+	var menus := {"the pause menu":func() -> void: main.ui.pause(),"the wardrobe":func() -> void: main.ui.wardrobe(0),"the message about a lost gamepad":func() -> void: main.ui._pad_gone(0)}
+	for what: String in menus:
+		var odd := []
+		for way: String in CLOSING:
+			if not await closes(menus[what],way,CLOSING[way]): odd.append(way)
+		check(odd.is_empty(),"%s closes and stays closed: Esc, P, Backspace, Tab, Start, B, Y%s" % [what," (not with %s)" % ", ".join(odd) if odd else ""])
+	var held := []
+	for way: String in ["Esc","P","Tab"]:
+		for what: String in ["the pause menu","the wardrobe"]:
+			if not await closes(menus[what],way,CLOSING[way],true): held.append("%s, %s" % [what,way])
+	check(held.is_empty(),"nor does it come back while the key is held down%s" % (" (but: %s)" % "; ".join(held) if held else ""))
+	# with more pictures than physics ticks, as on a fast PC
+	var ticks := Engine.physics_ticks_per_second
+	var stats: Dictionary = Save.state.stats
+	var before := [stats.jumps,stats.flops]
+	Engine.physics_ticks_per_second = 20
+	for i in 6:
+		await frames(i)
+		await closes(menus["the pause menu"],"A",JOY_BUTTON_A)
+		await closes(menus["the pause menu"],"B",JOY_BUTTON_B)
+	Engine.physics_ticks_per_second = ticks
+	check(before == [stats.jumps,stats.flops] and main.human.state == Human.WALK,"and the button that closed it does nothing else: nobody jumps or flops (%d and %d times)" % [stats.jumps-before[0],stats.flops-before[1]])
+func closes(open: Callable,way: String,code: int,hold := false) -> bool:
+	open.call()
+	await get_tree().create_timer(1.4).timeout		# the message about a gamepad cannot be closed at once
+	hand_over(way,code,true)
+	await frames(8)
+	if hold:
+		for i in 12:
+			hand_over(way,code,true,true)
+			await frames(2)
+	hand_over(way,code,false)
+	await frames(8)
+	var gone := main.ui.menu == null and not get_tree().paused and not main.human.asleep
+	if main.ui.menu:
+		main.ui.close()
+		await frames(8)
+	return gone
+func hand_over(way: String,code: int,on: bool,again := false) -> void:
+	if way in PAD:
+		var b := InputEventJoypadButton.new()
+		b.device = 0
+		b.button_index = code as JoyButton
+		b.pressed = on
+		b.pressure = 1.0 if on else 0.0
+		Input.parse_input_event(b)
+		return
+	var k := InputEventKey.new()
+	k.keycode = code as Key
+	k.physical_keycode = code as Key
+	k.pressed = on
+	k.echo = again
+	Input.parse_input_event(k)
 func press(b: JoyButton,d := 0) -> void:
 	await emit_button(b,d,true)
 	await emit_button(b,d,false)

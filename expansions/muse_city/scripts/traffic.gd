@@ -1,7 +1,7 @@
 class_name MuseTraffic extends Node3D
 ## Roads are generated at CENTER+60*i (north/south) and CENTER+50*i (east/west).
 ## Two separated right-hand loops follow those exact centerlines; corners round
-## inside the junction instead of cutting the sidewalk.
+## inside the junction instead of cutting the sidewalk. One goes round the city, the other past the plaza.
 var cars: Array[MuseRoadCar]=[]
 const LANE := 2.7
 const RADIUS := 4.0
@@ -26,7 +26,7 @@ static func on_road(p:Vector3,margin:=0.0)->bool:
 func _ready()->void:
 	var c:=MuseCityConfig.CENTER
 	for i in 2:
-		var r:=3-i
+		var r:int=[3,1][i]
 		var path:=lane_loop(c.x-r*60.0,c.x+r*60.0,c.z-r*50.0,c.z+r*50.0)
 		for j in 7:
 			var car:=MuseRoadCar.new()
@@ -55,4 +55,3 @@ func _ready()->void:
 		var car_y:=lerpf(start_y,end_y,(z-start_z)/run)+0.04
 		var car:=MuseRoadCar.new();car.setup(Vector3(x,car_y,z),0.0,float(j)/10.0)
 		add_child(car);cars.append(car)
-	for p in cars:p._safe=p.global_position

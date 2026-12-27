@@ -1,11 +1,8 @@
-# Public source v0.20.0 — test report
+# 0.22.0 test report
 
-The exact gameplay source and original authorized audio recording were retained from V20. The public source was imported into Godot 4.8 using an independent QA save namespace.
+The family Windows release was tested at High quality on an RTX 3090, with four covered split-screen tests (night/morning flume, burp, dragon) at no more than two flashes per second; the exact production game started and quit normally on an isolated profile. All 27 payload files and the update manifest verified. Save migration 20/20, and the prior family saves were backed up. Mac-side regression and targeted release tests were 1,480/1,480, with 41 covered visual runs. Tidecrown remains locked. Ultra, all real controllers, and all hardware/scene combinations are not guaranteed. The public package uses the same gameplay and save namespace but removes private release infrastructure and private identity references. It is a separately built offline installer; no public Windows installer execution test is claimed.
 
-- **165/165 native automated gameplay regression tests passed**, including single-player and split-screen physics, original deep encounters, farm/jungle missions, save/reload/reset, ten simulated minutes of chaos, wardrobe/home and controller access, graphics checks and the soundtrack.
-- Original music verified sample-for-sample: 168.8 seconds, the original 150-second continuous loop, uninterrupted across 17 area transitions, audio levels/mute and area crossfades.
-- Windows x64 export succeeded with official Godot 4.8 export templates. All 2,316 packed resources independently checked for exact entry lengths and MD5 digests.
-- The unsigned offline NSIS installer was independently decompressed and all 21 embedded payload files matched their source bytes, including the game executable, PCK, credits and license notices.
-- These are automated native headless tests and binary/package verification, **not a physical Windows GPU or installer execution test**. Hardware performance and all real-world controller/driver combinations are not guaranteed. Known Godot teardown Resource/ObjectDB/RID diagnostics remain; no GDScript runtime errors were observed.
+This is an early playable preview. Tests that deliberately exercise visual artifacts must be performed with off-screen/covered rendering by developers, never displayed to players.
 
-To rerun: Godot 4.8, open the project; from a terminal run `godot --headless --fixed-fps 60 --path . res://tests/run_all.tscn -- --test-save --report report.json`. Test execution takes several minutes.
+To rerun ordinary headless regression with disposable saves:
+`godot --headless --fixed-fps 60 --path . res://tests/run_all.tscn -- --test-save --report report.json`

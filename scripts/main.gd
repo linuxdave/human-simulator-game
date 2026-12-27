@@ -36,8 +36,10 @@ var winter: Winter
 var post: MissionPost
 var snow: MissionSnow
 var muse_city: MuseCityAdapter
+var landfill: Landfill
 var giants: GiantsHost
 var deep: Deep					# what lives out where the bay gets deep, and what it is like inside
+var conductor: Conductor		# how the music is played, wherever everybody is
 var _save_in := 5.0
 const START_AT := Vector3(96.8, 0, 50.6)
 
@@ -50,7 +52,7 @@ func _ready() -> void:
 
 
 func build(gently := true) -> void:
-	MuseCityAdapter.register_data()
+	MuseCityAdapter.register_data(); Landfill.register_data()
 	world = World.new(); world.name = "World"; add_child(world); world.setup(false); Quality.world = world; var n := 0
 	for d: Dictionary in world.index:
 		ui.loading("Building %s" % d.name, float(n) / world.index.size()); n += 1
@@ -60,6 +62,7 @@ func build(gently := true) -> void:
 	camera = CameraRig.new(); camera.name = "Camera"; add_child(camera); human = Human.new(); human.name = "Human"; human.world = world; human.camera = camera; human.asleep = true; add_child(human); camera.target = human
 	duo = Duo.new(); duo.name = "Duo"; add_child(duo); duo.setup(self)
 	muse_city = MuseCityAdapter.new(); muse_city.name = "CityExpansion"; world.add_child(muse_city); muse_city.setup(self)
+	landfill = Landfill.new(); landfill.name = "Landfill"; world.add_child(landfill); landfill.setup(self)
 	_furnish(); _zipline(); _sail(); _pet(); _crates(); _scooters(); crowd = Crowd.new(); crowd.name = "Crowd"; world.add_child(crowd); crowd.setup(world, human, pet); animals = MissionAnimals.new(); animals.name = "Animals"; world.add_child(animals); animals.setup(world, human); animals.finished.connect(_mission_done); Bus.nap.connect(_nap); Bus.hat.connect(func(p: Person, id: String) -> void: give(id, p.human)); birds = Birds.new(); birds.name = "Birds"; world.add_child(birds); birds.setup(world, human); fish = MissionFish.new(); fish.name = "Fish"; world.add_child(fish); fish.setup(world, _loose.fish); fish.finished.connect(_mission_done); goats = MissionGoats.new(); goats.name = "Goats"; world.add_child(goats); goats.setup(world, human); goats.finished.connect(_mission_done); race = MissionRace.new(); race.name = "Race"; world.add_child(race); race.setup(world, human, _floor); race.finished.connect(_mission_done)
 	if world.districts.has("seafront"): whale = Whale.new(); whale.name = "Mildred"; world.add_child(whale); whale.setup(self); whale.finished.connect(_mission_done); sea = Sea.new(); sea.name = "Sea"; world.add_child(sea); sea.setup(self)
 	winter = Winter.new(); winter.name = "Winter"; world.add_child(winter); winter.setup(self)
@@ -73,7 +76,8 @@ func build(gently := true) -> void:
 	if world.districts.has("sweltering"): jungle = Jungle.new(); jungle.name = "Jungle"; world.add_child(jungle); jungle.setup(world, human); jungle.missions(_mission_done)
 	if world.districts.has("drains"): drains = Drains.new(); drains.name = "Drains"; world.add_child(drains); drains.setup(self); drains.missions(_mission_done); if world.districts.has("old_town") and not Save.state.pets.has("olive"): olive = Olive.new(); olive.name = "Olive"; world.add_child(olive); olive.setup(self); olive.finished.connect(_mission_done)
 	var friends := FriendVisitors.new(); friends.name = "FriendVisitors"; world.add_child(friends); friends.setup(self)
-	var at: Array = Save.state.at; var spawn := Vector3(at[0], at[1], at[2]) if at.size() == 4 else _on_ground(START_AT.x, START_AT.z); _set_clock(); human.put(spawn + Vector3.UP * 0.05, at[3] if at.size() == 4 else deg_to_rad(222.0)); Quality.apply(); ready_to_play = true; ui.title()
+	conductor = Conductor.new(); conductor.name = "Conductor"; add_child(conductor); conductor.setup(self)
+	var at: Array = Save.state.at; var spawn := human.way_out.good(muse_city.safe_start(Vector3(at[0], at[1], at[2]))) if at.size() == 4 else _on_ground(START_AT.x, START_AT.z); _set_clock(); human.put(spawn + Vector3.UP * 0.05, at[3] if at.size() == 4 else deg_to_rad(222.0)); Quality.apply(); ready_to_play = true; ui.title()
 	if FlickerCheck.wanted(): var c := FlickerCheck.new(); add_child(c); c.start(self)
 
 
@@ -231,7 +235,9 @@ func _process(dt: float) -> void:
 	for h: Human in Human.all.duplicate():
 		if h.asleep or not h.puppet.is_empty() or h.state == Human.PREY: continue
 		if Input.is_action_just_pressed(h.act("use")): use(h)
-		if Input.is_action_just_pressed(h.act("wardrobe")): ui.wardrobe(h.player); break
+		if Input.is_action_just_pressed(h.act("wardrobe")):
+			if h.city_car or h.city_lift or h.helicopter: ui.tell(h.player, "No room to dress up in here."); continue
+			ui.wardrobe(h.player); break
 	if not human.asleep and human.puppet.is_empty():
 		if Input.is_action_just_pressed("pause") and ui.menu == null: ui.pause()
 		elif Input.is_action_just_pressed("join") and ui.menu == null and not duo.on(): duo.start()
@@ -269,12 +275,12 @@ func _offer(human: Human) -> Array:
 	if human.state == Human.CITY_CAR:
 		var car := human.city_car
 		if car and car.passenger==human:
-			if car.can_use(human):return [car,"%s  Get out · Passenger" % key]
+			if car.can_use(human):return [car,"%s  %s" % [key,"Take the wheel" if car.can_take_over(human) else "Get out · Passenger"]]
 			return [null,"Passenger · wait for car to stop"]
 		var controls := "%s drive · %s brake" % [Controls.drive_keys(who),Controls.label("flop",who)]
 		if car and car.can_use(human):return [car,"%s  Get out · %s" % [key,controls]]
 		return [null,controls]
-	if human.state == Human.CITY_LIFT: return [null,"Elevator moving · doors open at arrival"]
+	if human.state == Human.CITY_LIFT and human.city_lift: return human.city_lift.offer(human,key)
 	if human.state == Human.HELICOPTER:
 		var craft := human.helicopter
 		if craft and craft.phase in [MuseHelicopter.Phase.PARKED,MuseHelicopter.Phase.TOUCHDOWN,MuseHelicopter.Phase.SPOOL]: return [craft,"%s  Get out · %s  Lift off" % [key,Controls.label("jump",who)]]
@@ -317,7 +323,7 @@ func area_at(p: Vector3) -> Dictionary:
 	for a: Dictionary in Data.areas:
 		var d: Array = a.at
 		match a.shape:
-			"box": if p.x > d[0] and p.x < d[2] and p.z > d[1] and p.z < d[3] and p.y < 4.0: return a
+			"box": if p.x > d[0] and p.x < d[2] and p.z > d[1] and p.z < d[3] and p.y < float(a.get("top", 4.0)): return a
 			"circle": if Vector2(p.x - d[0], p.z - d[1]).length() < d[2]: return a
 			"poly": if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), PackedVector2Array(d.map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])))): return a
 	return {}

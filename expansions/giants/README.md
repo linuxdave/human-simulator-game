@@ -53,6 +53,11 @@ Visually distinct from the 33m Enormouth: an ancient ~85m bioluminescent baleen 
   - Default `ocean_zones` includes `"deep"`, `"abyss"`, `"open_ocean"`, `"pelagic"`, `"ocean"`, `"giants_lane"`, `"se_lane"`, and `"southeast_lane"` (or override per-player via `bind_host`).
   - **Seabed-aware clearance**: Tidecrown's keel (`ocean_hull_draft_m = 5.5`), breach arc, horizontal glide-away retreat, and player/companion/prop positions are all clamped above `seabed_y + ocean_seabed_clearance_m` (`1.2m`) so nothing clips into an 11.4m seabed.
 - **Progression**: `DISTANT_SILHOUETTE` → `SWELL_AND_APPROACH` (meaningful retreat window) → `GULP_BREACH` (non-graphic shimmering water scoop + soft `spray_mist.png` sea spray) → `SPIT_RELEASE` (safe placement at `safe_transform("ocean_release")`, clamped above seabed) → `COOLDOWN`.
+- **No flashing**: it keeps its heading and never comes closer than `ocean_gulp_start_dist_m` (`62m`, its snout is 35m ahead of its middle) while the player's own camera is in use. Spray and vortex are not drawn right in front of a camera, and it fades out instead of vanishing. A camera that follows the player still ends up inside the mouth, so a host should take these three optional callbacks:
+  - `show_scene(stage, seconds, t, info)`: once per physics tick with `"gulp"`, `"spit"`, then `"end"` or `"cancel"`. Show the scene from a quiet place, or cover the picture.
+  - `spit_origin(landing, mouth) -> Vector3`: where the player comes flying from (a place near the beach, not the mouth 100m away). `ocean_spit_flight` says during which part of the spit.
+  - `may_start(kind) -> bool`: `false` keeps another giant away for now.
+- **In The Human Simulator it is locked** (`GiantsHost.TIDECROWN_CHECKED`) until `tests/world_polish/flash.gd` has passed on the Windows PC. That test never shows the picture: the window stays grey.
 
 ### 2. Night Forest Guardian — *"Briarstride"* (~17.9m Woodland Spirit)
 A towering gnarled cedar-bark & emerald-moss stag-treant with a carved wooden stag mask, glowing amber lantern eyes, branching antler crown, hanging firefly-lantern hands, drifting golden spores, and foliage disruption leaf bursts.

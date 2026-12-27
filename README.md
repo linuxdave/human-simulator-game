@@ -12,7 +12,7 @@ Authentic in-engine captures; staged camera angles, not performance measurements
 
 ## Play the public edition
 
-**Windows x64 · Version 0.20.0 · Early playable preview · Godot 4.8**
+**Windows x64 · Version 0.22.0 · Early playable preview · Godot 4.8**
 
 [Download the Windows installer](https://github.com/linuxdave/human-simulator-game/releases/latest/download/Human-Simulator-Setup.exe)
 
@@ -45,19 +45,19 @@ Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are requ
 | ![Ocean adventure](docs/media/ocean-adventure.webp) | ![City and nature](docs/media/gameplay-poster.webp) |
 | **Watch out for huge creatures** | **Explore your own way** |
 
-### What's new in v0.20.0
+### What's new in v0.22.0
 
-- Real road-following traffic: 14 AI cars and ten accessible parking bays.
-- Drive, brake, reverse and ride as a passenger; local two-player exploration.
-- Sixteen paired elevator systems with animated cabins and doors, connecting streets to rooftop landings.
-- Context-sensitive control prompts, three minimap zoom levels, wardrobe and home customization, missions, giant encounters.
-- Professional, recognizable menu pictograms and keyboard/controller support.
+- **Mount Stinkmore and Number Two Works:** a sprawling landfill, recycling hall and sewage plant across a new truck bridge.
+- Three jobs with clothing prizes for both players, the Dookie Meter, the Log Flume, golden plungers, Loohenge, and heaps of silly interactive trash.
+- Solid cliffs, an explorable illuminated cave, improved camera collision, mounted signs and repaired terrain (v0.21.1).
+- Adaptive soundtrack layers that fade into adventures or soften underground, using the full original song.
+- Tidecrown remains disabled pending further graphics testing; the older ocean encounter remains in the game.
 
 Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, included with the game by authorization, alongside original creature and environmental sound effects. Existing compatible save progress is retained.
 
 ## Early-preview notes
 
-This is a growing playable prototype, not a finished commercial release. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
+This is a growing playable prototype, not a finished commercial release. V22 passed targeted High-quality RTX 3090 tests and a family playtest; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 
 ## Controls
 

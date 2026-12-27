@@ -15,5 +15,6 @@ void fragment() {
 	float band = smoothstep(0.96, 0.42, r) * smoothstep(0.12, 0.36, r);
 	vec3 col = mix(primary_color.rgb, secondary_color.rgb, spiral * 0.65 + fine * 0.35);
 	ALBEDO = col * (0.58 + 0.28 * spiral);
-	ALPHA = clamp(band * (0.28 + 0.42 * spiral) * intensity * 0.68, 0.0, 0.52);
+	// not in front of a camera that is right there: it would cover the whole picture
+	ALPHA = clamp(band * (0.28 + 0.42 * spiral) * intensity * 0.68, 0.0, 0.52) * smoothstep(7.0, 18.0, -VERTEX.z);
 }

@@ -221,6 +221,27 @@ func camera_snap() -> void:
 		(_host["camera_snap"] as Callable).call()
 
 
+## Whether the host has room for one more giant of this kind just now. Hosts that do not care leave it out.
+func may_start(kind: String) -> bool:
+	return bool((_host["may_start"] as Callable).call(kind)) if has_callable("may_start") else true
+
+
+## Tells the host how far a scene is ("gulp", "spit", "end", "cancel"; seconds into it and 0..1), so that it can show it from a quiet place.
+## Without this, the player's own camera follows them into the mouth.
+func show_scene(stage: String, seconds: float, t: float, info: Dictionary = {}) -> void:
+	if has_callable("show_scene"):
+		(_host["show_scene"] as Callable).call(stage, seconds, t, info)
+
+
+## Where the player comes flying from: out of the mouth, or from wherever the host says.
+func get_spit_origin(landing: Transform3D, mouth: Vector3) -> Vector3:
+	if has_callable("spit_origin"):
+		var at = (_host["spit_origin"] as Callable).call(landing, mouth)
+		if at is Vector3 and (at as Vector3).is_finite():
+			return at as Vector3
+	return mouth
+
+
 func get_camera() -> Camera3D:
 	if has_callable("camera"):
 		var c = (_host["camera"] as Callable).call()

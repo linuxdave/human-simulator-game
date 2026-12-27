@@ -14,6 +14,10 @@ var flutter: Flutter
 var drains: Drains
 var giants: GiantsHost
 var deep: Deep
+var goo: DumpGoo			# the tanks of the sewage works
+
+
+func _exit_tree() -> void: Signs.forget()
 
 
 func setup(all_at_once := true) -> void:
@@ -21,7 +25,7 @@ func setup(all_at_once := true) -> void:
 	var a := OS.get_cmdline_user_args()		# "-- --districts old_town,hills" builds only those: quicker while working on one
 	if a.has("--districts") and a.find("--districts") + 1 < a.size(): var few := a[a.find("--districts") + 1].split(","); index = index.filter(func(d: Dictionary) -> bool: return few.has(d.id))
 	plan = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_plan.json")); props = Node3D.new(); props.name = "Props"; add_child(props)
-	terrain = Terrain.new(); terrain.name = "Terrain"; add_child(terrain); terrain.setup(["res://data/terrain/terrain.json", "res://data/terrain/mooring.json", "res://data/terrain/sweltering.json"])
+	terrain = Terrain.new(); terrain.name = "Terrain"; add_child(terrain); terrain.setup(["res://data/terrain/terrain.json", "res://data/terrain/mooring.json", "res://data/terrain/sweltering.json", "res://data/terrain/landfill.json"])
 	mood = Mood.new(); mood.name = "Mood"; add_child(mood); mood.setup(self); flutter = Flutter.new(); add_child(flutter); flutter.setup(terrain)
 	if all_at_once: for d: Dictionary in index: raise(d.id)
 	_far()
@@ -65,11 +69,12 @@ func here(x: float, z: float) -> bool: return districts.has("mooring") if x > 44
 
 
 ## The top of the water at a spot, and the bottom of it: the bay, or the drains.
-func surface(p: Vector3) -> float: return drains.surface(p) if drains and drains.holds(p) else deep.surface(p) if deep and deep.holds(p) else terrain.sea
+func surface(p: Vector3) -> float: return drains.surface(p) if drains and drains.holds(p) else deep.surface(p) if deep and deep.holds(p) else goo.top(p) if goo and goo.bounds.has_point(p) else terrain.sea
 func bed(p: Vector3) -> float:
 	if drains and drains.holds(p): return drains.bed(p)
 	if deep and deep.holds(p): return deep.bed(p)
 	if MuseCityConfig.is_city_solid(p.x,p.z): return MuseCityConfig.foundation_height_at(p.x,p.z)
+	if goo and goo.bounds.has_point(p): return goo.bed(p)
 	return terrain.height_at(p.x,p.z)
 
 
@@ -97,3 +102,4 @@ func _far() -> void:
 	var f := Node3D.new(); f.name = "Skyline"; add_child(f)
 	for t in [["tower_1", Vector3(196, -4, -690), 14.0, 1.0], ["tower_2", Vector3(258, -4, -730), -6.0, 1.0], ["tower_3", Vector3(318, -4, -676), 24.0, 1.0]]:
 		var g := MeshInstance3D.new(); g.mesh = Packs.mesh("level", t[0]); g.position = t[1]; g.rotation_degrees.y = t[2]; g.scale = Vector3.ONE * t[3]; g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; f.add_child(g)
+		var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; var sh := g.mesh.create_trimesh_shape(); sh.backface_collision = true; var c := CollisionShape3D.new(); c.shape = sh; body.add_child(c); g.add_child(body)		# a helicopter gets that far

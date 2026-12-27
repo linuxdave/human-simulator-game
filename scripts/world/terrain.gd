@@ -38,7 +38,7 @@ var _shared: Array[ShaderMaterial] = []
 
 
 func setup(paths := ["res://data/terrain/terrain.json"]) -> void:
-	mat = ShaderMaterial.new(); mat.shader = preload("res://shaders/ground.gdshader"); mat.set_shader_parameter("ground_color", load("res://assets/terrain/ground_color.webp")); mat.set_shader_parameter("ground_surface", load("res://assets/terrain/ground_surface.webp")); share(mat)
+	mat = ShaderMaterial.new(); mat.shader = preload("res://shaders/ground.gdshader"); mat.set_shader_parameter("ground_color", load("res://assets/terrain/ground_color.webp")); mat.set_shader_parameter("ground_surface", load("res://assets/terrain/ground_surface.webp")); mat.set_shader_parameter("dump_color", load("res://assets/landfill/ground_color.webp")); mat.set_shader_parameter("dump_surface", load("res://assets/landfill/ground_surface.webp")); share(mat)
 	_rings(mat, "Ground", true); _sea(); grass = Grass.new(); grass.name = "Grass"; add_child(grass); grass.setup(self)
 	for p: String in paths: add(p)
 
@@ -65,7 +65,7 @@ func _process(dt: float) -> void: clock += dt; sea_mat.set_shader_parameter("clo
 
 func land_at(x: float, z: float) -> Land:
 	for i in range(1, lands.size()): var r := lands[i].rect; if x > r.position.x and z > r.position.y and x < r.end.x and z < r.end.y: return lands[i]
-	return lands[0]
+	return lands[3] if lands.size() > 3 and x < lands[3].rect.end.x else lands[0]		# west of the main island its coast goes on, and so does the shader
 
 
 func share(m: ShaderMaterial) -> void:
@@ -75,7 +75,7 @@ func share(m: ShaderMaterial) -> void:
 
 func _tell(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("sea_level", sea)
-	for i in mini(lands.size(), 3): var l := lands[i]; var tag: String = ["", "_b", "_c"][i]; m.set_shader_parameter("height_map" + tag, l.height_tex); m.set_shader_parameter("control_map" + tag, l.control_tex); m.set_shader_parameter("field" + tag, l.field())
+	for i in mini(lands.size(), 4): var l := lands[i]; var tag: String = ["", "_b", "_c", "_d"][i]; m.set_shader_parameter("height_map" + tag, l.height_tex); m.set_shader_parameter("control_map" + tag, l.control_tex); m.set_shader_parameter("field" + tag, l.field())
 
 
 func height_at(x: float, z: float) -> float: return land_at(x, z).height(x, z)
@@ -88,8 +88,8 @@ func cover_at(x: float, z: float) -> Color: return land_at(x, z).cover(x, z)
 ## Two players share one set of grids, which stay half way between them. The grass is looked after for each.
 func follow(eye: Vector3, other := Vector3.INF) -> void:
 	if other == Vector3.INF: other = eye
-	var e := Vector2(eye.x + other.x, eye.z + other.z) * 0.5; var away := Vector3.ZERO
-	for i in mini(lands.size(), 3): var far := lands[i].gap(e) > NEAR; away[i] = 1.0 if far else 0.0; lands[i].sheet.visible = far
+	var e := Vector2(eye.x + other.x, eye.z + other.z) * 0.5; var away := Vector4.ZERO; var home := lands[0].gap(e) if lands.size() < 4 else minf(lands[0].gap(e), lands[3].gap(e))		# the main island and the coast west of it are one piece of ground
+	for i in mini(lands.size(), 4): var far := (home if i % 3 == 0 else lands[i].gap(e)) > NEAR; away[i] = 1.0 if far else 0.0; lands[i].sheet.visible = far
 	mat.set_shader_parameter("eye", e); mat.set_shader_parameter("away", away); sea_mat.set_shader_parameter("eye", e); grass.follow(Vector2(eye.x, eye.z), Vector2(other.x, other.z))
 
 

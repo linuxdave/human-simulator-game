@@ -2,7 +2,7 @@
 rem Starts The Human Simulator without the Godot editor. It only looks for Godot 4.8 and runs it with this folder.
 rem   Play.bat            plays
 rem   Play.bat check      looks for flicker, frame by frame, and compares 0.15.0 with this version (about five minutes)
-rem   Play.bat speed      measures how fast it runs in twenty-two places (about two minutes)
+rem   Play.bat speed      measures how fast it runs in twenty-four places (about two minutes)
 rem If Godot is in an unusual place, say where first:   set GODOT=D:\Tools\Godot_v4.8-stable_win64.exe
 setlocal
 cd /d "%~dp0"

@@ -12,7 +12,7 @@ var time := 0.0
 var best := 0.0
 var _rings: Array[MeshInstance3D] = []
 var _beam: MeshInstance3D
-var _sign: Label3D
+var _board: MeshInstance3D		# beside the start: what it is called, and the best time on the strip below
 var _lost := 0.0
 var _gold: StandardMaterial3D
 var _faint: StandardMaterial3D
@@ -26,12 +26,16 @@ func setup(w: World, h: Human, floor_at: Callable) -> void:
 	for i in spots.size():
 		var g := MeshInstance3D.new(); g.mesh = t; var a := spots[maxi(i - 1, 0)]; var b := spots[mini(i + 1, spots.size() - 1)]; var d := b - a; d.y = 0.0; g.transform = Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)) * Basis(Vector3.RIGHT, PI / 2.0), spots[i] + Vector3.UP * 0.35); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; g.visibility_range_end = 160.0; add_child(g); _rings.append(g)
 	var c := CylinderMesh.new(); c.top_radius = 0.9; c.bottom_radius = 0.9; c.height = 26.0; c.cap_top = false; c.cap_bottom = false; var light := ShaderMaterial.new(); light.shader = preload("res://shaders/beam.gdshader"); c.material = light; _beam = MeshInstance3D.new(); _beam.mesh = c; _beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _beam.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(_beam)
-	_sign = Label3D.new(); _sign.font = load("res://assets/ui/fredoka.woff2"); _sign.font_size = 72; _sign.outline_size = 22; _sign.pixel_size = 0.006; _sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y; _sign.outline_modulate = Color(0.05, 0.08, 0.15); _sign.position = spots[0] + Vector3.UP * 2.7; _sign.visibility_range_end = 45.0; add_child(_sign); _show()
+	var q: Array = m.board; var foot: Vector3 = floor_at.call(q[0], q[1]); _board = Signs.on_posts(self, m.sign, foot, deg_to_rad(q[2]), q[3], q[4]); _show()
 
 
 func _show() -> void:
 	for i in _rings.size(): _rings[i].visible = i == next or (running and i == next + 1); _rings[i].material_override = _gold if i == next else _faint
-	_beam.visible = running; _beam.position = spots[mini(next, spots.size() - 1)] + Vector3.UP * 11.0; _sign.visible = not running; _sign.text = String(Data.missions[id].name) + ("\n" + String(Data.missions[id].on) if Data.missions[id].has("on") else "") + ("\nbest %.1f s" % best if best > 0.0 else "")
+	_beam.visible = running; _beam.position = spots[mini(next, spots.size() - 1)] + Vector3.UP * 11.0; MissionRace.tell(_board, best, "Go through the ring!")
+
+
+## The best time so far, or what to do if there is none yet.
+static func tell(b: MeshInstance3D, best: float, else_: String) -> void: Signs.say(b, [[["BEST", Color(0.62, 0.86, 0.98)], ["%.1f" % best, Color(1.0, 0.86, 0.35)], ["s", Color(1.0, 0.86, 0.35), 0.2]]] if best > 0.0 else [[[else_, Color(1.0, 0.86, 0.45)]]])
 
 
 func _physics_process(dt: float) -> void:

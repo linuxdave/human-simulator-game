@@ -24,6 +24,9 @@ func _ready()->void:
 	Save.state.stats.rides=38;Save.store();Save.load_game();check(Save.state.stats.rides==38,"new V20 state wins on next load")
 	check(FileAccess.get_sha256(p19)==h19 and FileAccess.get_sha256(p18)==h18,"unchanged prior save hashes")
 	DirAccess.remove_absolute(Save.path());DirAccess.remove_absolute(p19);Save.load_game();check(Save.state.stats.rides==16,"fallback V18 when V19 absent")
-	fixture("0.20.0",{"invalid":true});Save.load_game();check(Save.state.stats.rides==0,"invalid existing V20 not replaced by previous progress")
-	var valid:=Save.fresh();valid.stats.rides=91;fixture("0.20.0",valid,true);Save.load_game();check(Save.state.stats.rides==91,"valid V20 backup takes precedence")
+	# Until 0.20.0 a damaged save meant starting from zero, on purpose. Since 0.21.0 the newest whole older game comes along instead, the player is told, and the damaged file is kept.
+	var torn:=fixture("0.20.0",{"invalid":true});var torn_hash:=FileAccess.get_sha256(torn);Save.load_game();check(Save.state.stats.rides==16 and Save.notice.contains("0.18.0"),"damaged V20 without a backup goes on from V18, and says so")
+	check(FileAccess.get_sha256(torn)==torn_hash and FileAccess.get_sha256(p18)==h18,"loading changes neither the damaged V20 file nor V18")
+	Save.store();check(FileAccess.get_sha256(torn+".damaged")==torn_hash,"the first save keeps the damaged V20 file under another name")
+	fixture("0.20.0",{"invalid":true});var valid:=Save.fresh();valid.stats.rides=91;fixture("0.20.0",valid,true);Save.load_game();check(Save.state.stats.rides==91,"valid V20 backup takes precedence")
 	print("V20_SAVE_RESULT %d/%d"%[pass_count,total]);get_tree().quit(0 if pass_count==total else 1)

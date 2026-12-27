@@ -100,13 +100,13 @@ func test_all() -> void:
 		roof.use(p1)
 		await wait_until(func()->bool:return p1.city_lift==null and not el.at_roof and p1.is_on_floor(),3600)
 	check(p1.global_position.y<lower+4,"elevator roof to street")
-	# Exercise real mission tokens & shared wardrobe unlock.
+	# Exercise real mission stars & shared wardrobe unlock.
 	c.start_for(p1,"scavenger")
 	for i in 6:
 		var pos:Vector3=c.missions.current_target[0].pos
 		p1.put(pos);await ticks(4)
 		if not c.missions.current_target.has(0):break
-	check(Save.has("hat_city_scout") and Save.state.missions.get("city_scout",{}).get("done",false),"scavenger tokens grant real wearable")
+	check(Save.has("hat_city_scout") and Save.state.missions.get("city_scout",{}).get("done",false),"the stars of the hunt grant real wearable")
 	check(Save.state.missions.get("city_scout",{}).get("done",false) and not c.missions.current_target.has(0),"completed mission does not double-award")
 	check(Save.state.home.given.has("city_scout") and main.house.plan.gifts.has("city_scout"),"city mission sends a real home gift")
 	check(main.crowd.lines.has("hat_city_rotor") and main.crowd.lines.has("hat_city_scout"),"existing citizens comment on new hats")

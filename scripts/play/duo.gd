@@ -12,6 +12,7 @@ var eyes: Array[Camera3D] = []
 var _kept: Human				# once made, the second Human is kept for next time: a goat may still be thinking of it
 var _late := 0.0
 var apart := false				# one of them has just been brought back by something large: nobody is fetched until they have met again
+var stay := false				# one of them has gone home and the other has not: nobody is fetched until they have met again
 var shown := -1					# who has the whole picture for a moment, or nobody
 var _sore := 0.0
 
@@ -31,7 +32,7 @@ func start() -> void:
 		rig = CameraRig.new(); rig.name = "Camera2"; rig.second = true; main.add_child(rig); guest = Human.new(); guest.name = "Guest"; guest.player = 1; guest.world = main.world; guest.camera = rig; main.add_child(guest); rig.target = guest; _kept = guest
 	else:
 		guest = _kept; rig = _kept.camera; Human.all.append(guest); guest.visible = true; guest.collision_layer = 2 | 8; for n: Node in [guest, rig]: n.process_mode = Node.PROCESS_MODE_INHERIT
-	guest.asleep = main.human.asleep; guest.puppet = {}
+	guest.asleep = main.human.asleep; guest.puppet = {}; stay = false
 	beside(); if DisplayServer.get_name() != "headless": _cut()
 	Fx.confetti(main.world, guest.global_position + Vector3.UP * 1.6); Bus.pair_changed.emit(true); Bus.toast.emit("Two of them. Now nobody is safe.", ""); Quality.pair(true)
 
@@ -51,14 +52,24 @@ func lend_pets() -> void:
 	if Save.state.company.size(): Bus.toast.emit("%s would like a change." % Data.pets[Save.state.company[0]].name, "pet")
 
 
+## Home to the lawn: 0 for the first, 1 for the second, 2 for both. Whoever does not go stays where they are, and in whatever they sit in.
+func home(who: int) -> void:
+	var at := main._on_ground(Main.START_AT.x, Main.START_AT.z); var turn := deg_to_rad(222.0); if who != 1: main.human.put(at, turn)
+	if guest == null: return
+	if who != 0: guest.put(at + Basis(Vector3.UP, turn) * Vector3(0.95, 0.12, -0.35), turn)
+	stay = who < 2; _late = 0.0
+
+
 ## Puts the guest next to the first Human, wherever that is.
 func beside() -> void:
 	var h := main.human; if main.deep.away(h): main.deep.join(guest, h); _late = 0.0; return
 	if main.deep.away(guest): return
 	if h.helicopter:
 		guest.put(h.helicopter.last_safe + Vector3.UP*0.6,h.heading); _late=0.0; return
+	if h.city_lift: h.city_lift.ride_along(guest); _late = 0.0; return
+	if h.city_car and h.city_car.ride_along(guest): _late = 0.0; return
 	var side := Basis(Vector3.UP, h.heading); var at := h.global_position + side * Vector3(0.95, 0.12, -0.35)
-	if h.state == Human.SLIDE: main.drains.slide_too(guest); return
+	if h.state == Human.SLIDE: (main.landfill.flume if h.slide is DumpFlume else main.drains).slide_too(guest); return
 	if h.state == Human.RIDE: at = h.global_position + Vector3.UP * 0.2
 	if h.state == Human.HELM and h.ship: at = h.ship.global_transform * (Ship._v(Ship.spec.helm) + Vector3(1.1, 0.12, 0.7))
 	var chest := h.global_position + Vector3.UP * 0.9; var q := PhysicsRayQueryParameters3D.create(chest, at + Vector3.UP * 0.9, 1, [h.get_rid(), guest.get_rid()]); if not guest.get_world_3d().direct_space_state.intersect_ray(q).is_empty(): at = h.global_position + Vector3.UP * 0.12
@@ -69,8 +80,9 @@ func _physics_process(dt: float) -> void:
 	if guest == null or main.human == null: return
 	_sore = maxf(_sore - dt, 0.0); var h := main.human; var d := guest.global_position - h.global_position; var far := d.length()
 	if apart and far < 55.0 or far > 2.0 * LEASH: apart = false
+	if far < 55.0: stay = false
 	var apart_city := MuseCityConfig.is_safe_land(h.global_position.x,h.global_position.z) or MuseCityConfig.is_safe_land(guest.global_position.x,guest.global_position.z)
-	_late = _late + dt if far > LEASH and not h.asleep and not apart and not apart_city and h.helicopter == null and guest.helicopter == null and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
+	_late = _late + dt if far > LEASH and not h.asleep and not apart and not stay and not apart_city and guest.city_car == null and h.helicopter == null and guest.helicopter == null and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
 	if _late > 1.2: beside(); Fx.dust(main.world, guest.global_position + Vector3.UP * 0.4); Bus.toast.emit("Wait for me!", ""); return
 	if far < 1.3 and absf(d.y) < 1.2: _bump(h, guest, d, dt)
 

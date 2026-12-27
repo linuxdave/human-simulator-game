@@ -52,9 +52,10 @@ func _ready() -> void:
 	Save.load_game();check(Save.state.stats.jumps==42,"fallback V17.1 when V18 absent")
 	var p170:=fixture("0.17.0",Save.fresh())
 	DirAccess.remove_absolute(p17);Save.load_game();check(Save.state.stats.jumps==0,"fallback V17.0")
-	# Malformed V19 exists -> do not re-adopt older progression.
-	fixture("0.19.0",{"invalid":true});v17.stats.jumps=99;fixture("0.17.1",v17)
-	Save.load_game();check(Save.state.stats.jumps==0,"never replace existing invalid V19 with old progress")
+	# Malformed V19 exists -> since 0.21.0 the newest whole older game comes along, and the malformed file stays as it is. (Until 0.20.0 this meant starting from zero.)
+	var torn:=fixture("0.19.0",{"invalid":true});var torn_hash:=FileAccess.get_sha256(torn);v17.stats.jumps=99;var p171:=fixture("0.17.1",v17);var h171:=FileAccess.get_sha256(p171)
+	Save.load_game();check(Save.state.stats.jumps==99 and Save.notice.contains("0.17.1"),"malformed V19 without a backup goes on from V17.1, and says so")
+	check(FileAccess.get_sha256(torn)==torn_hash and FileAccess.get_sha256(p171)==h171,"neither the malformed V19 nor V17.1 is changed by that")
 	# A valid new backup still wins over all older compatible versions.
 	var backup:=Save.fresh();backup.stats.jumps=333;fixture("0.19.0",backup,true)
 	Save.load_game();check(Save.state.stats.jumps==333,"existing valid V19 backup wins over older progress")

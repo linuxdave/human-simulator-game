@@ -112,7 +112,7 @@ func remark(otherwise: String) -> String:
 
 
 func say(t: String, secs := 2.6) -> void:
-	if _say == null: _say = Label3D.new(); _say.font = load("res://assets/ui/fredoka.woff2"); _say.font_size = 52; _say.outline_size = 16; _say.pixel_size = 0.0036; _say.billboard = BaseMaterial3D.BILLBOARD_ENABLED; _say.width = 620; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _say.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM; _say.outline_modulate = Color(0.05, 0.08, 0.15); _say.visibility_range_end = 40.0; add_child(_say)
+	if _say == null: _say = Label3D.new(); _say.set_meta("for", "speech"); _say.font = load("res://assets/ui/fredoka.woff2"); _say.font_size = 52; _say.outline_size = 16; _say.pixel_size = 0.0036; _say.billboard = BaseMaterial3D.BILLBOARD_ENABLED; _say.width = 620; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _say.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM; _say.outline_modulate = Color(0.05, 0.08, 0.15); _say.visibility_range_end = 40.0; add_child(_say)
 	_say.text = t; _said = secs; _say.top_level = false
 
 
