@@ -12,3 +12,14 @@ export_credentials.cfg
 assets/music/*
 !assets/music/sun_silence_of_the_spin_trail.wav
 !assets/music/sun_silence_of_the_spin_trail.wav.import
+
+# Adaptive stems are the same authorized original song.
+!assets/music/adaptive/
+assets/music/adaptive/*
+!assets/music/adaptive/rhythm.wav
+!assets/music/adaptive/rhythm.wav.import
+!assets/music/adaptive/arrangement.wav
+!assets/music/adaptive/arrangement.wav.import
+!assets/music/adaptive/opera.wav
+!assets/music/adaptive/opera.wav.import
+!assets/music/adaptive/STEM-REPORT.json

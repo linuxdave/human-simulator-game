@@ -1,0 +1,37 @@
+{
+  "source_sha256": "8dc5e226942020075c661c4c4ab9146b226dd4582e5be84598331b3727219da0",
+  "duration_seconds": 168.8,
+  "loop_start": 902400,
+  "loop_end": 8102400,
+  "original_full_mix_pcm_max_sample_error": 0,
+  "stem_metrics": {
+    "rhythm": {
+      "samples": 8102400,
+      "channels": 2,
+      "rate": 48000,
+      "peak_dbfs": -4.509197378107974,
+      "rms_dbfs": -23.3536616296837,
+      "sha256": "f6465b8b986dc34d74e697d36e9a30f53463daf338866a2b1d12ce746b34241e"
+    },
+    "arrangement": {
+      "samples": 8102400,
+      "channels": 2,
+      "rate": 48000,
+      "peak_dbfs": -10.361271011248093,
+      "rms_dbfs": -32.87257376204245,
+      "sha256": "cfefba1798cb047f38edb0e3b9dc1e9af90f98b69fa2b5ddf7173eb3ab466cf4"
+    },
+    "opera": {
+      "samples": 8102400,
+      "channels": 2,
+      "rate": 48000,
+      "peak_dbfs": -14.506111398336348,
+      "rms_dbfs": -32.503997429347365,
+      "sha256": "320caf0b35f68d387a26fe6475230e750d5db4bc8f0426715000558ff4fd1a63"
+    }
+  },
+  "preview_source_start_seconds": 108,
+  "preview_duration_seconds": 36,
+  "overflow_adjusted_samples": 0,
+  "preview_pre_limiter_peak": 0.5931829041575173
+}
