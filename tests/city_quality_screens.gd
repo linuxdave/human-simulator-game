@@ -1,4 +1,5 @@
 extends Node
+const Town:=preload("res://tests/city_v24/town.gd")
 var main:Main
 var out:String
 func _ready()->void:
@@ -26,7 +27,7 @@ func _ready()->void:
 	p.puppet={"drive":Vector2(0,-0.30)}
 	print("DRIVE_ON_ROAD ",MuseTraffic.on_road(car.global_position,1.0)," actual ",car.global_position)
 	await shot("driving")
-	p.puppet={"drive":Vector2.ZERO,"flop":1};await ticks(140);p.put(Vector3(-520,3.6,-442));p.puppet={"move":Vector3.ZERO}
+	p.puppet={"drive":Vector2.ZERO,"flop":1};await ticks(140);p.put(Town.heart(3.6)+Vector3(0,0,14));p.puppet={"move":Vector3.ZERO}
 	var ai_car:=city.traffic.cars[2]
 	var v:=ai_car.global_position
 	main.camera.view({"from":v+Vector3(-4,3.4,8),"to":v+Vector3(0,0.7,0),"fov":58.0});main.camera._blend=1.0

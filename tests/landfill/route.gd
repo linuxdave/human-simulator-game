@@ -1,6 +1,7 @@
 extends "res://tests/v20_review/base.gd"
 ## From the city's street to the top of the dump: on foot, both players, and in a real city car. Follows the roads of data/landfill/plan.json, the ones the ground was shaped by.
 ## -- --test-save [--only walk|guest|drive|woods]
+const Town := preload("res://tests/city_v24/town.gd")
 var roads: Dictionary
 
 
@@ -47,7 +48,8 @@ func _walk(h: Human, label: String, names: Array, side: float, back := false) ->
 
 
 func _drive(names: Array, label: String) -> void:
-	var p := main.human; var car: MuseRoadCar = parked()[2]; if p.city_car != car: await board_car(p, car)
+	var p := main.human; var car := p.city_car		# the second road with the same one. The first time they take one that stands at a kerb of the city: those are pictures until somebody wants to get in
+	if car == null: await place(p, Vector3(-600.0, 3.6, -640.0)); car = Town.from_kerb(main.muse_city.traffic.kerb, p.global_position); if not await board_car(p, car): expect(false, "somebody gets into a car of the city"); return
 	var line := _joined(names); car.global_position = line[0] + Vector3.UP * 0.5; car.rotation.y = PI; car.speed = 0.0; car.velocity = Vector3.ZERO; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2.ZERO}; await ticks(40)
 	var k := 1; var t := 0; var stuck := 0; var top := 0.0; var air := 0; var stops := []; var was := 0.0
 	while t < 14000 and p.city_car == car and k < line.size():

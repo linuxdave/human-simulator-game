@@ -25,7 +25,7 @@ func _ready() -> void:
 	while not main.ready_to_play: await get_tree().process_frame
 	check(main.ui.minimaps.size()==2,"two UI views on real Main")
 	var a := main.ui.minimaps[0]; var b := main.ui.minimaps[1]
-	check(a.atlas!=null and b.atlas==a.atlas and a.atlas.get_size()==Vector2(3120,2080),"shared atlas actual pixels")
+	check(a.atlas!=null and b.atlas==a.atlas and a.atlas.get_size()==HumanMinimap.EXTENT*2.0,"shared atlas actual pixels")
 	check(not a.visible and not b.visible,"hidden at title")
 	main.play(); main.ui.loader.hide()
 	await wait(20)
@@ -36,6 +36,8 @@ func _ready() -> void:
 	check(a.fixed_markers.any(func(m:Dictionary)->bool:return m.label=="Farm") and a.fixed_markers.any(func(m:Dictionary)->bool:return m.label=="Lighthouse"),"island POI")
 	main.human.put(Vector3(-520,4,-440),PI/2)
 	check(main.human.facing().x>0.99,"heading uses actual actor forward")
+	await wait(20); var cars:=a._live_markers(main.human,{}).filter(func(m:Dictionary)->bool:return m.kind=="car"); var parked:=main.muse_city.traffic.kerb.spaces
+	check(cars.size()>=2 and cars.size()<=8 and cars.all(func(m:Dictionary)->bool:return parked.any(func(s:MuseKerb.Space)->bool:return s.car==null and Vector2(s.at.origin.x,s.at.origin.z).distance_to(m.pos)<0.5)),"the cars that stand nearest are on the map")
 	key(KEY_N); check(a.mode==1,"P1 keyboard zoom")
 	key(KEY_N); check(a.mode==2,"world zoom")
 	key(KEY_N); check(a.mode==0,"zoom cycle")
@@ -73,6 +75,20 @@ func _ready() -> void:
 	check(land!=sea,"actual city and ocean differ")
 	for p in [Vector2(594,12),Vector2(330,-420),Vector2(30,-160),Vector2(0,0)]:
 		check(im.get_pixelv(Vector2i((p-HumanMinimap.ORIGIN)*2.0))!=sea,"atlas coverage %s"%p)
+	# The map shows the city as it is built: its coast lies inside the picture with every jetty, and streets, houses, squares and water each have a colour of their own there.
+	var plan:=MuseCityPlan.read(); var at:=func(p:Vector2)->Color:return im.get_pixelv(Vector2i((p-HumanMinimap.ORIGIN)*2.0))
+	var room:=Rect2(HumanMinimap.ORIGIN,HumanMinimap.EXTENT).grow(-1.0)
+	check(plan.shore.all(func(q:Array)->bool:return room.has_point(Vector2(q[0],q[1]))) and plan.piers.all(func(q:Dictionary)->bool:return room.grow(-float(q.r)).has_point(Vector2(q.at[0],q.at[1]))),"the whole coast and every jetty lie on the map")
+	var road:Color=at.call(Vector2(-400,-360)); var wrong:=0; var asked:=0
+	for lane:Dictionary in plan.lanes:
+		for q:Array in lane.line:
+			asked+=1
+			var c:Color=at.call(Vector2(q[0],q[1])); if absf(c.get_luminance()-road.get_luminance())>0.03 and absf(c.get_luminance()-Color("#aeb1a8").get_luminance())>0.03 and not (c.g>c.r+0.05 and c.g>c.b+0.05):wrong+=1		# asphalt, the stripes of a crossing, or the crown of a street tree over it
+	check(MuseCityConfig.kerb(Vector3(-400,0,-360))<0.0 and wrong*50<asked,"every lane runs on a road on the map (%d of %d points do not)"%[wrong,asked])
+	var dry:int=plan.piers.filter(func(q:Dictionary)->bool:return at.call(Vector2(q.at[0],q.at[1]))!=sea).size()
+	# Fourteen metres out to sea, as far as that is still on the map. An exported game does not check whether a point lies in the picture: it reads what is not its own, and that is the end of it.
+	var off:Array=plan.shore.map(func(q:Array)->Vector2:var p:=Vector2(q[0],q[1]);return p+(p-Vector2(-530,-500)).normalized()*14.0).filter(func(p:Vector2)->bool:return room.has_point(p)); var wet:=off.filter(func(p:Vector2)->bool:return at.call(p)==sea).size()
+	check(dry==4 and off.size()*10>plan.shore.size()*9 and wet*10>off.size()*7,"jetties drawn, and water off the coast (%d of %d on the map, %d in all)"%[wet,off.size(),plan.shore.size()])
 	main.duo.stop(); await wait(); check(a.visible and not b.visible,"guest departure hides its map")
 	print("MAP_RESULT %d/%d" % [passed,passed+failed])
 	get_tree().quit(0 if failed==0 else 1)

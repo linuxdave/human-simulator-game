@@ -1,8 +1,8 @@
 class_name HumanMinimap extends Control
 ## One shared, source-baked map texture, two independent HUD views.
 ## North is always negative world Z. No extra 3D viewport, no physics queries in draw.
-const ORIGIN := Vector2(-800,-740)
-const EXTENT := Vector2(1560,1040)
+const ORIGIN := Vector2(-830,-760)
+const EXTENT := Vector2(1590,1060)
 const OCEAN := Color("#263849")
 const PANEL := Color("#101d2d")
 const BORDER := Color("#aab9c1")
@@ -12,6 +12,9 @@ const BLUE := Color("#6de4ff")
 const ORANGE := Color("#ffab68")
 const RANGE := [160.0,440.0,1700.0]
 const MODE := ["NEAR","REGION","WORLD"]
+## The parts of New Nibbling, for the middle size of the map. In the near one the streets have their names, along the way they run.
+const QUARTERS := [[Vector2(-520,-548),"CENTRAL SNACK"],[Vector2(-504,-690),"UNIVERSITY"],[Vector2(-505,-638),"SKYGLASS"],[Vector2(-716,-600),"HARBOUR"],[Vector2(-664,-500),"MIDTOWN"],[Vector2(-362,-590),"GARDENS"],[Vector2(-545,-452),"DOWNTOWN"],[Vector2(-342,-398),"MARKET"],[Vector2(-600,-352),"ARTS QUARTER"],[Vector2(-536,-286),"BEACH"],[Vector2(-318,-316),"THE DOUGHNUT"]]
+const EVERY := 64.0			# metres from one name of a street to the next
 var ui: GameUI
 var who := 0
 var mode := 0
@@ -20,6 +23,7 @@ var atlas: Texture2D
 var grid_rect := Rect2()
 var map_world := Rect2()
 var fixed_markers: Array[Dictionary] = []
+var _streets: Array = []		# where, how the street runs there, what it is called, how wide that is
 var _ready_markers := false
 var _frame := 0.0
 var _last_location := ""
@@ -102,16 +106,50 @@ func _make_markers() -> void:
 	if m.post: _marker(_p(m.post.at),"mission","Morning post")
 	if m.race and not m.race.spots.is_empty(): _marker(_p(m.race.spots[0]),"mission","Street race")
 	if m.jungle and m.jungle.regatta and not m.jungle.regatta.spots.is_empty(): _marker(_p(m.jungle.regatta.spots[0]),"mission","Regatta")
-	_marker(Vector2(-482,-447),"mission","City missions")
+	_marker(MuseCityAdapter.BOARDS + Vector2(4.0, 0.0),"mission","City missions")
 	_marker(Vector2(35,-59),"mission","Flight school")
 	if m.landfill:
 		for q: Array in [["hopper","mission","The Muncher"],["skip_green","mission","Sorting hall"],["throne","landmark","Mount Stinkmore"],["bridge","landmark","Truck bridge"]]: _marker(_p(m.landfill.works.spot(q[0]).origin),q[1],q[2])
-	# Zipline endpoints and City bridge connection are actual geometry.
+	# Zipline endpoints and the bridge to the city are actual geometry.
 	var z: Dictionary = m.world.plan.zipline
 	_marker(Vector2(z.a[0],z.a[2]),"landmark","Zipline")
-	for end: Vector3 in [MuseBridge.PATH[0],MuseBridge.PATH[-1]]: _marker(_p(end),"landmark","City bridge")
+	for end: Vector3 in [MuseBridge.PATH[0],MuseBridge.PATH[-1]]: _marker(_p(end),"landmark","New Nibbling bridge")
 	for lift: MuseElevator in m.muse_city.gen.elevators: _marker(_p(lift._street_exit),"lift","Lift")
+	_name_streets()
 	_ready_markers = true
+
+func _name_streets() -> void:
+	var f := get_theme_default_font()
+	for road: Dictionary in MuseCityPlan.read().roads:
+		var line := PackedVector2Array(); var long := 0.0
+		for q: Array in road.line: line.append(Vector2(q[0],q[1]))
+		if road.closed: line.append(line[0])
+		for i in line.size()-1: long += line[i].distance_to(line[i+1])
+		var count := maxi(1,roundi(long/EVERY)); var next := 0; var gone := 0.0
+		for i in line.size()-1:
+			var step := line[i].distance_to(line[i+1])
+			while next < count and (next+0.5)*long/count <= gone+step:
+				var d := line[i].direction_to(line[i+1]); var turn := d.angle(); if absf(turn) > PI*0.5: turn -= signf(turn)*PI
+				_streets.append([line[i].lerp(line[i+1],((next+0.5)*long/count-gone)/maxf(step,0.01)),turn,road.name,f.get_string_size(road.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10).x])
+				next += 1
+			gone += step
+
+func _draw_streets() -> void:
+	var f := get_theme_default_font(); var used: Array = [[grid_rect.get_center(),"",Vector2(9,0)],[grid_rect.end-Vector2(34,16),"",Vector2(28,0)],[grid_rect.position+Vector2(grid_rect.size.x-17,18),"",Vector2(8,0)]]; var inner := grid_rect.grow(-5.0)
+	for n: Array in _streets:
+		var q := _map_to_screen(n[0])
+		if not inner.has_point(q): continue
+		var along := Vector2.from_angle(n[1])*(float(n[3])*0.5+2.0)
+		if not (inner.has_point(q-along) and inner.has_point(q+along)): continue
+		var free := true
+		for u: Array in used:
+			if u[1] == n[2] and q.distance_to(u[0]) < 120.0: free = false
+			for a in [-1.0,-0.5,0.0,0.5,1.0]:		# neither lies across the other
+				for b in [-1.0,-0.5,0.0,0.5,1.0]: if (q+along*a).distance_to((u[0] as Vector2)+(u[2] as Vector2)*b) < 15.0: free = false
+		if not free: continue
+		used.append([q,n[2],along]); draw_set_transform(q,n[1]); var at := Vector2(-float(n[3])*0.5,3.5)
+		draw_string_outline(f,at,n[2],HORIZONTAL_ALIGNMENT_LEFT,-1,10,4,PANEL); draw_string(f,at,n[2],HORIZONTAL_ALIGNMENT_LEFT,-1,10,TEXT)
+	draw_set_transform(Vector2.ZERO)
 
 func _map_to_screen(v: Vector2) -> Vector2:
 	return grid_rect.position+(v-map_world.position)/map_world.size*grid_rect.size
@@ -146,6 +184,11 @@ func _live_markers(h: Human, mission: Dictionary) -> Array[Dictionary]:
 		if near.is_empty() or _p(h.global_position).distance_to(m.pos) < _p(h.global_position).distance_to(near.pos): near = m
 	if mission.get("fly",false) and h.helicopter == null and not near.is_empty(): near.edge = true
 	for car in city.traffic.cars: if not car.ai and car.driver == null: out.append({"pos":_p(car.global_position),"kind":"car","label":"Car"})
+	if h.state == Human.WALK and MuseCityConfig.in_bounds(h.global_position,0.0):		# and the nearest few of all those that stand along the kerbs
+		var standing := []
+		for s in city.traffic.kerb.spaces: if s.car == null and s.at.origin.distance_squared_to(h.global_position) < 6400.0: standing.append(s.at.origin)
+		standing.sort_custom(func(a: Vector3,b: Vector3) -> bool: return a.distance_squared_to(h.global_position) < b.distance_squared_to(h.global_position))
+		for p: Vector3 in standing.slice(0,5): out.append({"pos":_p(p),"kind":"car","label":"Car"})
 	if h.state == Human.SWIM:
 		var ring: Vector3 = MuseCityAdapter.Quay.nearest(h.global_position).ring
 		if _p(ring).distance_to(_p(h.global_position)) < 150.0: out.append({"pos":_p(ring),"kind":"steps","label":"Steps","edge":true})
@@ -206,13 +249,13 @@ func _draw() -> void:
 	_last_location = ui.main.area if who==0 else ""
 
 func _draw_labels() -> void:
-	if mode != 2: return
-	var data: Array = [
+	if mode == 0: _draw_streets(); return
+	var data: Array = QUARTERS if mode == 1 else [
 		[Vector2(-520,-550),"NEW NIBBLING"],[Vector2(-84,-250),"NEW NIBBLING BRIDGE"],
 		[Vector2(15,130),"NIBBLING"],[Vector2(594,-80),"FARM ISLAND"],[Vector2(330,-485),"JUNGLE ISLAND"],[Vector2(-330,20),"MOUNT STINKMORE"],[Vector2(-520,-170),"NUMBER TWO WORKS"]]
 	for item in data:
 		var p := _map_to_screen(item[0])
-		if not grid_rect.grow(-30).has_point(p): continue
+		if not grid_rect.grow(-30 if mode == 2 else -14).has_point(p): continue
 		var t: String = item[1]
 		var f := get_theme_default_font()
 		var width := f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
@@ -232,6 +275,8 @@ func _draw_markers(h: Human) -> void:
 		ordered.push_front({"pos":_p(mission.pos),"kind":"target","label":mission.get("label","Target")})
 	var chore: Dictionary = ui.main.landfill.jobs.target(who) if ui.main.landfill else {}
 	if not chore.is_empty(): ordered.push_front({"pos":_p(chore.pos),"kind":"target","label":chore.label})
+	var game: Dictionary = ui.main.muse_city.fun.jobs.target(who) if ui.main.muse_city and ui.main.muse_city.fun else {}
+	if not game.is_empty(): ordered.push_front({"pos":_p(game.pos),"kind":"target","label":game.label})
 	if who == 0:
 		for race in [ui.main.race, ui.main.jungle.regatta if ui.main.jungle else null]:
 			if race and race.next>0 and race.next<race.spots.size():

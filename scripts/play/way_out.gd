@@ -29,6 +29,7 @@ var _from := Vector3.ZERO			# where this look began
 var _goal := Vector3.INF			# the place this look is about, or INF: it is about where they are
 var _ring := false					# the places they came by are used up, and the crumbs are now the ones all round
 var _lower := false
+var _asked := false					# whether the street before the houses has had its turn, see _back
 var _level := false					# where this look began one can stand
 var _fast := false					# where this look began not even the search fits in: whoever is in there is stuck fast between two walls
 var _wait := 0						# ticks more to see whether they really are, or only brushed past something
@@ -46,7 +47,7 @@ func _init(who: Human) -> void: h = who; _cap.radius = 0.25; _cap.height = 1.5; 
 func forget() -> void: tries = 0.0; _next = TRY; _spot = Vector3.INF; _stop()
 func _stop() -> void:
 	if _ring: crumbs.clear()
-	looking = false; _ring = false; _goal = Vector3.INF; _open.clear(); _seen.clear(); _pocket.clear()
+	looking = false; _ring = false; _asked = false; _goal = Vector3.INF; _open.clear(); _seen.clear(); _pocket.clear()
 
 
 ## Below ground and in the whale other rules hold, and there are other ways out.
@@ -57,11 +58,12 @@ func minds() -> bool: return h.state in [Human.WALK, Human.FLOP, Human.SWIM, Hum
 ## Once a tick, after the body has moved.
 func tick(dt: float) -> void:
 	if not minds(): forget(); return
-	var p := h.global_position; _under = _under + dt if p.y < h.world.terrain.height_at(p.x, p.z) - 1.2 else 0.0
+	var p := h.global_position; var ground := h.world.terrain.height_at(p.x, p.z) - 1.2; if DressPark.inside(p.x, p.z) > 1.0: ground = DressPark.height(p.x, p.z) - 0.6		# the hills of the park are hollow
+	_under = _under + dt if p.y < ground else 0.0
 	if _under > 0.6: _under = 0.0; h.rescue("Up again."); return		# through a floor. There is nothing down there
 	if h.is_on_floor() and p.y > h.world.terrain.sea + 0.2 and not _ring and (crumbs.is_empty() or crumbs[-1].distance_to(p) > CRUMB):
 		crumbs.append(p); if crumbs.size() > MANY: crumbs.pop_front()
-	if not _spot.is_finite() or p.distance_to(_spot) > FAR: forget(); _spot = p; return
+	if not _spot.is_finite() or p.distance_to(_spot) > FAR and not (MuseCityConfig.behind_houses(p) and MuseCityConfig.behind_houses(_spot)): forget(); _spot = p; return
 	if h.wish.length() > 0.3 or h.held("jump") or h.hung > 0.4: tries += dt
 	if looking:
 		var found := look_on(); if found != 0: _answer(found > 0)
@@ -96,10 +98,17 @@ func has_one(at: Vector3, swims := false, slides := false) -> bool:
 	_stop(); return r > 0
 
 
+## The floor at this place, a little higher or lower, if a body has room there; else nothing. Under a table there is a floor, but no room.
+func stand(p: Vector3) -> Vector3:
+	var hit := h.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.42, p + Vector3.DOWN * 0.7, 1))
+	return Vector3.INF if hit.is_empty() or hit.normal.y < LEVEL or not _fits(hit.position + Vector3.UP * 0.08) else hit.position
+
+
 ## Where somebody begins, or is put back, who was last seen at this place: there, if one still fits in and has a way out, or else at the nearest place like that.
 func good(p: Vector3) -> Vector3:
 	if _elsewhere(p): return p
 	var ground := h.world.bed(p); if p.y > ground - 0.4 and has_one(p, p.y < h.world.surface(p) - 0.5, true): return p
+	if MuseCityConfig.behind_houses(p): var q := _street(p); if q.is_finite(): return q
 	var all := _all_places(Vector3(p.x, maxf(p.y, ground), p.z)); all.reverse()
 	for q in all: if has_one(q): return q
 	return HOME
@@ -118,6 +127,7 @@ func _in_pocket(p: Vector3) -> bool: return _pocket.any(func(s: Vector3) -> bool
 
 ## Along the way they came, to the first place that is not in here as well. After that any open place near by.
 func _back() -> void:
+	if not _asked and MuseCityConfig.behind_houses(h.global_position): _asked = true; var s := _street(h.global_position); if s.is_finite(): crumbs.append(s)		# over the houses to the street: from their roofs one only falls into the yard again
 	while true:
 		if crumbs.is_empty():
 			if _ring: break
@@ -126,6 +136,10 @@ func _back() -> void:
 		look_from(c); if _open.is_empty() or c.y - _from.y > 1.0 or _open[0][2] == INF or not _level: continue		# it stood on something that is not there any more, or right on an edge
 		_goal = c; return
 	_stop(); h.last_safe = HOME; h.rescue("Home again.")
+
+
+## The pavement before the houses, where one of the people of the city would walk.
+func _street(p: Vector3) -> Vector3: var q := MuseCrowd.spot(p, h.get_world_3d().direct_space_state); return q + Vector3.UP * 0.05 if q.is_finite() else q
 
 
 ## Level places under the open sky here and all round, the nearest last. Up or down counts more than along.
@@ -161,7 +175,7 @@ func _across(p: Vector3, kind: int, step: Vector3) -> bool:
 		var to := _settle(at, false); if to.is_empty(): return true
 		var q: Vector3 = to[0]; if kind == STEEP and q.y > p.y + 0.1: continue
 		same += 1; if absf(q.y - low) < 0.3: continue
-		low = q.y; _lower = _lower or q.y < p.y - 0.05; var d := q - _from; if Vector2(d.x, d.z).length() > AWAY: return true
+		low = q.y; _lower = _lower or q.y < p.y - 0.05; var d := q - _from; if Vector2(d.x, d.z).length() > AWAY and not MuseCityConfig.behind_houses(q): return true
 		_add(q, to[1])
 	if low < INF: return false
 	for up: float in [0.4, 0.8]:
@@ -188,7 +202,7 @@ func _cast(p: Vector3, way: Vector3) -> float: _q.transform = Transform3D(Basis(
 ## How high the hop has to go so that it passes over everything on the way: metres over the line between the two ends.
 func height(from: Vector3, to: Vector3) -> float:
 	var best := 3.0; var least := INF
-	for high: float in [2.2, 3.2, 4.5, 6.5, 9.0, 13.0]:
+	for high: float in [2.2, 3.2, 4.5, 6.5, 9.0, 13.0] + ([18.0, 25.0, 34.0] if MuseCityConfig.behind_houses(from) else []):
 		var hits := 0; for i in range(2, 15): var t := i / 15.0; if not _fits(from.lerp(to, t) + Vector3.UP * (4.0 * high * t * (1.0 - t) + 0.1)): hits += 1
 		if hits < least: least = hits; best = high
 		if hits == 0: break

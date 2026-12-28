@@ -31,7 +31,7 @@ func _ready() -> void:
 
 ## Whatever the next numbers are, they start with everything from 0.20.0.
 func later_versions() -> void:
-	for mine: String in ["0.20.1", "0.21.0", "0.21.7", "0.22.0", "0.100.0", "1.0.0", "12.3.4"]:
+	for mine: String in ["0.20.1", "0.21.0", "0.21.7", "0.22.0", "0.24.0", "0.100.0", "1.0.0", "12.3.4"]:
 		world("later-" + mine, mine); var old := file("0.20.0"); var sha := write(old, text(played(20))); var sha_bak := write(old + ".bak", text(played(19)))
 		Save.load_game(); check(whole() and rides() == 20 and Save.notice == "", "%s goes on from 0.20.0" % mine)
 		check(not DirAccess.dir_exists_absolute(Save.folder), "%s writes nothing while it loads" % mine)
@@ -74,8 +74,8 @@ func damaged() -> void:
 
 ## Files that those versions have written themselves, with their own code and with progress of every kind in them. They must stay readable for good, whatever is added to a save later on.
 func real_files() -> void:
-	for v: String in ["0.17.0", "0.17.1", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.21.1", "0.22.0"]:
-		var words := FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % v); var was: Dictionary = JSON.parse_string(words); world("real-" + v, "0.21.0" if v < "0.21.0" else "0.21.1" if v < "0.21.1" else "0.22.0" if v < "0.22.0" else "0.23.0"); var sha := write(file(v), words); Save.load_game(); var gone := missing(was, Save.state)
+	for v: String in ["0.17.0", "0.17.1", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.21.1", "0.22.0", "0.23.0"]:
+		var words := FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % v); var was: Dictionary = JSON.parse_string(words); world("real-" + v, "0.21.0" if v < "0.21.0" else "0.21.1" if v < "0.21.1" else "0.22.0" if v < "0.22.0" else "0.23.0" if v < "0.23.0" else "0.24.0"); var sha := write(file(v), words); Save.load_game(); var gone := missing(was, Save.state)
 		check(was.size() >= 26 and gone.is_empty() and Save.notice == "", "a game that %s has written comes along with everything in it" % v, gone if gone else "%d things" % was.size())
 		Save.store(); Save.load_game(); check(missing(was, Save.state).is_empty() and Save.notice == "" and FileAccess.get_sha256(file(v)) == sha, "and is still all there after the first save of this version")
 ## Whatever is in a and not in b.
@@ -96,11 +96,12 @@ const KINDS := [null, true, 7.0, "x", [], {}]
 ## Some counters begin with the first time, so no new game has them. Whoever has them keeps them, from an older version and from one start to the next; what is no number there stays out.
 func counters() -> void:
 	var six := ["bowled", "post", "pulled", "riding", "snowballs", "snowed"]; var there := func() -> bool: return six.all(func(k: String) -> bool: return int(Save.state.stats.get(k, 0)) == 3 + six.find(k))
-	world("counters", "0.23.0"); var d := played(5); for i in six.size(): d.stats[six[i]] = 3 + i
-	d.stats.merge({ "odd1": "many", "odd2": [1], "odd3": null, "odd4": true }); var sha := write(file("0.22.0"), text(d)); Save.load_game(); check(there.call() and whole() and rides() == 5 and Save.notice == "", "counters that begin with the first time come along", Save.state.stats); check(not Save.state.stats.keys().any(func(k: String) -> bool: return k.begins_with("odd")), "and what is no number does not")
-	for i in 3: Save.store(); Save.load_game()
-	check(there.call() and whole(), "three starts later they are still there"); check(FileAccess.get_sha256(file("0.22.0")) == sha, "and the older file is as it was")
-	world("counters2", "0.23.0"); write(file("0.22.0"), text(played(6))); Save.load_game(); check(rides() == 6 and whole() and Save.notice == "" and not six.any(func(k: String) -> bool: return Save.state.stats.has(k)), "a game without them is whole as well, and gets none")
+	for q: Array in [["0.22.0", "0.23.0"], ["0.23.0", "0.24.0"]]:
+		var was: String = q[0]; var way := "from %s to %s: " % q; world("counters-" + was, q[1]); var d := played(5); for i in six.size(): d.stats[six[i]] = 3 + i
+		d.stats.merge({ "odd1": "many", "odd2": [1], "odd3": null, "odd4": true }); var sha := write(file(was), text(d)); Save.load_game(); check(there.call() and whole() and rides() == 5 and Save.notice == "", way + "counters that begin with the first time come along", Save.state.stats); check(not Save.state.stats.keys().any(func(k: String) -> bool: return k.begins_with("odd")), way + "and what is no number does not")
+		for i in 3: Save.store(); Save.load_game()
+		check(there.call() and whole(), way + "three starts later they are still there"); check(FileAccess.get_sha256(file(was)) == sha, way + "and the older file is as it was")
+		world("counters2-" + was, q[1]); write(file(was), text(played(6))); Save.load_game(); check(rides() == 6 and whole() and Save.notice == "" and not six.any(func(k: String) -> bool: return Save.state.stats.has(k)), way + "a game without them is whole as well, and gets none")
 
 
 func own_file() -> void:

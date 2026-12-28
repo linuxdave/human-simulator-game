@@ -203,9 +203,9 @@ static func _parapet_and_roof(root: Node3D, wdt: float, dep: float, h: float, sp
     if bool(spec.get("roof_props", false)):
         # A landing pad takes the whole middle of a roof: there everything stands in the corners.
         var pad: bool = bool(spec.get("helipad", false))
-        for off in ([Vector2(wdt * 0.5 - 1.45, dep * 0.5 - 1.15), Vector2(wdt * 0.5 - 1.45, 1.15 - dep * 0.5)] if pad else [Vector2(wdt * 0.3, dep * 0.3), Vector2(-wdt * 0.3, -dep * 0.25)]):
+        for off: Vector2 in machines(wdt, dep, pad, float(spec.get("aside", 0.0))):
             var ac: MeshInstance3D = MuseMeshFactory.box(Vector3(2.2, 1.0, 1.6), MuseMaterialFactory.metal(2))
-            ac.position = Vector3((off as Vector2).x, h + 0.8, (off as Vector2).y)
+            ac.position = Vector3(off.x, h + 0.8, off.y)
             root.add_child(ac)
             MuseMeshFactory.add_collision(root, Vector3(2.2, 1.0, 1.6), ac.position)
         # Roof access bulkhead (the "elevator house") - visual anchor for elevator top exit
@@ -214,6 +214,19 @@ static func _parapet_and_roof(root: Node3D, wdt: float, dep: float, h: float, sp
         bulk.position = _lift_house(wdt, dep, h, pad)
         root.add_child(bulk)
         MuseMeshFactory.add_collision(root, Vector3(wide, 2.4, wide), bulk.position)
+
+## Where the lift of a tower stands, from the middle of the tower: two metres behind the line of the houses, in the court they leave open for it. That is not always the middle of the tower's front: near a corner the court lies further along the street.
+static func court(b: Dictionary) -> Vector3:
+    var gaps: Array = b.raw.gaps
+    for g: Dictionary in gaps:
+        var kind: String = g.kind; var at: Array = g.at
+        if kind == "lift": return Vector3(float(at[0]), 0.0, float(at[1]) - 2.0)
+    return Vector3(0.0, 0.0, float(b.front))
+
+## The two machines on a roof. With a landing pad both stand in corners; without one the first stands at the front, on whichever side the bridge from the lift does not arrive.
+static func machines(wdt: float, dep: float, pad: bool, aside: float) -> Array[Vector2]:
+    if pad: return [Vector2(wdt * 0.5 - 1.45, dep * 0.5 - 1.15), Vector2(wdt * 0.5 - 1.45, 1.15 - dep * 0.5)]
+    return [Vector2(wdt * (-0.3 if aside > 2.0 else 0.3), dep * 0.3), Vector2(-wdt * 0.3, -dep * 0.25)]
 
 static func _lift_house(wdt: float, dep: float, h: float, pad: bool) -> Vector3:
     return Vector3(1.5 - wdt * 0.5, h + 1.2, 1.5 - dep * 0.5) if pad else Vector3(-wdt * 0.32, h + 1.2, -dep * 0.32)

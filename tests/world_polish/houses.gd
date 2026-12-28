@@ -173,8 +173,9 @@ func _temple() -> void:
 	expect(bad <= n / 50 and open == 0, "the jungle temple has a ceiling", "%d looks up from inside: %d end on the back of something, %d in the sky" % [n, bad, open])
 func _pier_steps() -> void:
 	var bad := 0; var n := 0; seed(4)
-	for s in main.muse_city.find_children("PierSteps*", "MultiMeshInstance3D", true, false):
-		var f := (s as MultiMeshInstance3D).multimesh.mesh.get_faces()
+	var all := {}; for s: MeshInstance3D in main.muse_city.find_children("PierSteps*", "MeshInstance3D", true, false): all[s.mesh] = true
+	for mesh: Mesh in all:
+		var f := mesh.get_faces()
 		for i in 60: var from := Vector3(randf_range(-9, 9), randf_range(-14, -4), randf_range(-6, -1.5)); var way := (Vector3(randf_range(-9, 9), randf_range(-14, -2), 1.2) - from).normalized(); var k := front(f, from, way); if k != 0: n += 1; bad += int(k < 0)
 	expect(n > 40 and bad == 0, "the steps at the bridge have a back", "%d looks from under the deck, %d through them" % [n, bad])
 

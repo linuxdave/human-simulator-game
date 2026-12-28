@@ -3,6 +3,7 @@ class_name Deck extends AnimatableBody3D
 
 var velocity := Vector3.ZERO
 var spin := 0.0					# radians a second
+var dizzy := false				# small and quick, like a roundabout: the view stands still over its middle while somebody goes round on it, and does not turn with it
 
 
 func holds(_p: Vector3) -> bool: return false

@@ -396,7 +396,7 @@ func test_drains_things_fall_in() -> void:
 # ---- the house -------------------------------------------------------------------------------------------------------
 func at_home(x: float, y: float, z: float) -> Vector3: return main.house.at * Vector3(x, y, z)
 func test_house_things_stay() -> void:
-	var s := main.house; Save.state.home = { "things": {}, "given": [] }; Save.state.missions.erase(House.ID); s.done = false; if Save.has("shoes_rabbit"): Save.state.items.erase("shoes_rabbit")
+	var s := main.house; Save.state.home = Save.fresh().home; Save.state.missions.erase(House.ID); s.done = false; if Save.has("shoes_rabbit"): Save.state.items.erase("shoes_rabbit")
 	var p := at_home(0.4, 0.4, 1.0); h.put(p, 0.0); h.puppet = { "move": Vector3.ZERO }; await ticks(320); note("%d things already there" % Save.state.home.things.size()); ok(Save.state.home.things.keys().all(func(u: String) -> bool: return u.begins_with("home:")) and not Save.state.missions.has(House.ID), "what was there from the start is not counted")
 	var cone: Prop = null; for q: Node in main.world.props.get_children(): if q is Prop and q.kind == "cone" and q.uid.begins_with("loose:") and not s.has(q.global_position): cone = q
 	var d := at_home(-1.55, 0.5, 7.4); cone.global_position = d + Vector3.UP * 0.1; cone.linear_velocity = Vector3.ZERO; cone.sleeping = false; h.put(at_home(-1.5, 0.45, 2.6), 0.0); await ticks(60)
@@ -410,7 +410,7 @@ func test_house_things_stay() -> void:
 
 
 func test_house_deliveries_and_walls() -> void:
-	var s := main.house; Save.state.home = { "things": {}, "given": [] }; await put(96.8, 50.6); s.deliver("fish_home"); await ticks(200); var lamp: Prop = null; for q: Node in main.world.props.get_children(): if q is Prop and q.uid == "gift:fish_home": lamp = q
+	var s := main.house; Save.state.home = Save.fresh().home; await put(96.8, 50.6); s.deliver("fish_home"); await ticks(200); var lamp: Prop = null; for q: Node in main.world.props.get_children(): if q is Prop and q.uid == "gift:fish_home": lamp = q
 	ok(lamp != null and lamp.kind == "glass_lamp" and not s.has(lamp.global_position) and lamp.global_position.distance_to(s.at.origin) < 12.0, "a lamp stands on the lawn"); ok(lamp.find_children("*", "OmniLight3D", true, false).size() == 1, "and it is lit"); s.deliver("regatta"); await ticks(200); for q: Node in main.world.props.get_children(): if q is Prop and q.uid == "gift:regatta": ok(absf(q.global_position.y - at_home(0, 0, 0).y) < 2.0, "a stone bath stays on top of the lawn"); q.queue_free()
 	s.deliver("fish_home"); await ticks(5); var n := 0; for q: Node in main.world.props.get_children(): if q is Prop and q.uid == "gift:fish_home": n += 1
 	ok(n == 1, "only once"); ok(s.plan.lawn.size() >= s.plan.gifts.size(), "room for all of them"); for q: Array in s.plan.lawn: var w := at_home(q[0], 0.0, q[1]); var look := PhysicsShapeQueryParameters3D.new(); var b := SphereShape3D.new(); b.radius = 0.5; look.shape = b; look.collision_mask = 1; look.transform.origin = main._floor(w.x, w.z) + Vector3.UP * 0.75; ok(main.get_world_3d().direct_space_state.intersect_shape(look, 1).is_empty(), "nothing in the way at %s" % str(q))

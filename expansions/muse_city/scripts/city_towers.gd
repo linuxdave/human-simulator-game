@@ -63,11 +63,21 @@ static func tiers(b: Dictionary) -> Array[Dictionary]:
 static func look(b: Dictionary) -> Array: var all: Array = LOOKS[b.district]; return all[int(b.idx) % all.size()]
 
 
-## What the towers mirror of each other, by plot.
-static func skyline(plans: Array) -> PackedVector4Array:
-	var out := PackedVector4Array(); out.resize(64)
-	for b: Dictionary in plans: var l := look(b); out[int(b.gx) + 4 + (int(b.gz) + 4) * 8] = Vector4(b.wide * 0.5, b.deep * 0.5, b.h, 0.0 if l[0] == GLASS else 1.0 if l[1] in [S.BRICK, S.CLINKER] else 0.6)
-	return out
+## What the towers mirror: how high it is every two metres, and what it is made of there.
+static func skyline(plots: Array[MuseBlock]) -> ImageTexture:
+	var w := 290; var h := 249; var map := PackedByteArray(); map.resize(w * h * 2); var from := MuseCityConfig.FROM
+	var fill := func(p: PackedVector2Array, high: float, kind: float) -> void:
+		var lo := p[0]; var hi := p[0]; for q in p: lo = lo.min(q); hi = hi.max(q)
+		for j in range(maxi(floori((lo.y - from.y) * 0.5), 0), mini(ceili((hi.y - from.y) * 0.5), h - 1) + 1):
+			for i in range(maxi(floori((lo.x - from.x) * 0.5), 0), mini(ceili((hi.x - from.x) * 0.5), w - 1) + 1):
+				var at := (j * w + i) * 2; if high > map[at] and Geometry2D.is_point_in_polygon(from + Vector2(i + 0.5, j + 0.5) * 2.0, p): map[at] = clampi(roundi(high), 1, 255); map[at + 1] = roundi(kind * 255.0)
+	for b in plots:
+		var t := Transform2D(-float(b.plan.yaw), Vector2(b.plan.at.x, b.plan.at.z))
+		for q: Dictionary in b.ring.houses: fill.call(t * (q.poly as PackedVector2Array), q.roof, 0.6 + 0.4 * float(q.own))
+		if not b.plan.tower: continue
+		var l := look(b.plan); var kind := 0.0 if l[0] == GLASS else 1.0 if l[1] in [S.BRICK, S.CLINKER] else 0.6
+		for q in tiers(b.plan): var x: float = q.r if q.has("r") else q.hw; var z: float = q.r if q.has("r") else q.hd; fill.call(t * PackedVector2Array([Vector2(q.x - x, q.z - z), Vector2(q.x + x, q.z - z), Vector2(q.x + x, q.z + z), Vector2(q.x - x, q.z + z)]), q.y1, kind)
+	return ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RG8, map))
 
 
 # ---- laying --------------------------------------------------------------------------------------------------------------
@@ -140,7 +150,7 @@ static func _terrace(k: MuseKit, t: Dictionary, next: Dictionary, y: float, ston
 		if room > 1.3 and s != 0:		# hedges in long boxes; on the side of the lift there are none
 			var x := -long + 2.0
 			while x < long - 1.8:
-				if dice.randf() < 0.75: k.use(S.PLANKS, S.OWN, Color(0.42, 0.29, 0.18)); k.block(Vector3(x - 1.25, 0.02, out - 0.95), Vector3(x + 1.25, 0.46, out - 0.30)); k.hard(Vector3(x - 1.25, 0, out - 0.95), Vector3(x + 1.25, 0.85, out - 0.30)); _stand(sets, "town/bux_hedge_box_long_low_1", frame * Transform3D(Basis().scaled(Vector3(0.70, 0.42, 0.16)), Vector3(x, 0.42, out - 0.62)))
+				if dice.randf() < 0.75: k.use(S.PLANKS, S.OWN, Color(0.42, 0.29, 0.18)); k.block(Vector3(x - 1.25, 0.02, out - 0.95), Vector3(x + 1.25, 0.46, out - 0.30)); k.hard(Vector3(x - 1.25, 0, out - 0.95), Vector3(x + 1.25, 0.85, out - 0.30)); _stand(sets, "town/bux_hedge_box_long_low_1", frame * Transform3D(Basis().scaled(Vector3(0.60, 0.46, 0.52)) * Basis(Vector3.UP, DressCells.ASKEW), Vector3(x, 0.40, out - 0.62)))
 				x += 3.1
 
 
@@ -188,7 +198,7 @@ static func _roof(k: MuseKit, b: Dictionary, stone: Color, dice: RandomNumberGen
 	var w: float = b.wide * 0.5; var d: float = b.deep * 0.5; var h: float = b.h; var plate := { "x": 0.0, "z": 0.0, "hw": w - 0.02, "hd": d - 0.02 }; _belt(k, plate, h, TOP if h > 14.0 else [Vector2(0.0, -0.4), Vector2(0.24, -0.3), Vector2(0.30, 0.0), Vector2(0.30, 0.92), Vector2(0.36, 0.94), Vector2(0.36, 1.02), Vector2(0.0, 1.02)], stone, b, 0.06)
 	k.xf = Transform3D(Basis(), Vector3(0, DOWN, 0)); k.use(S.SMOOTH, S.OWN, stone); for s in 4: var g := _side({ "x": 0.0, "z": 0.0, "hw": w - 0.2, "hd": d - 0.2 }, s); var r: Vector3 = g[1]; k.face(g[0] + r + Vector3(0, h + 0.3, 0), -r, Vector3(0, 0.72, 0), 0.7, 1.0); var out := Vector3(r.z, 0, -r.x).normalized() * -0.18; k.quad(g[0] + out + Vector3(0, h + 1.02, 0), g[0] + r + out + Vector3(0, h + 1.02, 0), g[0] + r + Vector3(0, h + 1.02, 0), g[0] + Vector3(0, h + 1.02, 0))
 	k.use(S.SETTS_BIG, S.OWN, Color(0.40, 0.39, 0.37)); k.face(Vector3(-w + 0.2, h + 0.305, d - 0.2), Vector3(w * 2.0 - 0.4, 0, 0), Vector3(0, 0, -d * 2.0 + 0.4)); var pad: bool = b.pad; var W: float = b.wide; var D: float = b.deep
-	for q: Vector2 in ([Vector2(W * 0.5 - 1.45, D * 0.5 - 1.15), Vector2(W * 0.5 - 1.45, 1.15 - D * 0.5)] if pad else [Vector2(W * 0.3, D * 0.3), Vector2(-W * 0.3, -D * 0.25)]): _machine(k, Vector3(q.x, h + 0.3, q.y))
+	for q: Vector2 in MuseBuildingFactory.machines(W, D, pad, MuseBuildingFactory.court(b).x): _machine(k, Vector3(q.x, h + 0.3, q.y))
 	var wide := 2.4 if pad else 3.2; var c := MuseBuildingFactory._lift_house(W, D, h, pad); var e := wide * 0.5; k.use(S.SMOOTH, S.OWN, stone.darkened(0.08)); k.block(c + Vector3(-e, -0.9, -e), c + Vector3(e, 1.2, e), MuseKit.U); k.use(S.TIN, S.OWN, Color(0.36, 0.37, 0.38)); k.block(c + Vector3(-e - 0.12, 1.2, -e - 0.12), c + Vector3(e + 0.12, 1.32, e + 0.12), MuseKit.U)
 	k.use(S.PAINT, S.OWN, Color(0.36, 0.12, 0.09)); k.block(c + Vector3(-0.45, -0.9, e), c + Vector3(0.45, 1.05, e + 0.04), MuseKit.K); k.use(S.METAL, S.OWN, Color(0.55, 0.55, 0.55)); k.block(c + Vector3(0.28, 0.02, e + 0.04), c + Vector3(0.36, 0.10, e + 0.10)); k.use(S.LAMP, S.OWN, Color(1.0, 0.80, 0.50), 0.8); k.box(c + Vector3(0, 1.12, e + 0.09), Vector3(0.36, 0.08, 0.14))
 	if h > 45.0:		# a mast with a red lamp that does not blink

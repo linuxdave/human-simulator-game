@@ -4,6 +4,7 @@ class_name District extends Node3D
 const CELL := 32.0
 const FLAT := ["streetlight_flowers_group_1", "ivy_building_1", "ivy_bistro_1", "paris_stringlights_geomcache_01a_1", "paris_stringlights_geomcache_01b_1", "paris_stringlights_geomcache_01c_1", "paris_stringlights_geomcache_01d_1", "paris_stringlights_hook_1", "flower_bistro_1", "flower_bistro_2", "forest_ground_patch_leafs_b_1", "forest_ground_patch_leafs_big_a_1", "forest_ground_patch_leafs_med_b_1", "doormat_1"]		# whose shadows nobody would miss
 const FAR := 38.0			# metres from a big building to where its plainer copy takes over
+const AWAY := 600.0			# metres to the middle of sixteen crowds of plants to where they are drawn as one. Nearer it costs more than it saves: from 200 m on it was two milliseconds of the graphics card at the dump, for woods behind its hills
 var data: Dictionary
 var id: String
 var ready_to_play := false
@@ -59,10 +60,11 @@ func _plant(p: Dictionary, body: StaticBody3D) -> void:
 	if m == null: push_warning("no mesh %s/%s" % [p.pack, p.asset]); return
 	var cells := {}; var a: String = p.asset; var tree: bool = p.pack == "trees"; var bush := a.begins_with("bush"); var rock := a.begins_with("rock"); var wild: Array = WILD.get(a, [0.0, 52.0, false]) if p.pack == "jungle" else []; var cell := CELL if tree and not bush else 40.0 if not wild.is_empty() else 24.0
 	for q: Array in p.at: if not _clear(q[0], q[2]): var c := Vector2i(floori(q[0] / cell), floori(q[2] / cell)); (cells.get_or_add(c, []) as Array).append(q)
+	var lasting := {}
 	for c: Vector2i in cells:
-		var list: Array = cells[c]; var mid := Vector3((c.x + 0.5) * cell, 0, (c.y + 0.5) * cell); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = m; mm.instance_count = list.size()
-		for i in list.size():
-			var q: Array = list[i]; var b := Basis(Vector3.UP, deg_to_rad(q[3])) * Basis(Vector3.RIGHT, deg_to_rad(q[6])); mm.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2]) - mid)); mm.set_instance_custom_data(i, Color(q[5], 0, 0, 0))
+		var list: Array = cells[c]; var mid := Vector3((c.x + 0.5) * cell, 0, (c.y + 0.5) * cell); var mm := _heap(m, list, mid)
+		for q: Array in list:
+			var b := _turned(q)
 			if tree and not bush: Solid.trunk(body, Vector3(q[0], q[1], q[2]), 0.22 * q[4] * (1.5 if a.ends_with("_a") else 1.0))
 			elif not wild.is_empty():
 				if GREAT.has(a): Solid.bark(body, "bark/" + a, m, Transform3D(b.scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2])))
@@ -76,10 +78,30 @@ func _plant(p: Dictionary, body: StaticBody3D) -> void:
 		elif a.begins_with("fern"): g.visibility_range_end = 46.0; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif a.begins_with("pebble"): g.visibility_range_end = 40.0; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if g.visibility_range_end > 0.0: g.visibility_range_end_margin = 5.0
+		else: lasting[c] = g
 		add_child(g)
 		if (tree or bush) and wild.is_empty():		# shadows come from a thinner copy that is not itself seen
 			var s := MultiMeshInstance3D.new(); s.multimesh = mm; s.position = mid; s.lod_bias = 0.3; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.set_meta("asset", a + " (shadow)"); if bush: s.visibility_range_end = 60.0
 			add_child(s)
+	_from_afar(m, a, cell, cells, lasting)
+
+
+static func _turned(q: Array) -> Basis: return Basis(Vector3.UP, deg_to_rad(q[3])) * Basis(Vector3.RIGHT, deg_to_rad(q[6]))
+static func _heap(m: Mesh, list: Array, mid: Vector3) -> MultiMesh:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = m; mm.instance_count = list.size()
+	for i in list.size(): var q: Array = list[i]; mm.set_instance_transform(i, Transform3D(_turned(q).scaled(Vector3.ONE * float(q[4])), Vector3(q[0], q[1], q[2]) - mid)); mm.set_instance_custom_data(i, Color(q[5], 0, 0, 0))
+	return mm
+
+
+## What one sees at any distance stands in small crowds, because each is drawn as finely as its nearest plant needs. From the city across the water these were a thousand drawings for a wood on the horizon:
+## far away sixteen of them are one, which hides them while it is seen itself.
+func _from_afar(m: Mesh, a: String, cell: float, cells: Dictionary, near: Dictionary) -> void:
+	var large := {}; for c: Vector2i in near: (large.get_or_add(Vector2i(floori(c.x * 0.25), floori(c.y * 0.25)), []) as Array).append(c)
+	for l: Vector2i in large:
+		if large[l].size() < 2: continue
+		var all := []; for c: Vector2i in large[l]: all.append_array(cells[c])
+		var mid := Vector3((l.x + 0.5) * cell * 4.0, 0, (l.y + 0.5) * cell * 4.0); var g := MultiMeshInstance3D.new(); g.multimesh = _heap(m, all, mid); g.position = mid; g.set_meta("asset", a + " (far)"); g.visibility_range_begin = AWAY; g.visibility_range_begin_margin = 5.0; add_child(g)
+		for c: Vector2i in large[l]: var n: MultiMeshInstance3D = near[c]; g.cast_shadow = n.cast_shadow; n.visibility_parent = n.get_path_to(g)
 
 
 ## Plain boxes well inside the walls: whatever is wholly behind them is not drawn at all.

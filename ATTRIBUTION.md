@@ -134,17 +134,24 @@ The Human, clothes, scarf, gnome, goats, horns, birds, the turtles and their thi
 
 The game runs on the **Godot Engine** 4.8 (MIT, https://godotengine.org/license). It is not in the source archive. The Mac app and the Windows game contain Godot's official, unchanged program for each system; its licence and those of the libraries in it are `licenses/godot-MIT.txt` and `licenses/godot-third-party.txt`.
 
-## Muse City, rebuilt after 0.21.1
+## New Nibbling: `expansions/muse_city`, `expansions/city_dress`, `assets/city_dress`
 
 In the game the city is called New Nibbling since 0.23.0. It was made as the expansion *Muse City*, and its credits, its licence and its folder keep that name.
 
-The blocks, houses, shop fronts and what stands in their windows, the towers, streets, squares, cars and the shop signs are original: laid part by part by the game's own scripts (`expansions/muse_city/scripts/city_*.gd`) and coloured by its own shaders (`shaders/city*.gdshader*`). All shops and their names are invented. Nothing was downloaded for it. From works already credited above it uses, with their files unchanged:
+**199 photographed models and 71 surfaces by Poly Haven**, https://polyhaven.com, and **23 models, leaf scans and surfaces by ambientCG** (Lennart Demes), https://ambientcg.com, all **CC0 1.0**. Each one with its maker, its page and the SHA-256 of every file that was fetched: `licenses/city-dress-CC0.txt`. Made by: Adam Nekola, Adrian C, Alexander Shulha, Amal Kumar, Anzor Lezhava, Aron Łyczek, Arrangemonk, Balen, Benny Weimer, Bhargav Kubal, Blemonade, Caspian Fortune, Charles Nderitu, Charlotte Baglioni, colormass, DaDrood, Dairon Sanchez, Dario Barresi, Derek Wight, Dimitrios Savva, Ethan Place, Ethan Simon-Law, Fabi_G, Fernando Quinn, Flo Tasser, Fran Calvente, Gabriel Radić, Galo Benivegna, Gonçalo Felício, Greg Zaal, GurJas Studios, Hank Kaamura, James Ray Cock, Jan Martens, Jenelle van Heerden, Jiří Ptáček, JN_3DPRINTINGNERD, Joe Seabuhr, John Hutcheson, John Malcolm, Jorge Camacho, Joseph Burgan, Josh Dean, Jurita Burger, Kirill Sannikov, Kuutti Siitonen, L, Luca B, Luis José Fernández Rodríguez, Mateusz Sadek, Maximilian Schuster, Miroslav Turura, MP, Mutanzom3D, Nazar Borodavka, Oday Abuzaeed, Oliver Harries, Pacific Penguin, ParzivalCG, Patrik Pangerl, PeterM, PierreB3D, Plat251, Rahul Chaudhary, Rajil Jose Macatangay, Raunox, Rico Cilliers, Riley Queen, Rob Tuytel, Satyaki Mandal, Savva Zakharov, Sean Buckley, Sebastian Platen, Sergej Majboroda, Serhii Khromov, Sofia Pahaoja, Stephan Seeliger, Sơn Nguyễn, Thomas Paul Mouilleron, Timothy3D, Tina, Ulan Cabanilla, Yann Kervran.
+Changes: taken apart, made plainer in three steps, recoloured, joined into stalls, windows, yards and heaps, pictures made smaller and put together as the pages of common books.
 
-- **Amazon Lumberyard Bistro** (**CC BY 4.0**): 25 of its pictures of brick, stone, plaster, wood, roofing, paving, metal, cloth and frosted glass, and the reliefs that belong to them, as the 26 materials of the city. Changes, made while the game loads: each is brought to one size, evened out by its own average colour and given other colours. Its street lamp with the flower baskets, café chair and table, bin, box hedge and flowers stand in the streets as they are, the hedge and flowers in other sizes.
-- **EZ-Tree** (**MIT**): ash, aspen and oaks along the kerbs, on the plaza and in the parks.
-- **Poly Haven** and **ambientCG** (**CC0**): the ground of the lawns, tufts of grass and ferns.
+From works credited above it uses as well:
+
+- **Amazon Lumberyard Bistro** (**CC BY 4.0**): 25 of its pictures of brick, stone, plaster, wood, roofing, paving, metal, cloth and frosted glass, and the reliefs that belong to them, as the 26 materials of the houses. Changes, made while the game loads: each is brought to one size, evened out by its own average colour and given other colours. Its street lamp with the flower baskets, café chair and table, bin, box hedge and flowers stand in the streets, the hedge and flowers in other sizes; its blossoms also fill tubs, baskets and window boxes.
+- **EZ-Tree** (**MIT**): oaks, ashes, aspens, pines and bushes in the streets, in the park and along the shore.
+- **Poly Haven** and **ambientCG** (**CC0**): the ground of the lawns, tufts of grass, ferns and pebbles.
 - **0 A.D.** by Wildfire Games (**CC BY-SA 3.0**): the lavender in the flower beds, not changed but for its size.
 - **MakeHuman** (**CC0**) and the **Carnegie Mellon University Motion Capture Database**: the people of the city are the 28 figures of the town and move as they do. Clothes, hair and shoes are given other colours by a shader.
+
+**The letters** on shop signs, boards and posters were painted with 18 typefaces: Bungee, Bungee Shade, Lobster, Rye, Monoton, Pacifico, Abril Fatface, Limelight, Alfa Slab One, Titan One, Caveat Brush, Bebas Neue, Playball, Shrikhand and Black Ops One (**SIL Open Font License 1.1**), Permanent Marker, Luckiest Guy and Special Elite (**Apache License 2.0**). Their makers and both licences: `licenses/city-sign-fonts.txt`.
+
+Everything else was made for this game by its own scripts, without outside artwork: the plan of the city, its shore, streets, squares and park (`tools/city_dress`), the blocks, houses, shop fronts, towers and cars (`expansions/muse_city/scripts/city_*.gd`), the set pieces, prints and posters, the twelve shops one can walk into and what moves in them, the piano, the rocket, the cheeses, the birds, the hats, the woven canvas of the awnings (`tools/city_dress/awning.py`), the plates between the quarters, and the shaders (`shaders/city*.gdshader*`). All shops, their names and their jokes are invented. The 49 noises `assets/sounds/city_*` were worked out from noise, pulses, filters and echoes by `tools/city_dress/sounds.py`: no recording and no generator was used, and none of them is music.
 
 ## Muse City, wardrobe and friendly visitors (0.18.0)
 

@@ -120,7 +120,7 @@ func safe_exit_position() -> Vector3:
         if not hit.is_empty():
             return (hit["position"] as Vector3) + Vector3(0.0, 0.35, 0.0)
     if MuseCityConfig.is_city_solid(side.x, side.z):
-        return Vector3(side.x, MuseCityConfig.DECK_Y + 0.35, side.z)
+        return Vector3(side.x, MuseCityConfig.ground(side.x, side.z) + 0.35, side.z)
     return last_safe + Vector3(0.0, 0.35, 0.0)
 # ---------- flight ----------
 func _physics_process(dt: float) -> void:

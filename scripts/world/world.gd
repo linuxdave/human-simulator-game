@@ -17,7 +17,7 @@ var deep: Deep
 var goo: DumpGoo			# the tanks of the sewage works
 
 
-func _exit_tree() -> void: Signs.forget(); MuseBlock.forget(); MuseSquare.forget(); MuseCars.forget(); MuseCrowd.forget(); MuseSkin.forget()
+func _exit_tree() -> void: Signs.forget(); MuseBlock.forget(); MuseSquare.forget(); MuseCars.forget(); MuseCrowd.forget(); MuseSkin.forget(); DressGround.forget(); DressPark.forget(); DressGreens.forget(); DressCells.forget(); NibbleShops.forget(); MuseCityPlan.forget()
 
 
 func setup(all_at_once := true) -> void:
@@ -68,12 +68,17 @@ func stream(p: Vector3) -> void:
 func here(x: float, z: float) -> bool: return districts.has("mooring") if x > 440.0 else districts.has("sweltering") if z < -290.0 else true
 
 
-## The top of the water at a spot, and the bottom of it: the bay, or the drains.
-func surface(p: Vector3) -> float: return drains.surface(p) if drains and drains.holds(p) else deep.surface(p) if deep and deep.holds(p) else goo.top(p) if goo and goo.bounds.has_point(p) else terrain.sea
+## The top of the water at a spot, and the bottom of it: the bay, the drains, or the pond in the park of the city.
+func surface(p: Vector3) -> float:
+	if drains and drains.holds(p): return drains.surface(p)
+	if deep and deep.holds(p): return deep.surface(p)
+	if goo and goo.bounds.has_point(p): return goo.top(p)
+	return float(DressPark.plan().water) if DressPark.water(p.x, p.z) > 0.0 else terrain.sea
 func bed(p: Vector3) -> float:
 	if drains and drains.holds(p): return drains.bed(p)
 	if deep and deep.holds(p): return deep.bed(p)
-	if MuseCityConfig.is_city_solid(p.x,p.z): return MuseCityConfig.foundation_height_at(p.x,p.z)
+	if DressPark.inside(p.x, p.z) > 0.45: return DressPark.height(p.x, p.z)
+	if MuseCityConfig.is_city_solid(p.x,p.z): var lawn := MuseCityConfig.ground(p.x,p.z); return lawn if lawn > MuseCityConfig.WALK_Y + 0.02 else MuseCityConfig.foundation_height_at(p.x,p.z)
 	if goo and goo.bounds.has_point(p): return goo.bed(p)
 	return terrain.height_at(p.x,p.z)
 
@@ -99,7 +104,9 @@ static func second_eye(first: Vector3) -> Vector3:
 
 
 func _far() -> void:
-	var f := Node3D.new(); f.name = "Skyline"; add_child(f)
+	var f := Node3D.new(); f.name = "Skyline"; add_child(f); var made := {}
+	for q: String in ["glass", "frame"]: made[q] = ShaderMaterial.new(); made[q].shader = preload("res://shaders/far_tower.gdshader"); made[q].set_shader_parameter("glass", 1.0 if q == "glass" else 0.0)
 	for t in [["tower_1", Vector3(196, -4, -690), 14.0, 1.0], ["tower_2", Vector3(258, -4, -730), -6.0, 1.0], ["tower_3", Vector3(318, -4, -676), 24.0, 1.0]]:
 		var g := MeshInstance3D.new(); g.mesh = Packs.mesh("level", t[0]); g.position = t[1]; g.rotation_degrees.y = t[2]; g.scale = Vector3.ONE * t[3]; g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; f.add_child(g)
+		for i in g.mesh.get_surface_count(): g.set_surface_override_material(i, made["glass" if g.mesh.surface_get_material(i).resource_name.contains("glass") else "frame"])
 		var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; var sh := g.mesh.create_trimesh_shape(); sh.backface_collision = true; var c := CollisionShape3D.new(); c.shape = sh; body.add_child(c); g.add_child(body)		# a helicopter gets that far

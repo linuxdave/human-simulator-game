@@ -51,8 +51,8 @@ def oval(rx, rz, n=28, p=2.0, front=0.0):
 
 
 def loft(rings, page, tint=(1, 1, 1), gloss=1.0, k=1.0, cap0=False, cap1=False):
-    """A skin over rings of corners, one above the other: [(n, 3), ...]; its front looks outwards when the rings run counter-clockwise from below."""
-    P = np.array(rings, float); g = sheet(P.transpose(1, 0, 2), page, tint, gloss, k=k); m = P.shape[1]
+    """A skin over rings of corners, one above the other: [(n, 3), ...]; its front looks outwards when the rings run from +x to +z."""
+    P = np.array(rings, float); g = sheet(P.transpose(1, 0, 2)[::-1], page, tint, gloss, k=k); m = P.shape[1]
     # the seam: both ends share one normal
     n = g.n.reshape(P.shape[1], P.shape[0], 3); s = n[0] + n[-1]; s /= np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9); n[0] = n[-1] = s; g.n = n.reshape(-1, 3)
     for on, ring, up in ((cap0, P[0], -1), (cap1, P[-1], 1)):

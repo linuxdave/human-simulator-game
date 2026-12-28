@@ -654,6 +654,26 @@
    "Did it make a noise coming off?",
    "Are you the plumber?"
   ],
+  "hat_story": [
+   "Somebody has left the light on.",
+   "Did you just have an idea? I can see it.",
+   "Stand next to my bed tonight. I want to read."
+  ],
+  "hat_bell": [
+   "Hello? Is anybody in?",
+   "One room, please. With breakfast.",
+   "Who is it? Oh. It is you."
+  ],
+  "hat_duck": [
+   "Your duck is staring at me.",
+   "Does it know the way?",
+   "Quack. Sorry. It started."
+  ],
+  "hat_cheese": [
+   "Is that a hat or your lunch?",
+   "There is a mouse behind you. And another.",
+   "Can I have the corner?"
+  ],
   "style_beanie": [
    "That little hat looks warm.",
    "What a cheerful hat!"

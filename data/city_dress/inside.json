@@ -1,0 +1,17 @@
+{
+"what": "Shops one can walk into. House: what is inside (a piece of tools/city_dress/pieces_inside.py), the shop's trade, which of its four names it has, and how many metres the room goes back.",
+"rooms": {
+"554": ["cheese", "cheese", 1, 6.6],
+"552": ["sweets", "sweets", 3, 7.4],
+"331": ["bakery", "bakery", 0, 7.6],
+"457": ["seats", "sofa", 1, 8.6],
+"478": ["music", "music", 2, 8.4],
+"429": ["laundry", "laundry", 1, 8.0],
+"59": ["fish", "fish", 1, 8.0],
+"93": ["robots", "robots", 3, 6.4],
+"471": ["hats", "hats", 1, 7.4],
+"307": ["books", "books", 3, 6.6],
+"136": ["games", "games", 3, 7.4],
+"414": ["barber", "barber", 3, 6.8]
+}
+}

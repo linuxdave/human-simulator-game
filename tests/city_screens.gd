@@ -1,5 +1,6 @@
 extends Node
 ## Isolated QA rendering only. Args: --test-save <outputDir>
+const Town:=preload("res://tests/city_v24/town.gd")
 var main:Main
 var out:String
 func _ready() -> void:
@@ -15,10 +16,10 @@ func _ready() -> void:
 	while not main.ready_to_play:await get_tree().process_frame
 	main.play()
 	var h:=main.human
-	h.put(Vector3(-520,3.5,-440));h.puppet={"move":Vector3.ZERO}
+	h.put(Town.heart(3.5)+Vector3(0,0,14));h.puppet={"move":Vector3.ZERO}
 	await ticks(50)
 	for i in 120:await get_tree().process_frame
-	main.camera.view({"from":Vector3(-520,5.7,-434),"to":Vector3(-520,7.0,-510),"fov":70.0});main.camera._blend=1.0
+	main.camera.view({"from":Town.heart(5.7)+Vector3(0,0,24),"to":Town.heart(7.0)+Vector3(0,0,-40),"fov":70.0});main.camera._blend=1.0
 	await shot("street")
 	main.camera.view({"from":Vector3(-270,190,-220),"to":Vector3(-520,42,-490),"fov":65.0});main.camera._blend=1.0
 	await shot("skyline")
@@ -29,10 +30,10 @@ func _ready() -> void:
 	h.puppet={"move":Vector3(0.78,0.0,0.62)};await ticks(75)
 	h.puppet={"move":Vector3.ZERO};main.camera.pitch=-0.22;main.camera.yaw=atan2(-0.78,-0.62);main.camera._idle=0.0; main.camera._arm=25.0
 	await shot("helicopter")
-	main.duo.start();main.duo.guest.put(Vector3(-520,3.5,-440));main.duo.guest.puppet={"move":Vector3.ZERO};main.duo.rig.yaw=0.0
+	main.duo.start();main.duo.guest.put(Town.heart(3.5)+Vector3(0,0,14));main.duo.guest.puppet={"move":Vector3.ZERO};main.duo.rig.yaw=0.0
 	await ticks(60);main.camera.yaw=atan2(-0.78,-0.62);main.camera._idle=0.0;await shot("split")
 	main.duo.stop();main.world.mood.show_hour(20.8,true)
-	h.put(Vector3(-520,3.5,-440));h.puppet={"move":Vector3.ZERO}
+	h.put(Town.heart(3.5)+Vector3(0,0,14));h.puppet={"move":Vector3.ZERO}
 	main.camera.view({"from":Vector3(-280,180,-230),"to":Vector3(-520,42,-490),"fov":65.0});main.camera._blend=1.0
 	await shot("night")
 	get_tree().quit(0)

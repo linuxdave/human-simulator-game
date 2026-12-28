@@ -1,16 +1,17 @@
 extends "res://tests/v20_review/base.gd"
 ## Does the picture flash while something enormous has hold of somebody? It must never be necessary to look at it to find out:
 ## the window shows nothing but a grey cover from the first frame to the last, what the players would see is drawn out of sight, and every single frame of that is measured.
-##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | proof (does the measuring itself work?)
+##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | stand_pool (the same at night beside the Pea Soup) | toys (what one plays with in New Nibbling, each as wild as it gets; --toy round,geyser: only these) | indoors (in each of its twelve shops, looking at the counter and at the window) | proof (does the measuring itself work?)
 ##   --what tide --wake-tidecrown: Tidecrown, asleep in the game until this is calm on the computer it is played on. Without its name and that word it is not woken, and without any name, or with one that does not exist, nothing is started at all.
-##   --turn 0..359: which way the camera looks, 0 is towards the giant   --two [--beside 60,0]: a second player, so many metres out towards the giant and to the side   --quality high|ultra   --out <folder>: numbers of every frame and a sheet of small stills
+##   --turn 0..359: which way the camera looks, 0 is towards the giant   --two [--beside 60,0]: a second player, so many metres out towards the giant and to the side   --quality high|ultra   --snow: it lies and falls   --out <folder>: numbers of every frame and a sheet of small stills
 ##   for the Enormouth also: --player 2: it comes for the second one   --beside 0,6: how far to the east and to the south of there the other one swims   --see 180: which way they look, 0 is towards it and 180 away from it   --stare: and they keep the stick like that until it is over   --again: the short version, which comes from the second time on   --mood night
-##   in the streets also: --late 0..89: the jumps come so many frames sooner. One rhythm is not enough: a way that is calm with one can jump with the next   --way x,z,x,z,...: another way to run   --from x,z,degrees: another street to drive down   --spin 0.02: how far the camera turns in every frame (the stick can do 0.052 at most)   --look 84,146: a sheet of larger stills of those frames, with a blue dot on every spot of saturated red
+##   in the streets also: --late 0..89: the jumps come so many frames sooner. One rhythm is not enough: a way that is calm with one can jump with the next   --round harbour|market|university|umbrellas|arts: along the shops there   --way x,z,x,z,...: another way to run   --from x,z,degrees: another street to drive down   --spin 0.02: how far the camera turns in every frame (the stick can do 0.052 at most)   --look 84,146: a sheet of larger stills of those frames, with a blue dot on every spot of saturated red
 ## What counts is the general flash of WCAG 2.2: a quarter of any ninth of the picture gets brighter by a tenth of the full luminance, and darker again, or the other way round, while the darker of the two is below 0.80.
 ## Three of those in one second are the most that is allowed anywhere. Here it is two: as many as the waves make in front of a bright horizon when nobody comes at all (swim).
 ## A branch that passes by makes some spots brighter and others darker at the same time, and that is movement, not a flash.
 ## Flashes of saturated red count for themselves. Those need a quarter of a ninth that is as red as that, so where there never is so much, there can be none.
 ## Where there is, as in the streets, they are counted as WCAG 2.2 has it (after ISO 9241-391): there and back between a saturated red, R / (R + G + B) of at least 0.8, and something more than 0.2 away from it in the CIE 1976 diagram of colours.
+## With --out there is also how bright every spot was in every frame, and by_the_standard.py counts that by the words of WCAG 2.2: at every place of the field, and with one to eight frames taken as the same moment.
 ## And in ordinary play it says of every change where it comes from: the camera moved past something, or something moved past the camera, or the thing itself has become brighter or darker. For that it asks what every spot of the picture shows, now and before.
 const W := 32
 const H := 18
@@ -27,7 +28,9 @@ const F_PART := Vector2i(22, 12)
 const F_MANY := 64
 const FAR := 3000.0
 const WAKE := "--wake-tidecrown"
-const NO_SCENE := ["ready", "process", "cover", "grey", "rooms", "frame", "table", "begin", "wanted"]
+const Rounds := preload("res://tests/world_polish/rounds.gd")
+const Town := preload("res://tests/city_v24/town.gd")
+const NO_SCENE := ["ready", "process", "cover", "grey", "rooms", "frame", "table", "begin", "wanted", "four_seconds"]
 enum { MOVED, NEW, OTHERS, OWN, ITSELF }
 const WHY := ["the camera moved past it", "it has only just come into view", "a car or somebody moved past", "the player's own body", "the thing itself changed"]
 var eyes: Array[Camera3D] = []
@@ -44,21 +47,24 @@ var fine := [[], []]			# for every player and frame: how bright each spot of the
 var spots := [[], []]			# the point in the world that it shows,
 var kinds := [[], []]			# what sort of thing that is,
 var cams := [[], []]			# and where the camera was: [Transform3D, tangent of half its angle, width by height]
+var times := [PackedInt32Array(), PackedInt32Array()]		# when each picture was taken, in ms
 var bigs := [[], []]			# larger stills, of every second frame
 var red_turns := [[], []]		# for every player and spot of the finer grid: the frames in which it turned red or away from it,
 var red_signs := [[], []]
 var red_on := [PackedByteArray(), PackedByteArray()]
 var red_ref := [PackedVector2Array(), PackedVector2Array()]
+var resting := false			# the camera stands still for good
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
 func _ready() -> void:
 	process_priority = 300; _cover(); var what := _wanted(); if what == "": get_tree().quit(2); return
 	if DisplayServer.get_name() == "headless": print("This needs a graphics chip, but no eyes: run it in a window, which stays grey."); get_tree().quit(2); return
-	await boot("FLASH"); _cover(); Save.state.settings.quality = arg("--quality", "high"); Quality.apply(); if flag("--two"): main.duo.start(); await ticks(10)
+	await boot("FLASH"); _cover(); if flag("--snow"): Save.state.settings.snow = "on"; Winter.now.look()
+	Save.state.settings.quality = arg("--quality", "high"); Quality.apply(); if flag("--two"): main.duo.start(); await ticks(10)
 	_rooms(); for i in 20: await get_tree().process_frame
 	if not await _grey(): print("FLASH | FAIL | the window is not grey, so nothing is started | "); get_tree().quit(3); return
-	tell = what.get_slice("_", 0) in ["run", "city", "drive", "stand", "proof"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
+	tell = what.get_slice("_", 0) in ["run", "city", "drive", "stand", "toys", "indoors", "proof"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
 
 
 ## What is to be measured has to be said, and said right. Otherwise nothing is started: nobody may meet the whale because they left out a word.
@@ -111,6 +117,11 @@ func _process(_dt: float) -> void:
 	for who in veils.size(): var its: ColorRect = main.ui._curtains[who]; veils[who].visible = its.visible
 
 
+## As small as that, and every spot of it the average of what was there. Godot only takes the average if the picture has its smaller copies already: without them it looks at four single dots for each spot, whatever one asks for.
+## Until 0.23.0 this test did that. A row of windows or the joints of a paving that glide past then seemed to go on and off with every picture.
+static func _small(im: Image, w: int, h: int) -> void: im.generate_mipmaps(); im.resize(w, h, Image.INTERPOLATE_TRILINEAR); im.clear_mipmaps()
+
+
 ## One frame, measured.
 func _frame() -> void:
 	if Engine.get_process_frames() % 20 == 0:
@@ -119,7 +130,7 @@ func _frame() -> void:
 	for who in rooms.size():
 		var im := rooms[who].get_texture().get_image(); im.convert(Image.FORMAT_RGB8); if rows[who].size() % 6 == 0: var s := im.duplicate() as Image; s.resize(SMALL.x, SMALL.y, Image.INTERPOLATE_BILINEAR); stills[who].append(s)
 		if tell: _closer(who, im)
-		im.resize(W, H, Image.INTERPOLATE_TRILINEAR); var d := im.get_data(); var l := PackedFloat32Array(); l.resize(W * H); var reds := PackedInt32Array()
+		_small(im, W, H); var d := im.get_data(); var l := PackedFloat32Array(); l.resize(W * H); var reds := PackedInt32Array()
 		for i in W * H:
 			var r := _lin[d[i * 3]]; var g := _lin[d[i * 3 + 1]]; var b := _lin[d[i * 3 + 2]]; l[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b
 			if r > 0.02 and r >= 0.8 * (r + g + b): reds.append(i)
@@ -141,9 +152,9 @@ func _reds(all: Array) -> int:
 
 ## The finer grid of one frame: how bright, what it shows, and where it turns red.
 func _closer(who: int, im: Image) -> void:
-	var f: int = fine[who].size(); var n := F.x * F.y
+	var f: int = fine[who].size(); var n := F.x * F.y; times[who].append(Time.get_ticks_msec())
 	if f % 2 == 0: var big := im.duplicate() as Image; big.resize(320, 180, Image.INTERPOLATE_BILINEAR); bigs[who].append(big)
-	var s := im.duplicate() as Image; s.resize(F.x, F.y, Image.INTERPOLATE_TRILINEAR); var d := s.get_data(); var l := PackedFloat32Array(); l.resize(n)
+	var s := im.duplicate() as Image; _small(s, F.x, F.y); var d := s.get_data(); var l := PackedFloat32Array(); l.resize(n)
 	if f == 0: red_on[who].resize(n); red_ref[who].resize(n); red_ref[who].fill(Vector2(9, 9)); for i in n: red_turns[who].append(PackedInt32Array()); red_signs[who].append(PackedInt32Array())
 	for i in n:
 		var r := _lin[d[i * 3]]; var g := _lin[d[i * 3 + 1]]; var b := _lin[d[i * 3 + 2]]; l[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -158,7 +169,7 @@ func _closer(who: int, im: Image) -> void:
 		else:
 			if away: red_on[who][i] = 0; red_ref[who][i] = c; red_turns[who][i].append(f); red_signs[who][i].append(-1)
 			elif c.x > ref.x: red_ref[who][i] = c
-	fine[who].append(l)
+	fine[who].append(l); if resting and rows[who].size() and rows[who][-1][0] == stage: spots[who].append(spots[who][-1]); kinds[who].append(kinds[who][-1]); cams[who].append(cams[who][-1]); return		# from the same place it shows the same
 	var cam := rooms[who].get_camera_3d(); var size := Vector2(rooms[who].size); var space := cam.get_world_3d().direct_space_state; var at := PackedVector3Array(); at.resize(n); var kind := PackedByteArray(); kind.resize(n)
 	for i in n:
 		var px := (Vector2(i % F.x, i / F.x) + Vector2(0.5, 0.5)) * size / Vector2(F); _ray.from = cam.project_ray_origin(px); _ray.to = _ray.from + cam.project_ray_normal(px) * FAR; var hit := space.intersect_ray(_ray)
@@ -249,22 +260,102 @@ func _woods() -> void:
 func _run() -> void: await _about([Vector3(41, 0, -8), Vector3(76, 0, 12), Vector3(41, 0, -8)])
 func _run_woods() -> void: main.world.mood.apply("night"); await _about([Vector3(-90, 0, 142), Vector3(-84, 0, 128), Vector3(-90, 0, 142)])
 func _city() -> void:		# past the shops, over the stripes and round the fountain, or wherever --way says
-	var way := [Vector3(-566, 0, -448.2), Vector3(-532, 0, -448.2), Vector3(-507, 0, -449), Vector3(-474, 0, -449), Vector3(-474, 0, -478)]; var o := arg("--way", "").split_floats(",")
+	var way := [Vector3(-528.3, 0, -417.7), Vector3(-510, 0, -412.6), Vector3(-495.6, 0, -412.1), Vector3(-489.8, 0, -430.6), Vector3(-480, 0, -447), Vector3(-472, 0, -465), Vector3(-481, 0, -482), Vector3(-500, 0, -482)]; var o := arg("--way", "").split_floats(",")
+	if arg("--round", "") != "": way = Rounds.way(arg("--round", ""))
 	if o.size() >= 4: way = range(0, o.size() - 1, 2).map(func(i: int) -> Vector3: return Vector3(o[i], 0, o[i + 1]))
 	await _about(way)
 func _city_night() -> void: main.world.mood.apply("night"); await _city()
 func _drive_night() -> void: main.world.mood.apply("night"); await _drive()
 func _drive() -> void:		# down a street in a car, with the camera where it follows by itself
-	var p := main.human; var car: MuseRoadCar = parked()[2]; if not await board_car(p, car): expect(false, "somebody drives"); return
-	var o := arg("--from", "-637.4,-330,0").split_floats(","); var start := Vector3(o[0], 3.36, o[1]); car.global_position = start; car.rotation.y = deg_to_rad(o[2]); var ahead := -car.global_basis.z; car._parked = false; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2(0, -1)}; await ticks(60); measuring = true; stage = "driving"
+	var p := main.human; await place(p, Vector3(-600.0, 3.6, -640.0)); var car := Town.from_kerb(main.muse_city.traffic.kerb, p.global_position); if not await board_car(p, car): expect(false, "somebody drives"); return
+	var o := arg("--from", "-609.9,-685.7,175.2").split_floats(","); var start := Vector3(o[0], 3.36, o[1]); car.global_position = start; car.rotation.y = deg_to_rad(o[2]); var ahead := -car.global_basis.z; car._parked = false; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2(0, -1)}; await ticks(60); measuring = true; stage = "driving"
 	for i in 600: p.puppet = {"drive": Vector2(0, clampf((car.speed - 12.0) * 0.8, -1.0, 1.0))}; await _frame()
 	expect((car.global_position - start).dot(ahead) > 70.0, "and gets on", car.global_position.snappedf(0.1))		# 70 m at least: it is no empty street, and now and then somebody turns in ahead of it
 func _stand_night() -> void: main.world.mood.apply("night"); await _stand()
-func _stand() -> void:		# at the fountain, at a crossing with the cars going by, before a row of shops, and at the end of a street with the lifts
-	for q: Array in [[Vector3(-503, 0, -453), 0.9], [Vector3(-512.4, 0, -441.4), 0.6], [Vector3(-548, 0, -446.6), 0.0], [Vector3(-453.0, 0, -441.0), 2.4]]:
+func _stand() -> void:		# at the fountain, at a crossing with the cars going by, before a row of shops, over the pond of the park, and at the open door of the arcade
+	for q: Array in [[Vector3(-503, 0, -453), -0.83], [Vector3(-487.5, 0, -431.5), 1.69], [Vector3(-346.1, 0, -365.8), -0.92], [Vector3(-484, 0, -514), -0.76], [Vector3(-659.8, 0, -655.2), -1.82]]:
 		var p := main.human; measuring = false; p.put(main._floor(q[0].x, q[0].z) + Vector3.UP * 0.1, q[1]); still(p); main.camera.yaw = q[1]; await ticks(260); measuring = true; stage = "standing %.0f" % q[0].x
 		for i in 210: main.camera.yaw = q[1]; main.camera._idle = 0.0; await _frame()
+## At night beside the Pea Soup in the Number Two Works, and over it, with the camera standing still. The moon throws the shadow of the great arm on to it: a wedge with a hard edge. The arm goes round in two minutes, so in four seconds that edge has moved on by three metres at the rim. It may do so, but a little in every picture and never all at once, and neither may the froth.
+func _stand_pool() -> void:
+	main.world.mood.apply("night"); var p := main.human; var film := Camera3D.new(); film.fov = 62.0; film.far = 3000.0; add_child(film); var from := 0; resting = true
+	for q: Array in [["from the sign", Vector3(-468.0, 0, -179.6), 0.05], ["from above", Vector3(-468.0, 0, -179.6), Vector3(-470, 17.5, -178.5)]]:
+		measuring = false; p.put(main._floor(q[1].x, q[1].z) + Vector3.UP * 0.1, 0.05); still(p); main.camera.yaw = 0.05; var over: bool = q[2] is Vector3; if over: film.look_at_from_position(q[2], Vector3(-470, 4.0, -196.5)); main.camera.film = film
+		await ticks(260); measuring = true; stage = q[0]
+		for i in 1500: main.camera.yaw = 0.05; main.camera._idle = 0.0; await _frame()		# as long as the froth takes to come round to itself
+		for who in fine.size(): if fine[who].size(): _moves(fine[who].slice(from), q[0], who, from)
+		from = fine[0].size(); measuring = false; if over and arg("--out", "") != "": await _four_seconds()
+		main.camera.film = null
+## For the eye: the arm goes round, and then it is held, three pictures each, four seconds apart.
+func _four_seconds() -> void:
+	var kept: Array[Image] = []
+	for held: bool in [false, true]:
+		main.landfill.life.set_physics_process(not held)
+		for i in 3:
+			await get_tree().create_timer(4.0).timeout; await RenderingServer.frame_post_draw
+			var im := rooms[0].get_texture().get_image(); im.convert(Image.FORMAT_RGB8); _small(im, 640, 360); kept.append(im)
+	main.landfill.life.set_physics_process(true); DirAccess.make_dir_recursive_absolute(arg("--out", "")); _sheet(arg("--out", "") + "/pool_four_seconds.png", kept, Vector2i(640, 360), 3)
+func _other(a: PackedFloat32Array, b: PackedFloat32Array) -> float:
+	var k := 0; for i in a.size(): k += int(absf(a[i] - b[i]) > maxf(0.003, maxf(a[i], b[i]) / 6.0))
+	return float(k) / a.size()
+## How much of the picture is another from one moment to the next, by at least a sixth of how bright it is: the most of all pictures, what is usual, and in four seconds.
+func _moves(all: Array, where: String, who: int, from: int) -> void:
+	var each := PackedFloat32Array(); var at := 0; var far := 0.0; var light := 0.0
+	for f in range(2, all.size()): each.append(_other(all[f], all[f - 1])); if each[-1] > each[at]: at = each.size() - 1
+	for f in range(240, all.size(), 60): far = maxf(far, _other(all[f], all[f - 240]))
+	for v: float in all[0]: light = maxf(light, v)
+	at += 1; var usual := each.duplicate(); usual.sort(); say(where, "from one picture to the next %.2f %% of it change at most (picture %d), %.2f %% usually; in four seconds up to %.1f %%; the brightest spot has %.3f" % [each[at - 1] * 100.0, at + 1, usual[usual.size() / 2] * 100.0, far * 100.0, light])
+	say(where + ", the ten largest steps", Array(range(each.size())).filter(func(i: int) -> bool: return each[i] >= usual[-10]).map(func(i: int) -> String: return "%.2f s: %.2f %%" % [(times[who][from + i + 2] - times[who][from]) / 1000.0, each[i] * 100.0]))
+	var dir := arg("--out", ""); if dir != "": var o := (from + at) / 2; _sheet("%s/pool_step_%s.png" % [dir, where.replace(" ", "_")], bigs[who].slice(maxi(o - 1, 0), o + 3), Vector2i(320, 180), 2)
+	expect(each[at - 1] < 0.03, where + ": the shadow of the arm and the froth move on evenly, never all at once", "%.2f %% of the picture at most" % (each[at - 1] * 100.0))
 ## Does the measuring itself work? A quiet picture with a pale sheet over it four times a second, and then with a red one, out of sight like everything here. Both have to be found out, and the first has to be blamed on the thing itself.
+## The first second of each is still, because the step from the scene before is a change of the picture as well, and not one that anybody will see.
+## What one plays with in New Nibbling, each of them as wild as it gets: the roundabout pushed as often as it lets itself be pushed, by whoever stands on it and by whoever watches, the hydrant, the rocket with somebody on its nose, both chutes, the soap bubble, the bear of gum, the gong and the hats.
+func _toys() -> void:
+	var fun: NibbleFun = main.muse_city.fun; var h := main.human; var toys := fun.toys
+	for toy: String in arg("--toy", "round,edge,watch,geyser,rocket,ship,slip,bubble,bear,gong").split(","):
+		measuring = false; still(h)
+		match toy:
+			"round", "edge", "watch":
+				var r := toys.round_; await place(h, r.position + (Vector3(0.25, 0.3, 0) if toy == "round" else Vector3(1.1, 0.3, 0) if toy == "edge" else Vector3(0, 0.3, 3.4)), 0.0 if toy != "watch" else PI); await ticks(200); for i in 6: toys.do_spin(h, null)
+				await _for(toy, 560); measuring = false; r.spin = 0.0
+			"geyser": var t: NibbleTalk.Thing = _things("hydrant")[5]; await place(h, t.at + t.out() * 0.7 + Vector3.UP * 0.12, t.yaw + PI); await ticks(120); await _for(toy, 70); toys.do_geyser(h, t); await _for(toy, 40); h.puppet = {"move": -t.out()}; await _for(toy, 45); still(h); await _for(toy, 500)
+			"rocket":
+				var t: NibbleTalk.Thing = _things("tale_rocket")[0]; await place(h, toys._pad.origin + Vector3.UP * 2.6); await ticks(200); toys.do_rocket(h, t); await until(func() -> bool: return toys._f > 1.0 or toys._fly == "up", 900); await _for(toy, 700)
+			"ship", "slip":
+				var s: StaticBody3D
+				for q in toys.slips: if q.get_meta("first") and (q.global_position.distance_to(toys.helm.global_position) < 12.0) == (toy == "ship"): s = q
+				var down := -s.global_basis.z; down.y = 0.0; down = down.normalized(); var top: Vector3 = s.global_transform * Vector3(0, 0.1, ((s.get_child(0) as CollisionShape3D).shape as BoxShape3D).size.z * 0.42)
+				var from := top - down * (4.4 if toy == "slip" else 1.4); if toy == "slip": from = main._floor(from.x, from.z) + Vector3.UP * 0.1		# up the stairs behind the big head and out of its mouth, the way everybody goes; on the ship up the steps behind the wheel
+				for run in 2:
+					measuring = false; await place(h, from, s.global_rotation.y + PI); await _for(toy, 60); h.puppet = {"move": down, "run": run}
+					for k in 230:
+						if (h.global_position - top).dot(down) > 3.8: still(h)
+						await _for(toy, 1)
+					say(toy, "%s: from %s to %s" % ["running" if run else "walking", from.snapped(Vector3.ONE * 0.1), h.global_position.snapped(Vector3.ONE * 0.1)]); still(h)
+			"bubble", "bear", "gong":
+				var r := fun.shops.shop("music" if toy == "gong" else "sweets"); await place(h, r.global_transform * Vector3(0, 0.1, 2.4), r.global_rotation.y + PI); await until(func() -> bool: return r.look != null, 900)
+				if toy == "bear":
+					var bear: Vector3 = (r.toys.gummy[0] as Node3D).global_position; h.put(bear + r.global_basis.z * 2.6 + Vector3.UP * 0.1, r.global_rotation.y + PI); await ticks(60)
+					for i in 3: h.puppet = {"move": -r.global_basis.z, "run": 1}; await _for(toy, 50); still(h); await _for(toy, 120)
+				else:
+					var t: NibbleTalk.Thing = _things("gum" if toy == "bubble" else "gong")[0]; await place(h, t.at + t.out() * 0.8 + Vector3.UP * 0.1, t.yaw + PI); await ticks(60)
+					if toy == "bubble": fun.shops.do_gum(h, t)
+					else: fun.shops.do_gong(h, t)
+					await _for(toy, 420)
+	measuring = false; expect(rows[0].size() > 200, "something was played with", "%d pictures" % rows[0].size())
+func _indoors() -> void:		# the camera stands still, so whatever flashes there does it by itself
+	var h := main.human
+	for r: NibbleShops.Room in main.muse_city.fun.shops.rooms:
+		for way: float in [PI, 0.0]:
+			measuring = false; await place(h, r.global_transform * Vector3(0, 0.1, -r.deep * 0.35), r.global_rotation.y + way); await until(func() -> bool: return r.look != null, 900); still(h); await ticks(150); main.camera.yaw = r.global_rotation.y + way; await ticks(60); measuring = true; stage = r.trade
+			for i in 130: main.camera._idle = 0.0; await _frame()
+func _things(kind: String) -> Array:
+	var out := []; for l: Array in main.muse_city.fun.talk._grid.values(): for t: NibbleTalk.Thing in l: if t.kind == kind: out.append(t)
+	return out
+func _for(what: String, frames: int) -> void:
+	measuring = true; stage = what
+	for i in frames: await _frame()
 func _proof() -> void:
 	var p := main.human; p.put(main._floor(-503, -453) + Vector3.UP * 0.1, 0.9); still(p); main.camera.yaw = 0.9; await ticks(260); measuring = true; for i in 60: await get_tree().process_frame
 	var l := CanvasLayer.new(); rooms[0].add_child(l); var c := ColorRect.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); l.add_child(c)
@@ -273,7 +364,7 @@ func _proof() -> void:
 		for i in 180: c.visible = i >= 60 and i / 8 % 2 == 1; main.camera.yaw = 0.9; main.camera._idle = 0.0; await _frame()
 func _about(way: Array) -> void:
 	var late := int(arg("--late", "0"))
-	for h: Human in Human.all: h.put(main._floor(way[0].x + h.player * 2.0, way[0].z) + Vector3.UP * 0.1); still(h)
+	for h: Human in Human.all: var at: Vector3 = way[0] - (way[1] - way[0]).normalized() * h.player * 2.0; h.put(main._floor(at.x, at.z) + Vector3.UP * 0.1); still(h)		# the second one two steps behind
 	await ticks(200); measuring = true; for i in 60: await get_tree().process_frame
 	var to := 1
 	for i in 600:
@@ -345,7 +436,7 @@ func _report(what: String) -> void:
 					var flashes := k / 2; each[all[f][0]] = maxi(each.get(all[f][0], 0), flashes); if flashes > worst: worst = flashes; at = f; where = Rect2i(x, y, PART.x, PART.y); whens = when.slice(when.size() - k)
 		var together := _within(cuts)
 		var who_ := "player %d, %d frames" % [who + 1, n]; say(who_, "at most %d flashes in one second (frame %d, %s), by stage %s; single spots: up to %d over a tenth of the picture" % [worst, at, all[at][0], each, busy]); say("whole pictures that changed at once", "%d, at most %d within a second: %s" % [cuts.size(), together, cuts.slice(0, 24)])
-		if dir != "": var o := FileAccess.open("%s/%s_p%d.csv" % [dir, name_, who + 1], FileAccess.WRITE); o.store_string("\n".join(csv)); o.close(); _sheet("%s/%s_p%d.png" % [dir, name_, who + 1], stills[who])
+		if dir != "": var o := FileAccess.open("%s/%s_p%d.csv" % [dir, name_, who + 1], FileAccess.WRITE); o.store_string("\n".join(csv)); o.close(); _sheet("%s/%s_p%d.png" % [dir, name_, who + 1], stills[who]); _raw("%s/%s_p%d.luma" % [dir, name_, who + 1], all)
 		if not tell:		# the giants may not even show so much red; elsewhere it may be there, but not come and go
 			expect(worst <= MOST and together <= 2, "%s: nothing flashes" % who_, "%d in a second" % worst); var often := -1 if red[who] < MANY or what in ["tide", "woods", "mouth", "swim"] else _reds(all)
 			if often < 0: expect(red[who] < MANY, "%s: and nothing red can" % who_, "at most %d of the %d spots it would take" % [red[who], MANY])
@@ -371,6 +462,13 @@ func _report(what: String) -> void:
 		var light := _leaps(all); expect(light[0] <= MOST, "%s: the light does not jump" % who_, "%d in a second (frame %d)" % light)
 		expect(same <= 2, "%s: the picture does not jump" % who_, "%d in a second" % same); expect(worst <= MOST, "%s: and what the camera moves past does not flicker" % who_, "%d in a second" % worst)
 	if closest < INF: say("as long as they were free, it came no closer to the camera than", "%.1f m" % closest)
+
+
+## How bright every spot was in every frame, two bytes each, for by_the_standard.py.
+func _raw(path: String, all: Array) -> void:
+	var d := PackedByteArray(); d.resize(all.size() * W * H * 2); var n := 0
+	for f in all.size(): for v: float in all[f][1]: d.encode_u16(n, int(clampf(v, 0.0, 1.0) * 65535.0)); n += 2
+	var o := FileAccess.open(path, FileAccess.WRITE); o.store_buffer(d); o.close()
 
 
 func _tale(a: PackedInt32Array) -> String:
@@ -417,7 +515,7 @@ func _leaps(all: Array) -> Array:
 
 ## A still with a dot on every spot that is as red as that.
 func _dotted(im: Image) -> Image:
-	var out := im.duplicate() as Image; var s := im.duplicate() as Image; s.resize(F.x, F.y, Image.INTERPOLATE_TRILINEAR); var d := s.get_data()
+	var out := im.duplicate() as Image; var s := im.duplicate() as Image; _small(s, F.x, F.y); var d := s.get_data()
 	for i in F.x * F.y: var r := _lin[d[i * 3]]; if r > 0.02 and r >= 0.8 * (r + _lin[d[i * 3 + 1]] + _lin[d[i * 3 + 2]]): out.fill_rect(Rect2i(i % F.x * 5 + 1, i / F.x * 5 + 1, 3, 3), Color(0, 1, 1))
 	return out
 

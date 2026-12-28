@@ -126,6 +126,13 @@ def sheet(P, page=0, tint=(1, 1, 1), gloss=1.0, uv=None, k=1.0, both=False, thic
     if uv is None: uv = np.stack(np.meshgrid(np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[:, b // 2], axis=0), axis=1))]) * k, np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[a // 2], axis=0), axis=1))]) * k, indexing='ij'), 2)
     i = (np.arange(a - 1)[:, None] * b + np.arange(b - 1)[None, :]).ravel(); t = np.vstack([np.stack([i, i + b, i + b + 1], 1), np.stack([i, i + b + 1, i + 1], 1)]); g = Geo(); g.put(P.reshape(-1, 3), n.reshape(-1, 3), np.asarray(uv).reshape(-1, 2), t, page, tint, gloss)
     if both or thick: g.put((P - n * max(thick, 0.002)).reshape(-1, 3), -n.reshape(-1, 3), np.asarray(uv).reshape(-1, 2), t[:, ::-1], page, tint, gloss)
+    if thick > 0.01:          # and an edge all round, so that nobody looks in between the two
+        Q = P - n * thick
+        for A, B, o in ((P[0], Q[0], P[0] - P[1]), (P[-1], Q[-1], P[-1] - P[-2]), (P[:, 0], Q[:, 0], P[:, 0] - P[:, 1]), (P[:, -1], Q[:, -1], P[:, -1] - P[:, -2])):
+            m = len(A); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]); l = np.linalg.norm(o, axis=1, keepdims=True)
+            if s[-1] < 1e-4 or l.max() < 1e-6 or np.allclose(P[0], P[-1]) and (A is P[0] or np.shares_memory(A, P[-1]) and len(A) == b): continue
+            o = np.where(l > 1e-6, o / np.maximum(l, 1e-9), o[l.argmax()] / l.max()); q = np.vstack([A, B]); j = np.arange(m - 1); e = np.vstack([np.stack([j, j + 1, j + m + 1], 1), np.stack([j, j + m + 1, j + m], 1)]); f = np.cross(q[e[:, 1]] - q[e[:, 0]], q[e[:, 2]] - q[e[:, 0]])
+            g.put(q, np.vstack([o, o]), np.vstack([np.stack([s * k, s * 0], 1), np.stack([s * k, s * 0 + thick * k], 1)]), e if (f * o[e[:, 0] % m]).sum() > 0 else e[:, ::-1], page, tint, gloss)
     return g
 
 

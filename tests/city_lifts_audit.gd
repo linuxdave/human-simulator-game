@@ -38,7 +38,8 @@ func _ready()->void:
 		var to_roof:=false;var back:=false
 		if arrived and absf(h.global_position.y-e._top.y)<2.0:
 			to_roof=await walk(h,e.roof_pos,1400)
-			if to_roof:back=await walk(h,e._roof_exit,1400)
+			# Back by way of the place straight before the bridge: near a corner the lift does not stand in the middle of its roof, and the ramp has a railing on both sides.
+			if to_roof:back=await walk(h,e.roof_pos+e._way(Vector3(e._in(e._ground-e.roof_pos).x,0,0)),1400) and await walk(h,e._roof_exit,1400)
 		var result:=floor_ok and boarded and arrived and to_roof and back and e.other.can_use(h)
 		print("LIFT_AUDIT ","PASS " if result else "FAIL ", e.building_name, " floor/board/arrive/walk/back ",[floor_ok,boarded,arrived,to_roof,back]," pos ",h.global_position," roof ",e.roof_pos," height ",e._top.y-e._ground.y)
 		if result:ok_count+=1

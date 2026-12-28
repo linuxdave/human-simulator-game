@@ -12,7 +12,7 @@ Authentic v0.22.0 in-engine captures across weather, time of day and islands; st
 
 ## Play the public edition
 
-**Windows x64 · Version 0.23.0 · Early playable preview · Godot 4.8**
+**Windows x64 · Version 0.24.0 · Early playable preview · Godot 4.8**
 
 [Download the Windows installer](https://github.com/linuxdave/human-simulator-game/releases/latest/download/Human-Simulator-Setup.exe)
 
@@ -45,7 +45,14 @@ Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are requ
 | ![Number Two Works](docs/media/sewage-works.webp) | ![Trash heaps on Mount Stinkmore](docs/media/dump-detail.webp) |
 | **The Number Two Works** | **Mount Stinkmore** |
 
-### What's new in v0.23.0
+### What's new in v0.24.0
+
+- Organic city blocks, curved streets, new waterfront, Central Snack park and detailed trees.
+- Twelve enterable shops, interactive street toys, four new jobs and thousands of rendered details.
+- Winter weather throughout New Nibbling, improved night lighting and a rebuilt minimap.
+- Predictive camera collision correction, verified on Windows with an RTX 3090.
+
+### Previously in v0.23.0
 
 - **New Nibbling:** rebuilt city blocks, shops, signs and traffic, with the city connected to the landfill and sewage works.
 - Closed cliffs, caves, mounted signage, better camera collision and more reliable save migration.
@@ -63,9 +70,9 @@ Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, incl
 
 ## Early-preview notes
 
-**Visual safety notice:** This preview includes bright effects and camera movement. The V23 directional-shadow repair and covered Ultra solo/split-screen city tests on RTX 3090 showed no actual light or whole-picture jumps in the tested routes; covered Enormouth and Ultra flume checks passed. This is not comprehensive photosensitivity testing. Fast camera turns can still cause high-contrast transitions; Slow look speed is recommended. Tidecrown remains disabled. Avoid flashing imagery if sensitive to it.
+**Visual safety notice:** This preview includes bright effects and camera movement. V24's original abrupt camera cuts were repaired and targeted covered RTX tests passed. Some passing contrast, a brief object pop, and rare camera jumps remain possible; the flume may produce rapid transitions on Ultra. This is not exhaustive photosensitivity testing. Slow look speed is recommended; Tidecrown remains disabled. Avoid flashing imagery if sensitive to it.
 
-This is a growing playable prototype, not a finished commercial release. V22 passed targeted High-quality RTX 3090 tests and a family playtest; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
+This is a growing playable prototype, not a finished commercial release. V24 passed targeted High-quality RTX 3090 tests; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 
 ## Controls
 

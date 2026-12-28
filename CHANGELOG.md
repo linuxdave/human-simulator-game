@@ -1,3 +1,19 @@
+# 0.24.0 — New Nibbling
+
+- **The city has a new shape.** The chessboard is gone. There are long blocks and short ones, avenues that bend, lanes only for feet, crooked alleys, a harbour, bays, a beach and gardens along the water.
+- **A park as long as several blocks.** The Central Snack has a pond, hills, a playground, a bandstand and paths to get lost on. The trees that looked like toy bricks are gone, everywhere. What grows here now are the same real trees as in the rest of the game, in many shapes and sizes.
+- **Winter in the city.** When it snows, it snows here too now: on streets, roofs, awnings, benches and trees, with warm light from the windows.
+- **Stuff everywhere.** More than 20,000 things stand, hang and lie about: 256 shop names, a street name on every corner, plates that say hello and goodbye between the quarters, bins and bags, crates, café tables, washing, posters, pizza boxes, umbrellas, leaves in the gutter. At night more than 3,000 lamps and windows light the streets, with steady lighting on tested routes.
+- **Look into the windows.** Every shop window has its own show, and behind it there is a room. Behind the houses are alleys, yards and roofs with stories of their own.
+- **Twelve shops to walk into**, alone or two of you, each with somebody behind the counter: cheese, sweets, bread, fish, books, hats, games, chairs, music, a laundry, a barber and a robot doctor. Try on a hat, get a haircut, ride a soap bubble, hit the gong, turn a robot off and run into the giant gummy bear.
+- **Things to do.** Ring at any front door and see who opens. Sit down on benches and chairs. Lick what lies about, carry it, throw it. There is a piano for feet, a roundabout, a rocket that somebody built out of rubbish, and the Soggy Biscuit: a ship that missed the harbour by two streets. Walk the plank, turn the wheel, take the slide home.
+- **Four small jobs** with something to wear as a prize, for each player: Alley Tales, Doorbell Dash, Duck Rescue and the Cheese Roll.
+- **The map** is drawn from the real streets, and has their names on it.
+- **The camera comes round corners with you.** It used to jump when a corner, a post or an awning got in between. Now it sees them coming and draws in evenly.
+- **All of it is still there:** missions, lifts, landing pads and helicopters, every car, both bridges, the old town, and the landfill with its jobs, prizes and the Log Flume.
+- **Your game from 0.23.0 comes along**, and the old file stays as it is. If you had stopped where a house stands now, you start on the pavement next to it.
+- Tidecrown, the giant whale, is still asleep. Music and picture quality are as they were. Windows x64 only.
+
 # 0.23.0 — New Nibbling, next door to Mount Stinkmore
 
 - **The city has a new name: New Nibbling.** It was called Muse City until now. The road signs, the bus stops, the map and the missions all know.

@@ -1,20 +1,21 @@
 extends "res://tests/v20_review/base.gd"
 ## The view stays calm where it used to jump: on foot among the stalls and awnings of the city, and in the sea when the Enormouth comes for somebody. Needs no window.
 ## Whether anything flashes is measured by flash.gd, behind its grey cover. This one looks after the causes: where the camera is, and how it gets there.
-##   Godot --headless --fixed-fps 60 --path . res://tests/world_polish/steady.tscn -- --test-save [--only walk|boxes|wear|sea] [--late 0..89]
-const WALKS := { "harbour": [-691, -548, -649, -548, -649, -582, -691, -582], "market": [-391, -298, -349, -298, -349, -332, -391, -332], "university": [-631, -298, -589, -298, -589, -332, -631, -332] }		# once round a block
+##   Godot --headless --fixed-fps 60 --path . res://tests/world_polish/steady.tscn -- --test-save [--only walk|boxes|wear|sea] [--late 0..89] [--round harbour,market]
+const Rounds := preload("res://tests/world_polish/rounds.gd")
 const FAR := 0.25				# a jump: so many metres in one picture more than in the one before
 
 
 func _ready() -> void:
 	await boot("STEADY"); await ticks(30)
+	var walks := Array(arg("--round", ",".join(Rounds.WALKS.keys())).split(","))
 	if arg("--only", "walk") == "walk":
 		var hoods := main.find_children("Hoods", "StaticBody3D", true, false); expect(hoods.size() > 0 and hoods.all(func(b: StaticBody3D) -> bool: return b.collision_layer == CameraRig.SCREENS | CameraRig.EAVES and b.collision_mask == 0), "the round hoods over doors and windows stop cameras, and nobody else", "%d blocks have some" % hoods.size())
 		var cloth := main.find_children("Bouncy1", "StaticBody3D", true, false).filter(func(b: Node) -> bool: return b.get_parent().get_parent() is MuseBlock); expect(cloth.size() > 30 and cloth.all(func(b: StaticBody3D) -> bool: return b.collision_layer == 1 | CameraRig.EAVES), "the camera knows where the awnings hang", "in %d blocks" % cloth.size())
-		var late := arg("--late", ""); for place_: String in WALKS: await _walk(place_, int(late))
+		var late := arg("--late", ""); for place_: String in walks: await _walk(place_, int(late))
 		main.duo.start(); await ticks(30)
-		for l: int in ([int(late)] if late != "" else [0, 30, 45, 75]): for place_: String in WALKS: await _walk(place_, l)
-	if arg("--only", "boxes") == "boxes": _boxes(); _yards()
+		for l: int in ([int(late)] if late != "" else [0, 30, 45, 75]): for place_: String in walks: await _walk(place_, l)
+	if arg("--only", "boxes") == "boxes": _yards()
 	if arg("--only", "wear") == "wear":
 		if main.duo.guest == null: main.duo.start(); await ticks(30)
 		await _thin()
@@ -27,52 +28,33 @@ func _ready() -> void:
 ## Ten seconds at a run, with a jump every second and a half, as somebody plays who is in a hurry. The first one's view goes round all the time, the second one's follows by itself.
 ## late: at other moments. One rhythm is not enough: round the university the view was calm with one, and jumped four times a second with the next.
 func _walk(place_: String, late := 0) -> void:
-	var o: Array = WALKS[place_]; var way := range(0, o.size(), 2).map(func(i: int) -> Vector3: return Vector3(o[i], 0, o[i + 1])); var to := 1; var last := {}; var step := {}; var jumps := [[], []]; var leaps := 0; var furthest := 0.0; var blind := 0; var head := [0.0, 0.0]; var most := 0.0; var sudden := 0.0; var up := 0.0; var top := 0.0
-	for h: Human in Human.all: h.put(main._floor(way[0].x + h.player * 2.0, way[0].z) + Vector3.UP * 0.1); still(h)
+	var way := Rounds.way(place_); var to := 1; var last := {}; var step := {}; var jumps := [[], []]; var leaps := 0; var furthest := 0.0; var blind := 0; var head := [0.0, 0.0]; var most := 0.0; var sudden := 0.0; var up := 0.0; var top := 0.0; var ran := 0.0; var stood := Vector3.INF
+	for h: Human in Human.all: var at := way[0] - (way[1] - way[0]).normalized() * h.player * 2.0; h.put(main._floor(at.x, at.z) + Vector3.UP * 0.1); still(h)
 	await ticks(200)
 	for h: Human in Human.all: h.camera.set_process(false); h.camera.snap()
 	for i in 600:
 		var d: Vector3 = way[to] - main.human.global_position; d.y = 0.0; if d.length() < 2.0: to = (to + 1) % way.size()
 		for h: Human in Human.all: h.puppet = { "move": d.normalized(), "run": 1, "jump": 2 if (i + late) % 90 == 0 else 1 if (i + late) % 90 < 30 else 0 }
 		main.camera.yaw += 0.02; main.camera._idle = 0.0
-		await get_tree().process_frame
+		await get_tree().process_frame; var here := main.human.global_position * Vector3(1, 0, 1); ran += 0.0 if stood == Vector3.INF else here.distance_to(stood); stood = here
 		for h: Human in Human.all:
 			var rig: CameraRig = h.camera; rig._process(1.0 / 60.0); var at := rig.cam.global_position; var by: Vector3 = at - last.get(h.player, at); var was: Vector3 = step.get(h.player, by); last[h.player] = at; step[h.player] = by; var part := _head(h); if i > 3: sudden = maxf(sudden, absf(part - head[h.player])); most = maxf(most, part)
 			head[h.player] = part; if i < 3: continue
 			blind += int(_blind(h)); if (by - was).length() > FAR and by.length() > FAR: jumps[h.player].append(i); leaps += int(by.length() > 1.0); furthest = maxf(furthest, by.length())
-			if i > 60 and rig.get("_low") == 1.0 and h.global_position.y < 6.2: up = maxf(up, rig._focus.y - rig._stood); top = maxf(top, at.y - rig._stood)
+			if i > 60 and rig.get("_low") == 1.0 and h.global_position.y < 6.2 and not _on_cloth(h): up = maxf(up, rig._focus.y - rig._stood); top = maxf(top, at.y - rig._stood)
 	for h: Human in Human.all: still(h); h.camera.set_process(true)
 	var often := 0; for list: Array in jumps: var once := list.filter(func(a: int) -> bool: return not list.has(a - 1)); for a: int in once: often = maxi(often, once.filter(func(c: int) -> bool: return c >= a and c - a < 60).size())		# one that takes two pictures is one
 	var who := "%s, %s, %d" % [place_, "two players" if Human.all.size() > 1 else "alone", late]; expect(often <= 2 and leaps <= 2, who + ": the camera does not jump about", "at most %d in a second, %d in all, %d over a metre, furthest %.2f m" % [often, jumps[0].size() + jumps[1].size(), leaps, furthest])
+	expect(ran > 45.0, who + ": they get on, and do not run against something all the time", "%.0f m in ten seconds" % ran)
 	expect(most < 0.2, who + ": nobody's own head fills the picture", "%.0f %% of it at most, %.0f %% more or less from one picture to the next" % [most * 100.0, sudden * 100.0]); expect(blind <= 3, who + ": and nothing else does, so close to it", "%d pictures" % blind)		# a quarter of it is what can flash
-	expect(up < 0.75 and top < 1.0, who + ": beside the awnings the view stays below the cloth when they jump", "it goes up by %.2f m at most, the camera is %.2f m from the ground" % [up, CameraRig.HIGH + top])		# the lowest hems are 2.42 m up. A little it does go up: over a parked car, or somebody else's head
+	expect(up < 0.75 and top < 1.1, who + ": beside the awnings the view stays below the cloth when they jump", "it goes up by %.2f m at most, the camera is %.2f m from the ground" % [up, CameraRig.HIGH + top])		# the lowest hems are 2.42 m up. A little it does go up: over a parked car, a crate, or somebody else's head, and then for three pictures it may be a hand's breadth above that
 
 
-## The boxes that tell the engine what is hidden behind the houses have to begin where the camera cannot get. From inside one it drew nothing of what is outside: for as long as the camera stood in a doorway there was no street, no house and no player, only the sea.
-## So: is there any place in one of them, up to the height of a jump, where the camera fits and where it can come from the street?
-func _boxes() -> void:
-	var space := main.human.get_world_3d().direct_space_state; var ball := SphereShape3D.new(); ball.radius = 0.2; var q := PhysicsShapeQueryParameters3D.new(); q.shape = ball; q.collision_mask = 1 | CameraRig.SCREENS; var boxes := 0; var open := 0; var bad := {}; var high := 0.0; var over := 0
-	for g: OccluderInstance3D in main.find_children("Hides", "OccluderInstance3D", true, false):
-		if not g.get_parent() is MuseBlock: continue
-		var v := (g.occluder as ArrayOccluder3D).vertices
-		for n in range(0, v.size(), 8):
-			var b := AABB(v[n], Vector3.ZERO); boxes += 1; for c in range(1, 8): b = b.expand(v[n + c])
-			var out := 0.0		# and out of the roof it must not stick either: with a wall round it, that is where the camera is when somebody up there looks up
-			for i in 5: for j in 5:
-				var top := g.global_transform * (b.position + b.size * Vector3(0.02 + 0.24 * i, 1.0, 0.02 + 0.24 * j)); var r := PhysicsRayQueryParameters3D.create(top + Vector3.UP * 40.0, top + Vector3.DOWN * 60.0, 1); r.hit_back_faces = false; var floor_ := space.intersect_ray(r); if not floor_.is_empty(): out = maxf(out, top.y - floor_.position.y)
-			high = maxf(high, out); over += int(out > 0.05)
-			for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-				var along := side.cross(Vector3.UP).abs(); var wide := along.dot(b.size); var face := b.get_center() + side * (b.size * 0.5); face -= along * wide * 0.5; face.y = b.position.y
-				for i in int(wide / 0.45) + 1: for y: float in [0.6, 1.3, 2.1, 2.9, 4.0]: for into: float in [0.02, 0.3, 0.6]:
-					if y > b.size.y: continue
-					var at := g.global_transform * (face + along * minf(i * 0.45 + 0.02, wide - 0.02) + Vector3.UP * y - side * into); q.transform = Transform3D(Basis(), at); q.motion = Vector3.ZERO; if space.intersect_shape(q, 1).size(): continue
-					var from := at + g.global_transform.basis * side * (into + 2.4); q.transform.origin = from; if space.intersect_shape(q, 1).size(): continue
-					q.motion = at - from; if space.cast_motion(q)[0] > 0.999: open += 1; bad["%s %d" % [g.get_parent().name, n / 8]] = at.snapped(Vector3.ONE * 0.1)
-	expect(boxes > 700 and bad.is_empty(), "the camera cannot get into anything that hides the houses", "%d boxes, %d places in %d of them %s" % [boxes, open, bad.size(), str(bad).left(120)])
-	expect(over == 0, "and none of it sticks out of a roof", "%d do, by %.2f m at most" % [over, high])
+## Whoever has been thrown up by an awning is above its cloth and no longer beside it, however low it hangs: from a box that stands in front of it one gets on to it with one jump.
+func _on_cloth(h: Human) -> bool: return not h.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(h.global_position + Vector3.UP * CameraRig.HIGH, h.global_position + Vector3.DOWN * 0.8, CameraRig.EAVES)).is_empty()
 
 
-## The same for the old town, whose houses stand at all angles: whoever stands beside one and looks all the way round never has the camera in a box. All of them were turned the wrong way once and reached into the yards, and from there houses and trees were missing.
+## The boxes that tell the engine what is hidden behind the houses have to begin where the camera cannot get: from inside one it draws nothing of what is outside. For the houses of the city tests/city_v24/boxes.gd looks into that, this is for the old town, whose houses stand at all angles: whoever stands beside one and looks all the way round never has the camera in a box. All of them were turned the wrong way once and reached into the yards, and from there houses and trees were missing.
 func _yards() -> void:
 	var space := main.human.get_world_3d().direct_space_state; var body := CapsuleShape3D.new(); body.radius = 0.3; body.height = 1.4; var q := PhysicsShapeQueryParameters3D.new(); q.shape = body; q.collision_mask = 1; var boxes: Array[Array] = []; var been := {}; var stood := 0; var hits := 0; var bad := {}
 	for g: OccluderInstance3D in main.find_children("Hides", "OccluderInstance3D", true, false):
@@ -92,7 +74,7 @@ func _yards() -> void:
 				var way := Basis.from_euler(Vector3(-0.16, a * TAU / 16.0, 0.0)) * Vector3.BACK; var at := from + way * main.camera._free(from, way * CameraRig.FAR, null, 0.0, 0.0)
 				for n in boxes.size():
 					var d: Vector3 = at - boxes[n][0]; if [1, 2, 3].all(func(e: int) -> bool: var s: Vector3 = boxes[n][e]; var t := d.dot(s) / s.length_squared(); return t > 0.0 and t < 1.0): hits += 1; bad[n] = at.snapped(Vector3.ONE * 0.1)
-	expect(boxes.size() > 40 and stood > 800 and hits == 0, "nor into anything that hides the houses of the old town", "%d boxes, looked round from %d places, %d looks from inside %d of them %s" % [boxes.size(), stood, hits, bad.size(), str(bad).left(120)])
+	expect(boxes.size() > 40 and stood > 800 and hits == 0, "the camera cannot get into anything that hides the houses of the old town", "%d boxes, looked round from %d places, %d looks from inside %d of them %s" % [boxes.size(), stood, hits, bad.size(), str(bad).left(120)])
 
 
 ## How much of the picture somebody's own head fills, as far as it is drawn so close to the lens.
@@ -120,9 +102,10 @@ func _thin() -> void:
 	await ticks(4); expect(tried > 40 and solid.is_empty(), "the body and all there is to wear thin out in front of the lens", "%d things to wear, solid: %s" % [tried, solid.keys().slice(0, 12)])
 
 
-## Whether something closer than half a metre fills most of the picture.
+## Whether something closer than half a metre fills most of the picture. Not the gate of a lift: that is a grille, thin bars a hand apart.
 func _blind(h: Human) -> bool:
-	var c: Camera3D = h.camera.cam; var n := 0; var tall := tan(deg_to_rad(c.fov) * 0.5); var q := PhysicsRayQueryParameters3D.new(); q.from = c.global_position; q.collision_mask = 1 | CameraRig.SCREENS; q.exclude = [h.get_rid()]
+	var c: Camera3D = h.camera.cam; var n := 0; var tall := tan(deg_to_rad(c.fov) * 0.5); var q := PhysicsRayQueryParameters3D.new(); q.from = c.global_position; q.collision_mask = 1 | CameraRig.SCREENS; var but: Array[RID] = [h.get_rid()]; for e: MuseElevator in main.muse_city.gen.elevators: but.append_array(e.solids)
+	q.exclude = but
 	for y in 5: for x in 7: q.to = c.global_position + c.global_basis * Vector3((x - 3) / 3.5 * tall * (0.89 if Human.all.size() > 1 else 1.78), (y - 2) / 2.5 * tall, -1.0).normalized() * 0.5; n += int(not h.get_world_3d().direct_space_state.intersect_ray(q).is_empty())
 	return n > 21
 

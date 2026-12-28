@@ -8,7 +8,7 @@ extends RefCounted
 ##   it: from the beach and the helipad of the old town right up to the quay.
 ## - Every segment is a layer-1 solid; piers every ~35m. Steps lead up from the water at those in deep water (see quay.gd): the rail
 ##   is open there, with a yellow kerb across that people step over and cars do not.
-## - An asphalt link with a stone kerb leads from its end along the quay to the first street in each direction.
+## - Its last span lies on the quay, level with the asphalt of Bridge Street (DressGround), which leads on to the roundabout.
 const PATH: Array[Vector3] = [
     Vector3(25.4, 0.1, -65.0), Vector3(29.0, 0.55, -105.0), Vector3(30.0, 1.2, -160.0),
     Vector3(30.0, 2.0, -215.0), Vector3(29.0, 2.9, -255.0), Vector3(22.0, 3.6, -276.0),
@@ -69,7 +69,6 @@ static func build(parent: Node3D) -> void:
             var pier_top: float = mid.y - 0.57
             var pier_bottom: float = -16.5
             MuseMeshFactory.solid_box(parent, Vector3(2.6, pier_top - pier_bottom, 9.0), Vector3(mid.x, (pier_top + pier_bottom) * 0.5, mid.z), MuseMaterialFactory.quay())
-    _link(parent)
     MuseStreetFurniture.street_sign(parent, Vector3(35.0, 0.07, -70.0), "bridge")      # beside the first span, past the lamp at the corner of the promenade
 
 ## A steel parapet beside one span, from where the ground of the old town falls away to where the quay begins.
@@ -97,40 +96,6 @@ static func _rail(parent: Node3D, i: int, side: float) -> void:
 static func _step_over() -> Material:
     return MuseMaterialFactory.mat("quay_edge", Color(0.98, 0.80, 0.16), 0.6, 0.0, 0.12)
 
-## From the end of the deck west along the south quay and north along the east quay, up to the streets that used to end in front of a step.
-static func _link(parent: Node3D) -> void:
-    var c: Vector3 = MuseCityConfig.CENTER
-    var east: float = c.x + MuseCityConfig.SIZE.x * 0.5
-    var south: float = c.z + MuseCityConfig.SIZE.y * 0.5
-    var low: float = PATH[-1].y
-    var road: float = MuseCityConfig.DECK_Y + 0.31
-    var x: float = c.x + 180.0
-    var z: float = c.z + 150.0
-    var end: float = PATH[-1].x
-    for q: Array in [
-        [Vector3(end, low, south), Vector3(end, low, south - 8.0), Vector3(x + 7.0, road, south - 8.0), Vector3(x + 7.0, road, south)],
-        [Vector3(x + 7.0, road, south), Vector3(x + 7.0, road, south - 8.0), Vector3(x - 7.0, road, south - 8.0), Vector3(x - 7.0, road, south)],
-        [Vector3(end, low, south - 8.0), Vector3(end, low, south - 12.0), Vector3(east - 8.0, low, south - 12.0), Vector3(east - 8.0, low, south - 8.0)],
-        [Vector3(east - 8.0, low, south - 12.0), Vector3(east, low, south - 12.0), Vector3(east, road, z + 6.0), Vector3(east - 8.0, road, z + 6.0)],
-        [Vector3(east - 8.0, road, z + 6.0), Vector3(east, road, z + 6.0), Vector3(east, road, z - 6.0), Vector3(east - 8.0, road, z - 6.0)]]:
-        var top: Array[Vector3] = []
-        top.assign(q)
-        slab(parent, top, 0.1, MuseMaterialFactory.asphalt())
-    var paint: Material = MuseMaterialFactory.mat("lanemark", Color(0.95, 0.85, 0.3), 0.7)
-    for k in 7:
-        var dash: MeshInstance3D = MuseMeshFactory.box(Vector3(2.6, 0.04, 0.28), paint)
-        dash.position = Vector3(end - 6.0 - k * 6.4, lerpf(low, road, (6.0 + k * 6.4) / 49.0) + 0.012, south - 4.0)
-        parent.add_child(dash)
-    for k in 4:
-        var dash: MeshInstance3D = MuseMeshFactory.box(Vector3(0.28, 0.04, 2.6), paint)
-        dash.position = Vector3(east - 4.0, lerpf(low, road, (4.0 + k * 6.8) / 32.0) + 0.012, south - 16.0 - k * 6.8)
-        parent.add_child(dash)
-    # Its kerb on the water's side is lower and yellow where the steps come up from the sea.
-    for run: Vector4 in [Vector4(end - 0.2, south - 0.2, c.x + 211.5, south - 0.2), Vector4(c.x + 208.5, south - 0.2, x - 7.0, south - 0.2), Vector4(east - 0.2, south - 12.6, east - 0.2, c.z + 176.5), Vector4(east - 0.2, c.z + 173.5, east - 0.2, z - 6.0)]:
-        var long := Vector2(run.z - run.x, run.w - run.y)
-        MuseMeshFactory.solid_box(parent, Vector3(maxf(absf(long.x), 0.4), 0.5, maxf(absf(long.y), 0.4)), Vector3((run.x + run.z) * 0.5, MuseCityConfig.DECK_Y + 0.33, (run.y + run.w) * 0.5), MuseMaterialFactory.stone(1))
-    MuseMeshFactory.solid_box(parent, Vector3(Quay.GAP, 0.42, 0.4), Vector3(c.x + 210.0, MuseCityConfig.DECK_Y + 0.31, south - 0.2), _step_over())
-    MuseMeshFactory.solid_box(parent, Vector3(0.4, 0.42, Quay.GAP), Vector3(east - 0.2, MuseCityConfig.DECK_Y + 0.31, c.z + 175.0), _step_over())
 ## The point of its centre line that is nearest to a place, seen from above.
 static func closest(p: Vector3) -> Vector3:
     var best := PATH[0]

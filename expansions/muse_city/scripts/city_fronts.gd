@@ -18,7 +18,7 @@ const DESIGNS := {
 }
 
 
-## The floors above the shop: a front w wide with so many of them. ends: 1 where the house goes on round a corner.
+## The floors above the shop: a front w wide with so many of them. ends: more than 0.5 where the house goes on round a corner, 1 for a right angle, less for a blunt one: so far the ledges reach on, for what they stand out.
 static func lay(design: String, w: float, floors: int, ends: Vector2, far: bool) -> MuseKit:
 	var k := MuseKit.new(); k.far = far; into(k, design, w, floors, ends); return k
 static func into(k: MuseKit, design: String, w: float, floors: int, ends: Vector2) -> void: var dice := RandomNumberGenerator.new(); dice.seed = hash([design, w, floors, ends]); _above(k, -w * 0.5, w * 0.5, { "d": DESIGNS[design], "design": design, "dice": dice, "ends": ends, "w": w, "floors": floors })
@@ -33,7 +33,7 @@ static func _above(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 	var n := maxi(roundi((w - 0.5) / float(d.bay)), 1); var step := w / n; var ww: float = minf(d.win[0], step - 0.42); var wh: float = d.win[1]; var up: float = d.win[2]; var xs := []; var ys := []; var mid := []
 	for i in n: var cx := x0 + step * (i + 0.5); mid.append(cx); xs.append([cx - ww * 0.5, cx + ww * 0.5])
 	for i in floors: ys.append([HALL + i * fh + up, HALL + i * fh + up + wh])
-	k.use(d.wall, S.WALL); k.wall(x0, x1, HALL, end, xs, ys); k.hard(Vector3(x0, HALL, -1.5), Vector3(x1, end, 0.0))
+	k.use(d.wall, S.WALL); k.wall(x0, x1, HALL, end, xs, ys); k.hard(Vector3(x0, HALL, -1.5), Vector3(x1, top if String(d.top) not in ["mansard", "eaves", "gable"] else end, 0.0)); if String(d.top) not in ["mansard", "eaves", "gable"]: k.hard(Vector3(x0, top, -0.30), Vector3(x1, end, 0.0))
 	if ends.x < 0.5: k.face(Vector3(x0, HALL, -0.6), Vector3(0, 0, 0.6), Vector3(0, end - HALL, 0))		# its cheeks, where the neighbour stands further back; on a corner the wall of the other front is there
 	if ends.y < 0.5: k.face(Vector3(x1, HALL, 0.0), Vector3(0, 0, -0.6), Vector3(0, end - HALL, 0))
 	for f in floors:
@@ -46,7 +46,7 @@ static func _above(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 		for s: float in [0.0, 1.0]:
 			if ends[int(s)] < 0.5 and not d.get("quoins", false): continue
 			var y := HALL + 0.02; var odd := false; var x: float = x0 if s == 0.0 else x1; var side := 1.0 if s == 0.0 else -1.0
-			while y < top - 0.3: var long := 0.42 if odd else 0.26; var a := x - (0.05 * side if ends[int(s)] > 0.5 else 0.0); k.block(Vector3(minf(a, x + long * side), y, 0), Vector3(maxf(a, x + long * side), y + 0.33, 0.05), MuseKit.K); y += 0.36; odd = not odd
+			while y < top - 0.3: var long := 0.42 if odd else 0.26; var a := x - (0.05 * side * ends[int(s)] if ends[int(s)] > 0.5 else 0.0); k.block(Vector3(minf(a, x + long * side), y, 0), Vector3(maxf(a, x + long * side), y + 0.33, 0.05), MuseKit.K); y += 0.36; odd = not odd
 	if d.get("piers", false):		# upright ribs that run up between the windows, in three steps
 		for i in n + 1:
 			var cx := x0 + step * i; var a := maxf(cx - 0.19, x0); var b := minf(cx + 0.19, x1); k.use(S.PALE, S.WALL, Color(1.06, 1.06, 1.06)); k.block(Vector3(a, HALL - 0.02, 0), Vector3(b, top + 0.1, 0.16), MuseKit.K | MuseKit.U); k.block(Vector3(maxf(cx - 0.09, x0), HALL - 0.02, 0.16), Vector3(minf(cx + 0.09, x1), top + 0.55, 0.26), MuseKit.K | MuseKit.U); k.use(S.METAL, S.OWN, Color(0.86, 0.68, 0.34)); k.block(Vector3(maxf(cx - 0.05, x0), top + 0.10, 0.26), Vector3(minf(cx + 0.05, x1), top + 0.95, 0.31), MuseKit.K)

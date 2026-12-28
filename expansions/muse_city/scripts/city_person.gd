@@ -2,13 +2,14 @@ class_name MuseCitizen extends Person
 ## Somebody who lives in the city: like the people of the town, but they know the pavements, the crossings, the benches and the café chairs (MuseCrowd).
 const OFTEN := ["wait", "look", "phone"]
 var city: MuseCrowd
-var block := Vector2i.ZERO
-var side := 0
+var ring := 0						# the way they are on (MuseCrowd.ways)
+var at_ := 0.0						# how far along it
 var way_ := 1						# 1: with the houses on the left
 var cross := {}						# which steps of the walk lead over stripes -> which crossing
 var lost := true					# waits, unseen, to turn up somewhere
 var place := {}						# the seat or the post they have taken
 var with: MuseCitizen				# whom they are chatting with
+var _out := -1.0					# from a seat: where along their ring one gets back on to it
 var _end := ""						# what waits at the end of the walk: "window", "seat", "post", "chat", or nothing
 var _met: MuseCitizen				# whom they met last
 var _first := false
@@ -24,7 +25,7 @@ var _ahead := Vector3.ZERO
 
 
 ## Gone from the streets until there is a new place for them.
-func vanish() -> void: let_go(); lost = true; visible = false; collision_layer = 0; _slide = 0.0; if _say: _say.visible = false
+func vanish() -> void: let_go(); lost = true; _out = -1.0; visible = false; collision_layer = 0; _slide = 0.0; if _say: _say.visible = false
 
 
 func let_go() -> void:
@@ -39,7 +40,7 @@ func turn_up(at: Vector3, to: float) -> void:
 
 # ---- what they do besides walking ----------------------------------------------------------------------------------------
 func sit(s: Dictionary, at_once := false) -> void:
-	place = s; s.by = self; yaw = s.yaw; d["do"] = ["sit", "sit_fidget", "sit_think"]; _turn = _r.randi() % 3; _left = INF if s.stay else _r.randf_range(30.0, 95.0); _go(SIT, 0.0)
+	place = s; s.by = self; yaw = s.yaw; _out = s.get("s", -1.0); d["do"] = ["sit", "sit_fidget", "sit_think"]; _turn = _r.randi() % 3; _left = INF if s.stay else _r.randf_range(30.0, 95.0); _go(SIT, 0.0)
 	_ahead = Vector3.ZERO; if at_once: global_position = s.at; _floor = s.at.y; ap.advance(_r.randf() * 4.0)
 	else: _from = global_position; _aim = s.at; _slide = 1.0
 
@@ -57,7 +58,7 @@ func chat(o: MuseCitizen, first: bool, secs: float) -> void:
 func stop_for(o: MuseCitizen, at: Vector3, first: bool, secs: float) -> void: let_go(); with = o; cross = {}; path = PackedVector3Array([global_position, at]); _i = 1; _end = "chat"; _first = first; _secs = secs
 
 
-func window() -> void: yaw = MuseCrowd.inwards(side); _go(PAUSE, _r.randf_range(5.0, 15.0))
+func window() -> void: yaw = city.inwards(self); _go(PAUSE, _r.randf_range(5.0, 15.0))
 
 
 # ---- the walk ------------------------------------------------------------------------------------------------------------
@@ -88,8 +89,8 @@ func _home_again() -> void:
 func _leave_chair() -> void: if state == SIT and not place.is_empty(): global_position = place.off; _ahead = Vector3.ZERO; _slide = 0.0; let_go()
 
 
-## At a lift, a helicopter or a board with a job the button is for that, whoever happens to walk by.
-func can_use(h: Human) -> bool: return super(h) and not city.at_something(h)
+## At a lift, a helicopter or a board with a job the button is for that, whoever happens to walk by. Whoever keeps a shop stands right before what is in it, and gives way to what one looks at.
+func can_use(h: Human) -> bool: return super(h) and not city.at_something(h) and not (place.has("keep") and city.looks_past(h, global_position))
 
 
 ## A new pose costs more than all the rest: near and in view they get one in every picture, further away in every second or third, behind the camera now and then. In between they glide on, so that nobody jerks along.

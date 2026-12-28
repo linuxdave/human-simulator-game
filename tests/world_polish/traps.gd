@@ -3,6 +3,10 @@ extends "res://tests/v20_review/base.gd"
 ## then the same thing backwards. What is only in the first one is a trap.
 ## --rect x0,z0,x1,z1  --step 1.0  --climb 2.0  --home x,y,z  --out <file prefix>  --from <highest y looked at> --to <lowest>
 ## Also for what is not under the sky: --drains, and --belly <how far the lake has come up>, whose rooms lie far above the town.
+## --all 3.0: it begins not only at home but on every floor of that grid, so that it finds the yards as well into which there is no way on foot.
+## --over: a jump also goes over a wall that is thinner than the grid, such as the low one round a roof, with whatever fall there is behind it.
+## --saves: and every game saved on the old island of the city must go on at a place with a way home.
+const Town := preload("res://tests/city_v24/town.gd")
 const SLOPE := 0.6157		# cos 52 degrees, Human.floor_max_angle
 var step := 1.0; var climb := 2.0; var x0 := 0.0; var z0 := 0.0; var nx := 0; var nz := 0
 var space: PhysicsDirectSpaceState3D
@@ -10,12 +14,12 @@ var cap := CapsuleShape3D.new()
 var cells := {}				# cell -> node numbers
 var pos := PackedVector3Array(); var steep := PackedByteArray(); var wet := PackedByteArray(); var cell_of := PackedInt32Array(); var rest := PackedFloat32Array()		# how far above the floor the round foot of the capsule touches nothing: a cast that starts inside something does not see it
 var out_edges: Array[PackedInt32Array] = []
-var top := 90.0; var foot := -14.0; var sea := 0.0; var dry := false		# dry: whoever gets there has to get back without swimming
+var top := 90.0; var foot := -14.0; var sea := 0.0; var over_ := false; var dry := false		# dry: whoever gets there has to get back without swimming
 var parent := {}
 func v3(s: String) -> Vector3: var a := s.split_floats(","); return Vector3(a[0], a[1], a[2])
 func _ready() -> void:
 	await boot("TRAPS"); await ticks(20); var r := arg("--rect", "60,-20,170,200").split_floats(","); step = float(arg("--step", "1.0")); climb = float(arg("--climb", "2.0")); x0 = r[0]; z0 = r[1]; nx = int((r[2] - r[0]) / step) + 1; nz = int((r[3] - r[1]) / step) + 1
-	space = main.get_world_3d().direct_space_state; cap.radius = 0.25; cap.height = 1.5; dry = flag("--dry"); top = float(arg("--from", "90")); foot = float(arg("--to", "-14")); main.human.put(Vector3(103, 300, 60)); main.human.collision_layer = 0
+	space = main.get_world_3d().direct_space_state; cap.radius = 0.25; cap.height = 1.5; dry = flag("--dry"); over_ = flag("--over"); top = float(arg("--from", "90")); foot = float(arg("--to", "-14")); main.human.put(Vector3(103, 300, 60)); main.human.collision_layer = 0
 	if flag("--drains"): main.world.drains._see(true)
 	if arg("--belly", "") != "": var b: Belly = main.world.deep.belly; b._open(true); b._tidy(); await ticks(30); b.level = Belly.AT.y + float(arg("--belly", "0")); await ticks(120); b.set_physics_process(false); say("the wreck", b.wreck.global_position)
 	var home := v3(arg("--home", "96.8,14.5,50.6")); sea = main.world.surface(home); get_tree().paused = true
@@ -23,6 +27,10 @@ func _ready() -> void:
 	say("start", "%s; next to it %s" % [pos[start], str(Array(edges(start)).map(func(b: int) -> Vector3: return pos[b]))]); if flag("--debug"):
 		for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]: var c := cell_of[start]; for b in floors(c % nx + d.x, c / nx + d.y): say("neighbour", "%s steep %d wet %d rise %.2f up %s across %s" % [pos[b], steep[b], wet[b], pos[b].y - pos[start].y, way(pos[start] + Vector3.UP * 0.12, Vector3.UP * 0.13), way(pos[start] + Vector3.UP * 0.24, Vector3(d.x, 0, d.y) * step)])
 	var queue := PackedInt32Array([start]); var seen := {start: true}; var q := 0; var top_ms := float(arg("--limit", "100")) * 1000.0
+	var all := roundi(float(arg("--all", "0")) / step)
+	if all > 0:
+		for j in range(0, nz, all): for i in range(0, nx, all): for k in floors(i, j): if not steep[k] and not wet[k] and not seen.has(k): seen[k] = true; queue.append(k)
+		say("begins at", "%d places" % queue.size())
 	while q < queue.size():
 		var a := queue[q]; q += 1
 		for b in edges(a): if not seen.has(b): seen[b] = true; queue.append(b); parent[b] = a
@@ -62,6 +70,16 @@ func _ready() -> void:
 		var home_ := []; a = goal; while onward.has(a): home_.append(pos[a]); a = onward[a]
 		say("route back", "%s, %d places, %s" % ["found" if safe.has(goal) else "NONE", home_.size(), " ".join(range(0, home_.size(), 6).map(func(i: int) -> String: return "%.1f,%.1f,%.1f" % [home_[i].x, home_[i].y, home_[i].z]))])
 		say("route", "%s, %d places, highest step %.2f m, %s" % ["found" if seen.has(goal) else "NONE", chain.size(), jump, " ".join(range(0, chain.size(), 8).map(func(i: int) -> String: return "%.1f,%.1f,%.1f" % [chain[i].x, chain[i].y, chain[i].z]))])
+	if flag("--saves"):
+		var old := Town.old_spots(); var lost := []; var far := 0.0; var furthest := ""; var moved := 0; var high := 0; var t1 := Time.get_ticks_msec()
+		for p in old:
+			var to: Vector3 = main.muse_city.safe_start(p); var told := "%s -> %s" % [p.snappedf(0.1), to.snappedf(0.1)]; var d := Vector2(p.x - to.x, p.z - to.z).length(); moved += int(d > 0.3); if d > far: far = d; furthest = told
+			if home_from(to, safe): continue
+			if MuseCityConfig.landing(to): high += 1; continue		# up there where a lift ends or a helicopter lands
+			to = main.human.way_out.good(to); told += " -> %s" % to.snappedf(0.1)		# the game asks once more before it puts anybody there
+			if not home_from(to, safe) and not main.human.way_out.has_one(to): lost.append("%s%s" % ["" if to.y > 6.0 else "yard " if MuseCityConfig.wall(to) > 0.3 else "sea " if MuseCityConfig.shore(to) < 0.0 else "street ", told] if to.y <= 6.0 else "roof " + told)
+		expect(old.size() > 40000 and lost.is_empty(), "from every place where a game was saved on the old island there is a way home on foot", "%d places, %d of them moved, %.0f m at most: %s; %d on the roof of a tower with a lift or a landing; %.1f s; without: %d %s" % [old.size(), moved, far, furthest, high, (Time.get_ticks_msec() - t1) / 1000.0, lost.size(), lost.slice(0, 40)])
+		if arg("--out", "") != "": var l := FileAccess.open(arg("--out", "") + ".lost", FileAccess.WRITE); l.store_string("\n".join(lost)); l.close()
 	if flag("--verify"): await verify(list, safe)
 	if arg("--out", "") != "":
 		var f := FileAccess.open(arg("--out", "") + ".json", FileAccess.WRITE); f.store_string(JSON.stringify(list)); f.close()
@@ -74,7 +92,20 @@ func _ready() -> void:
 		for a: int in safe:
 			n_ += 1; if n_ % every == 0: some.append(pos[a] + Vector3.UP * rest[a])
 		var g := FileAccess.open(arg("--out", "") + ".good", FileAccess.WRITE); g.store_var(some); g.close()
-	done()
+	await judge(list); done()
+## For a test that knows what the pockets of its own neighbourhood mean (tests/city_v24/stranded.gd).
+func judge(_list: Array) -> void: pass
+## Whether one gets from that spot to where one gets home from.
+func home_from(p: Vector3, safe: Dictionary) -> bool:
+	var c := Vector2i(roundi((p.x - x0) / step), roundi((p.z - z0) / step)); var here := []
+	for dz in range(-1, 2): for dx in range(-1, 2): for k in floors(c.x + dx, c.y + dz):
+		if absf(pos[k].y - p.y) < 0.7: here.append(k); if safe.has(k): return true
+	var on := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.5, 1)); if on and "CityTraffic" in str((on.collider as Node).get_path()): return true		# a parked car: one jumps down, whatever the grid thinks
+	var been := {}; for k: int in here: been[k] = true
+	while here.size() and been.size() < 3000:
+		for b in edges(here.pop_front()): if safe.has(b): return true
+		else: if not been.has(b): been[b] = true; here.append(b)
+	return false
 ## The real Human is dropped into a pocket and tries everything a child would: sixteen ways round, running, jumping and flapping. Out is where the flood says one can go home from.
 func verify(list: Array, safe: Dictionary) -> void:
 	var good := {}; for a: int in safe: (good.get_or_add(cell_of[a], []) as Array).append(pos[a].y)
@@ -151,7 +182,9 @@ func _hop(p: Vector3, q: Vector3, a: float, b: float) -> bool:
 	var from := p + Vector3.UP * a; var to := q + Vector3.UP * b; if absf(q.y - p.y) < Vector2(q.x - p.x, q.z - p.z).length() * 1.28 and way(from, to - from): return true		# along the slope, under whatever hangs over it
 	var flat := Vector3(q.x - p.x, 0, q.z - p.z); var lift := maxf(to.y - from.y, 0.0) + 0.06
 	if fits(from + Vector3.UP * lift) and way(from, Vector3.UP * lift) and fits(from + Vector3.UP * lift + flat) and way(from + Vector3.UP * lift, flat) and _down(from + Vector3.UP * lift + flat, to): return true
-	if to.y - from.y > 0.4 or absf(q.y - p.y) > 1.5: return false
-	lift += 0.5; return fits(from + Vector3.UP * lift) and way(from, Vector3.UP * lift) and fits(from + Vector3.UP * lift + flat) and way(from + Vector3.UP * lift, flat) and _down(from + Vector3.UP * lift + flat, to)		# over a kerb or a root on the way
+	if to.y - from.y > 0.4 or absf(q.y - p.y) > 1.5 and not over_: return false
+	for more: float in [0.5, climb - 0.6] if over_ else [0.5]:		# over a kerb or a root on the way
+		if fits(from + Vector3.UP * (lift + more)) and way(from, Vector3.UP * (lift + more)) and fits(from + Vector3.UP * (lift + more) + flat) and way(from + Vector3.UP * (lift + more), flat) and _down(from + Vector3.UP * (lift + more) + flat, to): return true
+	return false
 ## Whether falling from there ends on that floor, and not on another one above it.
 func _down(from: Vector3, to: Vector3) -> bool: return from.y - to.y < 0.02 or way(from, to - from)

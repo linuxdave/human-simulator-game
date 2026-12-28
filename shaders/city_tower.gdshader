@@ -7,7 +7,8 @@ uniform sampler2DArray skin : source_color, filter_linear_mipmap_anisotropic, re
 uniform sampler2DArray bump : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 stuff[32];		// one over the average colour of the picture; how rough
 uniform vec4 feel[32];		// metal, how deep the relief is, one over the metres it covers
-uniform vec4 tall[64];		// the towers as the glass mirrors them, by plot: half as wide, half as deep, how high, and whether of glass (0), stone (0.5) or brick (1)
+uniform sampler2D skyline : filter_nearest, repeat_disable, hint_default_black;		// what stands where, as the glass mirrors it: how high (a metre a step) and whether of glass (0), stone (0.6) or brick (1)
+uniform vec4 sky_box = vec4(-820.0, -752.0, 580.0, 498.0);
 // The makes: 0 all glass, 1 stone piers from the ground to the top, 2 a grid of deep windows, 3 windows in a wall, 4 bands of glass, 5 balconies.
 // Of one bay: how much wall there is beside the window, how much below it, how much above it, and how deep it lies.
 const vec4 HOLE[6] = { vec4(0.035, 0.95, 0.04, 0.10), vec4(0.52, 0.0, 0.0, 0.42), vec4(0.34, 0.66, 0.40, 0.58), vec4(0.62, 0.92, 0.60, 0.20), vec4(0.0, 1.10, 0.36, 0.24), vec4(0.20, 0.12, 0.34, 1.20) };
@@ -27,27 +28,29 @@ vec3 office(float x, float y, vec2 d, float high, float bay, vec2 id, float seed
 	float tu = d.y > 0.0 ? (top - y) / d.y : y / max(-d.y, 1e-4), ts = (d.x > 0.0 ? (part + 1.0) * 4.0 * bay - x : x - part * 4.0 * bay) / max(abs(d.x), 1e-4); tu = max(tu, 0.0); float t = min(deep, min(tu, ts)); vec3 h = vec3(x + d.x * t, y + d.y * t, t), c; float lamp = 0.0;
 	if (t == tu && d.y > 0.0) { c = vec3(0.62); vec2 g = abs(fract(vec2(h.x / 1.6, h.z / 2.3)) - 0.5); lamp = step(g.x, 0.36) * step(g.y, 0.085); c *= g.x > 0.485 || g.y > 0.488 ? 0.6 : 1.0; }
 	else if (t == tu) c = mix(vec3(0.10, 0.12, 0.15), vec3(0.22, 0.17, 0.13), step(0.6, h1(id.y + seed)));
-	else if (t == ts) c = vec3(0.52, 0.50, 0.47);
+	else if (t == ts) c = vec3(0.52, 0.50, 0.47) * (h.y < 0.12 ? 0.4 : 1.0);
 	else { c = mix(vec3(0.58, 0.56, 0.52), paint(h1(id.y * 1.9 + part + seed)), 0.45); float m = fract(h.x / 2.7), i = floor(h.x / 2.7); if (h1(i + id.y * 5.0) > 0.45 && m > 0.3 && m < 0.72 && h.y > 1.2 && h.y < 2.1) c = paint(h1(i * 3.0 + id.y)) * 1.1; if (h.y < 0.12) c *= 0.4; }
+	if (id.y < 0.5 && t < tu) { vec2 g = vec2((t == ts ? h.z : h.x) / 0.62, h.y / 0.52), e = fract(g), n = floor(g); float r = h1(n.x * 3.0 + n.y * 19.0 + part), u = h1(r * 31.0); if (n.y < 4.0) c = e.y < 0.07 || e.x < 0.03 ? vec3(0.25, 0.20, 0.14) : r > 0.28 && e.x > 0.10 && e.x < 0.34 + 0.6 * u && e.y < 0.34 + 0.58 * h1(r * 17.0) ? (r > 0.78 ? paint(u) : vec3(0.42, 0.29, 0.16) * (0.6 + 0.7 * u)) : vec3(0.10, 0.095, 0.09); }		// on the ground floor: the store, with shelves
 	if (d.y < 0.0) { float td = (y - 0.74) / -d.y; if (td > 0.5 && td < t) { vec2 g = vec2(x + d.x * td, td) / vec2(2.3, 2.7), e = fract(g); if (h1(floor(g.x) * 3.0 + floor(g.y) * 17.0 + id.y * 5.0) > 0.28 && e.x > 0.10 && e.x < 0.78 && e.y > 0.30 && e.y < 0.62) { c = h1(id.y + seed * 3.0) > 0.5 ? vec3(0.55, 0.53, 0.50) : vec3(0.36, 0.23, 0.13); if (abs(e.x - 0.44) < 0.09 && abs(e.y - 0.52) < 0.045) c = vec3(0.05) + on * vec3(0.35, 0.55, 0.85); t = td; h.z = td; } } }
-	vec3 warm = mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.92, 1.0), step(0.72, h1(id.y * 1.3 + seed * 5.0))); vec3 lit = c * (daylight * 0.34 * exp(-h.z * 0.30) + on * warm * 0.62) + lamp * (on * warm * 1.9 + daylight * 0.10);
-	float down = step(0.62, h1(id.x * 5.0 + id.y * 11.0 + seed)) * h1(id.x * 3.0 + id.y * 7.0 + seed) * 1.9; if (y > top - down) lit = vec3(0.72, 0.70, 0.65) * (0.86 + 0.14 * sin(y * 70.0)) * (daylight * 0.30 + on * warm * 0.36);
+	vec3 warm = mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.92, 1.0), step(0.72, h1(id.y * 1.3 + seed * 5.0))); warm *= id.y < 0.5 ? 0.62 : 1.0; vec3 lit = c * (daylight * 0.34 * exp(-h.z * 0.30) + on * warm * 0.32 * (0.6 + 0.4 * h.y / top)) + lamp * (on * warm * 1.3 + daylight * 0.10);
+	float down = step(0.62, h1(id.x * 5.0 + id.y * 11.0 + seed)) * h1(id.x * 3.0 + id.y * 7.0 + seed) * 1.9; if (y > top - down) lit = vec3(0.72, 0.70, 0.65) * (0.86 + 0.14 * sin(y * 70.0)) * (daylight * 0.30 + on * warm * 0.20);
 	return lit;
 }
 
-// What stands opposite: the towers and, below them, the houses, met by the mirrored ray. a: 1 where it is one of them, 0 where it is the sky
+// What stands opposite: the mirrored ray feels its way over the map of the roofs, in longer and longer steps. a: 1 where it meets something, 0 where it is the sky
 vec4 mirrored(vec3 from, vec3 r) {
-	vec2 p = from.xz - middle.xz, grid = vec2(60.0, 50.0), go = vec2(r.x < 0.0 ? -1.0 : 1.0, r.z < 0.0 ? -1.0 : 1.0), inv = 1.0 / (go * max(abs(r.xz), vec2(1e-4))), c = floor(p / grid), next = ((c + max(go, 0.0)) * grid - p) * inv, more = grid * abs(inv);
-	for (int i = 0; i < 4; i++) {
-		if (next.x < next.y) { c.x += go.x; next.x += more.x; } else { c.y += go.y; next.y += more.y; }
-		if (c.x < -4.0 || c.y < -4.0 || c.x > 3.0 || c.y > 3.0) break;
-		vec4 b = tall[int(c.x) + 4 + (int(c.y) + 4) * 8]; if (b.z <= 0.0) continue; vec2 m = (c + 0.5) * grid - p;
-		for (int s = 0; s < 2; s++) {
-			vec2 half_ = s == 0 ? vec2(19.0, 15.0) : b.xy, t0 = (m - go * half_) * inv; float t = max(t0.x, t0.y); vec2 e = abs(r.xz * t - m); if (t < 0.0 || max(e.x - half_.x, e.y - half_.y) > 0.01) continue;
-			float y = from.y + r.y * t, high = s == 0 ? min(14.0 + 5.0 * h1(c.x * 7.0 + c.y * 3.0), b.z) : b.z; if (y > high || y < 0.0) continue;
-			bool x_face = t0.x > t0.y; float along = (x_face ? from.z + r.z * t : from.x + r.x * t), kind = s == 0 ? 0.55 + 0.45 * h1(floor(along / 7.0) + c.x) : b.w; vec3 stone = kind < 0.25 ? vec3(0.13, 0.19, 0.24) : mix(vec3(0.42, 0.38, 0.31), vec3(0.26, 0.12, 0.08), smoothstep(0.55, 0.95, kind)); stone *= x_face ? 0.72 : 1.0;
-			vec2 g = vec2(along / 2.6, y / 3.7), f = fract(g); float win = step(0.26, f.x) * step(f.x, 0.80) * step(0.24, f.y) * step(f.y, 0.80), on = step(0.55, h1(floor(g.x) * 3.0 + floor(g.y) * 13.0 + c.x)); return vec4(mix(stone, vec3(0.05, 0.065, 0.08), win) * daylight * 0.85 + win * on * lights_on * vec3(1.0, 0.62, 0.30) * 0.8, 1.0);
+	float level = length(r.xz); if (level < 0.06) return vec4(0.0);
+	vec2 d = r.xz / level; float up = r.y / level, t = 5.5, last = 3.0;
+	for (int i = 0; i < 19; i++) {
+		float y = from.y + up * t; vec2 uv = (from.xz + d * t - sky_box.xy) / sky_box.zw; if (y > 225.0 || y < middle.y || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) break;
+		vec2 b = textureLod(skyline, uv, 0.0).rg;
+		if (b.r > 0.0 && y < b.r * 255.0 + middle.y) {
+			for (int n = 0; n < 4; n++) { float m = (last + t) * 0.5; vec2 e = textureLod(skyline, (from.xz + d * m - sky_box.xy) / sky_box.zw, 0.0).rg; if (e.r > 0.0 && from.y + up * m < e.r * 255.0 + middle.y) { t = m; b = e; } else last = m; }
+			vec2 at_ = from.xz + d * t; y = from.y + up * t - middle.y; bool x_face = textureLod(skyline, (at_ - vec2(sign(d.x) * 2.4, 0.0) - sky_box.xy) / sky_box.zw, 0.0).r * 255.0 < y; float along = x_face ? at_.y : at_.x; vec2 cell = floor(at_ / 14.0);
+			vec3 stone = b.g < 0.25 ? vec3(0.13, 0.19, 0.24) : mix(vec3(0.42, 0.38, 0.31), vec3(0.26, 0.12, 0.08), smoothstep(0.55, 0.95, b.g)); stone *= x_face ? 0.72 : 1.0;
+			vec2 g = vec2(along / 2.6, y / 3.7), f = fract(g); float win = step(0.26, f.x) * step(f.x, 0.80) * step(0.24, f.y) * step(f.y, 0.80), on = step(0.55, h1(floor(g.x) * 3.0 + floor(g.y) * 13.0 + cell.x)); return vec4(mix(stone, vec3(0.05, 0.065, 0.08), win) * daylight * 0.85 + win * on * lights_on * vec3(1.0, 0.62, 0.30) * mix(0.10, 0.8, smoothstep(14.0, 60.0, t)), 1.0);
 		}
+		last = t; t += max(2.6, t * 0.17);
 	}
 	return vec4(0.0);
 }

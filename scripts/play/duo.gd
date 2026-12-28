@@ -68,12 +68,23 @@ func beside() -> void:
 		guest.put(h.helicopter.last_safe + Vector3.UP*0.6,h.heading); _late=0.0; return
 	if h.city_lift: h.city_lift.ride_along(guest); _late = 0.0; return
 	if h.city_car and h.city_car.ride_along(guest): _late = 0.0; return
-	var side := Basis(Vector3.UP, h.heading); var at := h.global_position + side * Vector3(0.95, 0.12, -0.35)
 	if h.state == Human.SLIDE: (main.landfill.flume if h.slide is DumpFlume else main.drains).slide_too(guest); return
+	var at := _free(h)
 	if h.state == Human.RIDE: at = h.global_position + Vector3.UP * 0.2
 	if h.state == Human.HELM and h.ship: at = h.ship.global_transform * (Ship._v(Ship.spec.helm) + Vector3(1.1, 0.12, 0.7))
-	var chest := h.global_position + Vector3.UP * 0.9; var q := PhysicsRayQueryParameters3D.create(chest, at + Vector3.UP * 0.9, 1, [h.get_rid(), guest.get_rid()]); if not guest.get_world_3d().direct_space_state.intersect_ray(q).is_empty(): at = h.global_position + Vector3.UP * 0.12
+	if _walled(h, at): at = h.global_position + Vector3.UP * 0.12
 	guest.put(at, h.heading); guest.aboard = h.aboard; _late = 0.0
+## Room for somebody next to them: to the right, or, where a wall or a café table is, to the left, behind or before; on the same level first, then up on a bench or down a step. If there is none, they come out of the same spot.
+func _free(h: Human) -> Vector3:
+	var side := Basis(Vector3.UP, h.heading); var firm := h.is_on_floor() or h.state == Human.SIT; var other := Vector3.INF
+	for o: Vector3 in [Vector3(0.95, 0.12, -0.35), Vector3(-0.95, 0.12, -0.35), Vector3(0, 0.12, -1.1), Vector3(0, 0.12, 1.1), Vector3(0.75, 0.12, 0.75), Vector3(-0.75, 0.12, 0.75)]:
+		var at := h.global_position + side * o; if _walled(h, at): continue
+		if not firm: return at
+		var q := h.way_out.stand(at); if not q.is_finite(): continue
+		q.y += 0.1; if absf(q.y - at.y) < 0.3: return q
+		if not other.is_finite(): other = q
+	return other if other.is_finite() else h.global_position + Vector3.UP * 0.12
+func _walled(h: Human, at: Vector3) -> bool: return not guest.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(h.global_position + Vector3.UP * 0.9, at + Vector3.UP * 0.9, 1, [h.get_rid(), guest.get_rid()])).is_empty()
 
 
 func _physics_process(dt: float) -> void:

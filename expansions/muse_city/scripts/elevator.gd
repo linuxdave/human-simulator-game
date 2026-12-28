@@ -22,6 +22,7 @@ const WAIT := 3.0			# seconds the doors stay open for nobody in particular
 static var _shafts:Array[MuseElevator]=[]
 static var _glass_mat:StandardMaterial3D
 static var _leaf:ArrayMesh
+static var _made:={}			# the cabin and its door leaves, the same for every lift
 var roof_pos:=Vector3.ZERO
 var lobby_pos:=Vector3.ZERO
 var building_name:=""
@@ -52,18 +53,23 @@ var _ground:=Vector3.ZERO
 var _top:=Vector3.ZERO
 var _roof_exit:=Vector3.ZERO
 var _street_exit:=Vector3.ZERO
+var yaw:=0.0						# which way its street gate looks: 0 is to the south. Everything below counts along that, and across it
 
-## The lift stands on the +Z side of its roof. `edge` is how far that roof reaches towards it from its middle, up to the inside of the parapet;
+## What lies so far across and along from here, as the lift stands; and the other way round.
+func _way(v:Vector3)->Vector3:return Basis(Vector3.UP,yaw)*v
+func _in(d:Vector3)->Vector3:return Basis(Vector3.UP,-yaw)*d
+
+## The lift stands in front of its roof, as it is turned itself. `edge` is how far that roof reaches towards it from its middle, up to the inside of the parapet;
 ## `steep` keeps the ramp on the roof short, where a landing pad needs the room.
 func setup(p_lobby:Vector3,p_roof:Vector3,bname:String,edge:=8.0,steep:=false)->void:
-	lobby_pos=p_lobby;roof_pos=p_roof;building_name=bname;controller=self
+	lobby_pos=p_lobby;roof_pos=p_roof;building_name=bname;controller=self;yaw=global_rotation.y
 	_ground=lobby_pos;_top=Vector3(lobby_pos.x,roof_pos.y+OVER,lobby_pos.z)
-	_street_exit=_ground+Vector3(0,0.12,2.55);_roof_exit=_top+Vector3(0,0.12,-2.75)
+	_street_exit=_ground+_way(Vector3(0,0.12,2.55));_roof_exit=_top+_way(Vector3(0,0.12,-2.75))
 	_build_shaft()
 	_build_cabin()
 	_build_walkway(edge,steep)
 	_mark()
-	other=MuseElevator.new();other.controller=self;other.lobby_pos=p_lobby;other.roof_pos=p_roof;other.building_name=bname;other.roof_end=true
+	other=MuseElevator.new();other.controller=self;other.lobby_pos=p_lobby;other.roof_pos=p_roof;other.building_name=bname;other.roof_end=true;other.yaw=yaw;other.rotation.y=rotation.y
 	other.position=get_parent().to_local(_roof_exit+Vector3.UP*1.2);get_parent().add_child(other);other._mark()
 	_shafts.append(self)
 	# Initially street doors open: easy to discover an occupied or idle cabin.
@@ -80,7 +86,7 @@ static func beside(p:Vector3,reach:float)->MuseElevator:
 ## How long the arm of that camera should be. `free` is what the world leaves it, `now` what it is. `look` asks how much is free with the lift itself in the way, or along everything that is still to come past.
 ## The arm goes there gently, so nothing jumps: not when a gate shuts, not at the ledges on the way, and not when somebody walks out.
 func arm(h:Human,from:Vector3,to:Vector3,free:float,now:float,look:Callable)->float:
-	var d:=h.global_position-_ground;var p:=from-cabin.global_position;var e:Dictionary=_board.get(h,{});var riding:bool=not e.is_empty() and not e.exit
+	var d:=_in(h.global_position-_ground);var p:=_in(from-cabin.global_position);to=_in(to);var e:Dictionary=_board.get(h,{});var riding:bool=not e.is_empty() and not e.exit
 	if absf(d.x)>1.9 or absf(d.z)>1.9:
 		# Beside it, it is a wall like any other, unless one looks in through its open door.
 		var door:=((-1.5 if at_roof else 1.5)-p.z)/to.z if absf(to.z)>0.1 else -1.0;var sill:=p+to*door
@@ -173,6 +179,7 @@ func _build_cabin()->void:
 			_box(p,Vector3(1.20,2.56,0.08),Vector3.ZERO,glass)
 			_box(p,Vector3(0.08,2.58,0.12),Vector3(side*-0.56,0,0),_steel())
 			_box(p,Vector3(1.2,0.14,0.12),Vector3(0,1.20,0),_steel())
+			_one(p,"door %d"%int(side))
 			var key:="%d:%d"%[sign_,int(side)];_doors[key]=p
 			_slide[key]=_shape(cabin,Vector3(1.52,2.55,0.13),Vector3(side*0.78,1.30,sign_*1.5))
 			_shape(cabin,Vector3(0.40,2.55,0.13),Vector3(side*1.03,1.30,sign_*1.5))		# where the open leaf is
@@ -180,9 +187,24 @@ func _build_cabin()->void:
 		for x in [-1.41,1.41]:_cabin_piece(Vector3(0.38,2.55,0.12),Vector3(x,1.3,z),_steel(),true)
 	var ceil:=MuseMaterialFactory.mat("lift_light",Color(0.84,0.93,0.84),0.34,0.0,0.9)
 	_box(cabin,Vector3(1.1,0.035,1.4),Vector3(0,2.66,0),ceil)
+	_one(cabin,"cabin")
 	# A small screen under the ceiling over each of the two doors, so that one is in view whichever way one looks.
 	for way in [1.0,-1.0]:
 		var screen:=Signs.board("cabin",false,0.05);screen.transform=Transform3D(Basis(Vector3.UP,0.0 if way>0.0 else PI),Vector3(0,2.565,-1.32*way));screen.set_meta("held","ceiling");cabin.add_child(screen);_inside.append(screen)
+
+## The boxes on a node become one mesh with a surface for each material. A cabin was twenty-seven drawings, all of them once more for its shadow, wherever one stood in the city.
+static func _one(parent:Node3D,key:String)->void:
+	var by:={}
+	for q in parent.get_children():
+		if not (q is MeshInstance3D and q.mesh is BoxMesh):continue
+		var m:Material=q.mesh.material
+		if not by.has(m):by[m]=SurfaceTool.new();by[m].begin(Mesh.PRIMITIVE_TRIANGLES)
+		by[m].append_from(q.mesh,0,q.transform);q.free()
+	if not _made.has(key):
+		var mesh:=ArrayMesh.new()
+		for m:Material in by:by[m].commit(mesh);mesh.surface_set_material(mesh.get_surface_count()-1,m)
+		_made[key]=mesh
+	var g:=MeshInstance3D.new();g.mesh=_made[key];parent.add_child(g)
 
 func _cabin_piece(size:Vector3,at:Vector3,mat:Material,solid:bool)->void:
 	_box(cabin,size,at,mat)
@@ -190,9 +212,9 @@ func _cabin_piece(size:Vector3,at:Vector3,mat:Material,solid:bool)->void:
 
 func _build_walkway(edge:float,steep:bool)->void:
 	# Street landing plate, flush with the cabin's floor.
-	_body_box(self,Vector3(3.3,0.14,2.1),_local(_ground+Vector3(0,-0.07,2.55)),_steel())
+	_body_box(self,Vector3(3.3,0.14,2.1),_local(_ground)+Vector3(0,-0.07,2.55),_steel())
 	# Actual roof-side walkway with collision and railings, over the parapet.
-	var at:=_local(_top);var end:=maxf(3.4,_ground.z-roof_pos.z-edge+0.1);var long:=end-1.5
+	var at:=_local(_top);var end:=maxf(3.4,_in(_ground-roof_pos).z-edge+0.1);var long:=end-1.5
 	_body_box(self,Vector3(2.8,0.15,long),at+Vector3(0,-0.075,-1.5-long*0.5),MuseMaterialFactory.quay())
 	for x in [-1.38,1.38]:_body_box(self,Vector3(0.12,0.85,long),at+Vector3(x,0.42,-1.5-long*0.5),_steel())
 	# Then a ramp down to the existing roof, keeping the original destination accessible rather than spawning in a parapet.
@@ -224,7 +246,7 @@ func can_use(h:Human)->bool:
 	var lift:=controller
 	if lift._within(h.global_position):return roof_end==lift.at_roof and lift.phase!=Phase.TRAVEL
 	# Out in front of the gate, on the whole landing: not from beside or behind the shaft.
-	var out:=h.global_position.z-lobby_pos.z
+	var out:=_in(h.global_position-lobby_pos).z
 	if (-out if roof_end else out)<1.2:return false
 	return h.global_position.distance_to(lift._roof_exit if roof_end else lift._street_exit)<4.1
 func use_text()->String:
@@ -258,7 +280,7 @@ func _request(h:Human,from_roof:bool)->void:
 
 func _landing(roof:bool)->Vector3:return _roof_exit if roof else _street_exit
 ## Through the middle of the door, on the side that is open.
-func _door(x:float,z:float,roof:bool)->Vector3:return (_top if roof else _ground)+Vector3(clampf(x,-0.45,0.45),0.04,-z if roof else z)
+func _door(x:float,z:float,roof:bool)->Vector3:return (_top if roof else _ground)+_way(Vector3(clampf(x,-0.45,0.45),0.04,-z if roof else z))
 
 ## Somebody becomes a rider, and walks to a free place. False when they cannot: on a scooter, for example.
 func _take(h:Human)->bool:
@@ -266,10 +288,10 @@ func _take(h:Human)->bool:
 	var seat:=-0.62
 	for e:Dictionary in _board.values():
 		if not e.exit and e.seat<0.0:seat=0.62
-	var way:Array[Vector3]=[];var x:=h.global_position.x-_ground.x;var out:=absf(h.global_position.z-_ground.z)
+	var way:Array[Vector3]=[];var here:=_in(h.global_position-_ground);var x:=here.x;var out:=absf(here.z)
 	if out>1.9:way.append(_door(x,2.1,at_roof))
 	if out>1.2:way.append(_door(x,1.1,at_roof))
-	way.append(cabin.global_position+Vector3(seat,0.04,0))
+	way.append(cabin.global_position+_way(Vector3(seat,0.04,0)))
 	_hold(h,{"seat":seat,"way":way,"exit":false,"to":not at_roof});h.last_safe=_landing(at_roof)
 	return true
 
@@ -280,19 +302,19 @@ func _hold(h:Human,e:Dictionary)->void:
 func _step_out(h:Human)->void:
 	var e:Dictionary=_board.get(h,{})
 	if e.is_empty() or e.exit or not (phase==Phase.OPEN or phase==Phase.OPENING):return
-	var side:=signf(float(e.seat));e.exit=true;e.way=[_door(side*0.42,1.1,at_roof),_door(side*0.42,2.1,at_roof),(_top if at_roof else _ground)+Vector3(side*0.6,0.04,-2.9 if at_roof else 2.9)]
+	var side:=signf(float(e.seat));e.exit=true;e.way=[_door(side*0.42,1.1,at_roof),_door(side*0.42,2.1,at_roof),(_top if at_roof else _ground)+_way(Vector3(side*0.6,0.04,-2.9 if at_roof else 2.9))]
 
 ## The second player joins while the first one rides: in the other place of the same cabin, or at the landing when the ride is over anyway.
 func ride_along(h:Human)->void:
 	var mate:=passengers.any(func(o:Human)->bool:return o!=h and not _board[o].exit)
-	if not mate or passengers.size()>=2:h.put(_landing(at_roof)+Vector3.UP*0.1,PI if at_roof else 0.0);return
+	if not mate or passengers.size()>=2:h.put(_landing(at_roof)+Vector3.UP*0.1,yaw+(PI if at_roof else 0.0));return
 	var e:Dictionary=_board[passengers[0]]
-	h.put(cabin.global_position+Vector3(-float(e.seat),0.04,0),passengers[0].heading)
+	h.put(cabin.global_position+_way(Vector3(-float(e.seat),0.04,0)),passengers[0].heading)
 	_hold(h,{"seat":-float(e.seat),"way":[] as Array[Vector3],"exit":false,"to":e.to});h.last_safe=_landing(not e.to)
 
 ## In the cabin, or in its door while that is open.
 func _within(p:Vector3)->bool:
-	var d:=p-cabin.global_position
+	var d:=_in(p-cabin.global_position)
 	if absf(d.x)>1.7 or d.y<-0.5 or d.y>2.5:return false
 	var door:=2.08 if phase==Phase.OPENING or phase==Phase.OPEN or phase==Phase.CLOSING else 1.62
 	return (-d.z<door and d.z<1.62) if at_roof else (d.z<door and -d.z<1.62)
@@ -306,10 +328,10 @@ func _standing()->Array[Human]:
 func _stray()->bool:
 	var found:=false
 	for h in Human.all:
-		var d:=h.global_position-_ground
+		var d:=_in(h.global_position-_ground)
 		if absf(d.x)>1.70 or absf(d.z)>1.62 or d.y<-1.0 or h.global_position.y>_top.y+3.0 or h.city_lift!=null or h.giant_locked or h.state not in [Human.WALK,Human.FLOP,Human.DRIVE,Human.MOUNT] or _within(h.global_position):continue
-		var roof:=h.global_position.y>cabin.global_position.y;var out:=(_top if roof else _ground)+Vector3(0,0.04,-2.9 if roof else 2.9);found=true
-		if h.global_position.distance_to(out)>8.0 or not (h.state==Human.WALK or h.state==Human.FLOP) or passengers.size()>=2:h.put(out,PI if roof else 0.0)
+		var roof:=h.global_position.y>cabin.global_position.y;var out:=(_top if roof else _ground)+_way(Vector3(0,0.04,-2.9 if roof else 2.9));found=true
+		if h.global_position.distance_to(out)>8.0 or not (h.state==Human.WALK or h.state==Human.FLOP) or passengers.size()>=2:h.put(out,yaw+(PI if roof else 0.0))
 		else:_hold(h,{"seat":0.62,"way":[_door(d.x,2.1,roof),out] as Array[Vector3],"exit":true,"to":roof})
 	return found
 
@@ -345,7 +367,7 @@ func _physics_process(dt:float)->void:
 	if controller!=self or not is_instance_valid(cabin):return
 	for h in passengers.duplicate():
 		if not is_instance_valid(h) or h.city_lift!=self:passengers.erase(h);_board.erase(h)
-	var near:=Human.all.any(func(h:Human)->bool:return absf(h.global_position.x-_ground.x)<2.0 and absf(h.global_position.z-_ground.z)<2.2)
+	var near:=Human.all.any(func(h:Human)->bool:var d:=_in(h.global_position-_ground);return absf(d.x)<2.0 and absf(d.z)<2.2)
 	if phase==Phase.CLOSED and not near and calls.is_empty() and passengers.is_empty():return
 	var strayed:=near and _stray();var standing:Array[Human]=[]
 	if near:standing=_standing()
@@ -399,7 +421,7 @@ func _travel(dt:float)->void:
 		cabin.global_position.y=target_y;_speed=0.0;at_roof=goal_roof;phase=Phase.OPENING;Sfx.play("pop",cabin.global_position,-6.0,1.5)
 
 func _carry(h:Human,dt:float)->void:
-	var e:Dictionary=_board[h];var way:Array=e.way;var was:=h.global_position;var face:=0.0 if not e.to else PI
+	var e:Dictionary=_board[h];var way:Array=e.way;var was:=h.global_position;var face:=yaw+(0.0 if not e.to else PI)
 	if way.is_empty():h.global_position=cabin.global_transform*Vector3(e.seat,0.04,0.0);h.velocity=Vector3.ZERO
 	else:
 		var step:=PACE*dt

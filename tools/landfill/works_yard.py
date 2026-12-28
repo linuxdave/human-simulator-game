@@ -32,7 +32,7 @@ def hall():
     m.box((L, 0.06, 0.7), (0, R + 0.28, 0), 'rusty_sheet', (1.3, 1.2, 1.1), soft=0.01)
     for x in (-13.5, 0, 13.5): m.lathe([(0.55, 0), (0.55, 0.5), (0.8, 0.62), (0.8, 0.74), (0.3, 0.98), (0, 1.0)], (x, R + 0.24, 0), 'sheet', (0.8, 0.8, 0.8), 20)
     for x in (-16.4, -8.2, 0, 8.2, 16.4):          # lamps
-        for z in (-4.5, 4.5): m.tube([(x, roof(z), z), (x, 6.35, z)], 0.012, 'plain', BLACK, 5); m.lathe([(0.05, 0.42), (0.09, 0.36), (0.34, 0.05), (0.36, 0.0), (0.33, 0.0), (0.07, 0.33)], (x, 5.95, z), 'paint', GREEN, 20); m.add(ball(0.11, P['plain'], (1.0, 0.93, 0.7), 0.3, rings=8, sides=12), mat((x, 6.06, z)))
+        for z in (-4.5, 4.5): m.tube([(x, roof(z), z), (x, 6.35, z)], 0.012, 'plain', BLACK, 5); m.lathe([(0.07, 0.33), (0.33, 0.0), (0.36, 0.0), (0.34, 0.05), (0.09, 0.36), (0.05, 0.42)], (x, 5.95, z), 'paint', GREEN, 20); m.add(ball(0.11, P['plain'], (1.0, 0.93, 0.7), 0.3, rings=8, sides=12), mat((x, 6.06, z)))
     # three bays along the back wall
     for x in (-21.6, -14.4, -7.2, 0.0): m.box((0.4, 2.5, 6.0), (x, 1.25, -b + 3.2), 'boards', cut=1.2, soft=0.03, solid=True) if x > -21 else None
     return m
@@ -111,7 +111,7 @@ def lorry():
     # the box, with ribs and a round top
     n = 12; a = np.linspace(0, math.pi, n + 1); prof = [(w / 2, 1.1)] + [(w / 2 * (abs(math.cos(q)) ** 0.42) * (1 if math.cos(q) > 0 else -1), 2.72 + 0.50 * math.sin(q) ** 0.7) for q in a] + [(-w / 2, 1.1)]; z0, z1 = -2.6, 1.85; ring = np.array([(x, y) for x, y in prof]); m.add(sheet(np.array([[(x, y, z) for z in np.linspace(z0, z1, 6)] for x, y in ring])[::-1], P['worn'], g, k=0.45, both=True, thick=0.04)); m.wall((w, 2.15, z1 - z0), (0, 2.12, (z0 + z1) / 2))
     for z in np.linspace(z0 + 0.1, z1 - 0.05, 6): m.add(tube([(x * 1.012, y + 0.01, z) for x, y in ring], 0.045, 7, P['paint'], g * 0.85, caps=True))
-    m.add(Geo().put(*(lambda q: (q, np.tile([0, 0, 1.0], (len(q), 1)), q[:, :2] * 0.45, [[0, i + 1, i] for i in range(1, len(q) - 1)]))(np.array([(x, y, z1) for x, y in ring])), P['worn'], g))
+    m.add(Geo().put(*(lambda q: (q, np.tile([0, 0, 1.0], (len(q), 1)), q[:, :2] * 0.45, [[0, i, i + 1] for i in range(1, len(q) - 1)]))(np.array([(x, y, z1) for x, y in ring])), P['worn'], g))
     # the mouth at the back
     for s in (-1, 1): m.box((0.10, 2.0, 1.5), (s * (w / 2 - 0.05), 1.95, -3.35), 'worn', g * 0.9, soft=0.02, cut=0.6); m.wall((0.12, 2.0, 1.5), (s * (w / 2 - 0.05), 1.95, -3.35)); m.tube([(s * 1.14, 3.0, -2.3), (s * 1.14, 1.9, -3.9)], 0.05, 'plate', (0.8, 0.8, 0.8), 10)
     m.box((w - 0.2, 0.10, 1.5), (0, 1.0, -3.35), 'rust', soft=0.01, solid=True); m.box((w - 0.2, 0.62, 0.10), (0, 1.25, -4.08), 'worn', g * 0.9, soft=0.02, solid=True); m.box((w - 0.2, 1.7, 0.08), (0, 2.2, -2.68), 'plain', (0.06, 0.05, 0.045), soft=0.004); m.box((w, 0.55, 1.3), (0, 3.02, -3.1), 'worn', g * 0.95, soft=0.08, pitch=-14); m.wall((w, 0.55, 1.3), (0, 3.02, -3.1)); m.box((w - 0.2, 0.14, 0.05), (0, 1.62, -4.12), 'hazard', soft=0.004, k=0.9); [m.box((0.14, 0.22, 0.04), (s * 1.05, 1.25, -4.15), 'plain', RED, soft=0.01, gloss=0.3) for s in (-1, 1)]

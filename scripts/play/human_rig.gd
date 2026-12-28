@@ -124,18 +124,20 @@ func dress(outfit: Dictionary = human.outfit()) -> void:
 ## Whatever of a body is right in front of the lens thins out: see shaders/near.gdshaderinc. The materials of the world stay as they are, a body gets its own copies of what it wears.
 const DUMP := preload("res://shaders/dump.gdshader")
 const DUMP_WORN := preload("res://shaders/dump_worn.gdshader")
+const DRESS := preload("res://shaders/dress.gdshader")
+const DRESS_WORN := preload("res://shaders/dress_worn.gdshader")
 static var _thinned := {}
 static func thin(all: Node) -> void:
 	for g: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 		if g.material_override: g.material_override = _thin(g.material_override)
 		elif g.mesh: for i in g.mesh.get_surface_count(): g.set_surface_override_material(i, _thin(g.get_active_material(i)))
 static func _thin(m: Material) -> Material:
-	var s := m as BaseMaterial3D; var found := m as ShaderMaterial; if found and found.shader != DUMP or s and s.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED or m == null: return m
+	var s := m as BaseMaterial3D; var found := m as ShaderMaterial; if found and found.shader != DUMP and found.shader != DRESS or s and s.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED or m == null: return m
 	var key := m.get_instance_id()
 	if not _thinned.has(key):
 		var c := m.duplicate() as Material; _thinned[key] = c
 		if s: near(c)
-		else: (c as ShaderMaterial).shader = DUMP_WORN
+		else: (c as ShaderMaterial).shader = DUMP_WORN if found.shader == DUMP else DRESS_WORN
 	return _thinned[key]
 static func near(m: BaseMaterial3D, gone := 0.5, there := 1.0) -> void: m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER; m.distance_fade_min_distance = gone; m.distance_fade_max_distance = there
 
@@ -314,7 +316,7 @@ func _shine(dt: float) -> void:
 
 func animate(dt: float) -> void:
 	_t += dt; var on_it: Variant = human.perch(); var v := human.velocity; var flat := Vector3(v.x, 0, v.z); if human.state == Human.HELM: flat = Vector3.ZERO; if human.ship and human.ship._hop < 0.0: v = Vector3.ZERO
-	var sp := flat.length(); var on := human.is_on_floor() or human.state == Human.RIDE or human.state == Human.CITY_LIFT or human.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND] or (human.state == Human.HELM and human.ship and human.ship._hop < 0.0); var st := human.state; var fwd := human.facing(); var k := 1.0 - exp(-dt * 11.0)
+	var sp := flat.length(); var on := human.is_on_floor() or human.state == Human.RIDE or human.state == Human.CITY_LIFT or human.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND, Human.SIT] or (human.state == Human.HELM and human.ship and human.ship._hop < 0.0); var st := human.state; var fwd := human.facing(); var k := 1.0 - exp(-dt * 11.0)
 	_air = lerpf(_air, 0.0 if on or st == Human.SWIM else 1.0, k); _run = lerpf(_run, smoothstep(5.2, 8.0, sp), k * 0.6); _flop = lerpf(_flop, 1.0 if st == Human.FLOP else 0.0, k); _swim = lerpf(_swim, 1.0 if st == Human.SWIM else 0.0, k); _ride = lerpf(_ride, 1.0 if st == Human.RIDE else 0.0, k)
 	_drive = lerpf(_drive, 1.0 if on_it else 0.0, 1.0 - exp(-dt * 16.0)); if on_it: _flop = 0.0; _air = 0.0; _run = 0.0
 	_turn_over(dt, on); if on_it: pitch = 0.0; _low = 0.0; loose = 0.0

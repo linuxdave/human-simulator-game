@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 func build(gently := true) -> void:
-	MuseCityAdapter.register_data(); Landfill.register_data()
+	MuseCityAdapter.register_data(); NibbleFun.register_data(); Landfill.register_data()
 	world = World.new(); world.name = "World"; add_child(world); world.setup(false); Quality.world = world; var n := 0
 	for d: Dictionary in world.index:
 		ui.loading("Building %s" % d.name, float(n) / world.index.size()); n += 1

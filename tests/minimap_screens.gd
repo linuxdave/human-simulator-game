@@ -1,5 +1,6 @@
 extends Node
 ## Actual native Forward+ frame captures, isolated QA namespace only.
+const Town := preload("res://tests/city_v24/town.gd")
 var main: Main
 var out: String
 func _ready() -> void:
@@ -15,7 +16,7 @@ func _ready() -> void:
 	add_child(main)
 	while not main.ready_to_play: await get_tree().process_frame
 	main.play(); main.ui.loader.hide()
-	main.human.put(Vector3(-520,4.0,-440),PI); main.human.puppet={"move":Vector3.ZERO}
+	main.human.put(Town.heart(4.0)+Vector3(0,0,14),PI); main.human.puppet={"move":Vector3.ZERO}
 	for i in 100:await get_tree().process_frame
 	await shot("city-near")
 	main.ui.minimaps[0].cycle()

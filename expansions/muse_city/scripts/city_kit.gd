@@ -21,6 +21,7 @@ var solid: Array[Array] = []
 var slots: Array[Dictionary] = []	# where goods can be laid out: the middle of the floor of a shop window, how wide, deep and high it is
 var xf := Transform3D()			# where what comes next is put
 var far := false					# the plain copy for the distance: flat windows, no bars, no brackets
+var hulls: Array[PackedVector3Array] = []	# and what is solid without being a box: the corners of it
 var soft: Array[Array] = []		# cloth over the pavement throws one back up, as in the old town
 var hoods: Array[Array] = []		# the front and the two sides of a round hood hang lower than that. They are only drawn and one walks through, but a camera that did saw nothing but cloth for a moment: it alone stops there
 var own_paint: PackedColorArray = []	# for a whole block in one piece: the four colours of the house that is being laid, instead of those its copy is given
@@ -67,7 +68,7 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, lo := 1.0, hi := 1.0) 
 	var r := b - a; var nn := r.cross(d - a)
 	if nn.length_squared() < 1e-9: r = c - d; nn = r.cross(d - a)
 	if nn.length_squared() < 1e-9: return
-	nn = nn.normalized(); r = r.normalized(); var u := nn.cross(r); var i := v.size(); var bn := xf.basis * nn; var g := xf.basis * (u if _turn else r)
+	nn = nn.normalized(); r = r.normalized(); var u := nn.cross(r); var i := v.size(); var bn := (xf.basis * nn).normalized(); var g := (xf.basis * (u if _turn else r)).normalized()
 	for p: Vector3 in [a, b, c, d]: v.append(xf * p); n.append(bn); uv.append(Vector2(p.dot(u), p.dot(r)) * _k if _turn else Vector2(p.dot(r), -p.dot(u)) * _k); t.append(g.x); t.append(g.y); t.append(g.z); t.append(1.0); uv2.append(_two)
 	var c0 := _tone; c0.a = lo * ao; var c1 := _tone; c1.a = hi * ao; col.append(c0); col.append(c0); col.append(c1); col.append(c1); idx.append(i); idx.append(i + 3); idx.append(i + 2); idx.append(i); idx.append(i + 2); idx.append(i + 1)
 
@@ -89,6 +90,19 @@ func block(a: Vector3, b: Vector3, skip := 0, lo := 1.0, hi := 1.0) -> void: box
 func hard(a: Vector3, b: Vector3) -> void: solid.append([xf * Transform3D(Basis(), (a + b) * 0.5), (b - a).abs()])
 func hard_at(tf: Transform3D, s: Vector3) -> void: solid.append([xf * tf, s])
 func springy(tf: Transform3D, s: Vector3) -> void: soft.append([xf * tf, s])
+## An outline from one height to another, solid. It has to bulge everywhere.
+func hull(p: PackedVector2Array, y0: float, y1: float) -> void:
+	if p.size() < 3 or y1 - y0 < 0.02: return
+	var out := PackedVector3Array(); for q in p: out.append(xf * Vector3(q.x, y0, q.y)); out.append(xf * Vector3(q.x, y1, q.y))
+	hulls.append(out)
+
+
+## A level face of any such outline (x, z), against the clock on the map: a roof, or a ceiling.
+func plate(p: PackedVector2Array, y: float, up := true, shade := 1.0) -> void:
+	if p.size() < 3: return
+	var i := v.size(); var nn := xf.basis.y.normalized() * (1.0 if up else -1.0); var g := xf.basis.x.normalized(); var c := _tone; c.a = shade * ao
+	for q in p: v.append(xf * Vector3(q.x, y, q.y)); n.append(nn); uv.append((Vector2(q.y, q.x) if _turn else q) * _k); t.append(g.x); t.append(g.y); t.append(g.z); t.append(1.0); uv2.append(_two); col.append(c)
+	for j in range(1, p.size() - 1): idx.append(i); idx.append(i + j + 1 if up else i + j); idx.append(i + j if up else i + j + 1)
 
 
 ## A moulding along a front. p: how far it stands out and how high, from below to above. m0, m1: 1 where it goes on round a corner, 0 where it ends.
@@ -215,4 +229,7 @@ func mesh() -> ArrayMesh:
 
 ## What one bumps into, without a node for every box.
 static func boxes(b: CollisionObject3D, list: Array[Array], at := Transform3D()) -> void:
-	for q: Array in list: var s := BoxShape3D.new(); s.size = q[1]; var o := b.create_shape_owner(b); b.shape_owner_set_transform(o, at * (q[0] as Transform3D)); b.shape_owner_add_shape(o, s)
+	for q: Array in list:
+		var t := at * (q[0] as Transform3D); var k := t.basis.get_scale(); var s := BoxShape3D.new(); s.size = (q[1] as Vector3) * k; t.basis = t.basis.orthonormalized(); var o := b.create_shape_owner(b); b.shape_owner_set_transform(o, t); b.shape_owner_add_shape(o, s)		# a front may be a little wider than the one in the store: then so are its boxes
+static func prisms(b: CollisionObject3D, list: Array[PackedVector3Array]) -> void:
+	for p in list: var s := ConvexPolygonShape3D.new(); s.margin = 0.01; s.points = p; var o := b.create_shape_owner(b); b.shape_owner_add_shape(o, s)

@@ -1,8 +1,8 @@
 extends Node
 ## Offline world atlas bake from the actual terrain samples, district mesh extents,
-## and Muse City collision. No runtime rendering camera and no creature/spawn secrets.
-const ORIGIN := Vector2(-800, -740)
-const EXTENT := Vector2(1560, 1040)
+## and New Nibbling's survey. No runtime rendering camera and no creature/spawn secrets.
+const ORIGIN := HumanMinimap.ORIGIN
+const EXTENT := HumanMinimap.EXTENT
 const PPM := 2.0
 const OCEAN := Color("#263849")
 var image: Image
@@ -113,7 +113,7 @@ func _dump() -> void:
 		for id: String in plan.roads:
 			var way: Array = plan.roads[id].way
 			for i in range(way.size()-1): _line(_pixel(Vector2(way[i][0],way[i][1])),_pixel(Vector2(way[i+1][0],way[i+1][1])),Color("#c9bea3") if edge else Color("#6a665e"),roundi((float(plan.roads[id].half)*2.0+(1.6 if edge else 0.0))*PPM))
-	for w: Array in [[13.0,Color("#c7c5b5")],[11.0,Color("#555f67")]]: _line(_pixel(Vector2(Landfill.ROAD,-298)),_pixel(Vector2(Landfill.ROAD,-236)),w[1],roundi(w[0]*PPM))
+	for w: Array in [[13.0,Color("#c7c5b5")],[11.0,Color("#555f67")]]: _line(_pixel(Vector2(Landfill.ROAD,-293)),_pixel(Vector2(Landfill.ROAD,-236)),w[1],roundi(w[0]*PPM))
 	for q in d.goo.pools:
 		var ring := PackedVector2Array(); for k in 32: ring.append(q.at+Vector2.from_angle(k*TAU/32)*q.half if q.round else q.at+Vector2([-1,1,1,-1][k/8],[-1,-1,1,1][k/8])*q.half)
 		_polygon(ring,{"brown":Color("#6d4522"),"green":Color("#6f8a26"),"tan":Color("#cdb184")}[q.kind],Color("#4a463d"))
@@ -162,60 +162,97 @@ func _rect(c: Vector2,s: Vector2,col: Color,edge:=Color.TRANSPARENT) -> void:
 	var a := c-s*0.5; var b := c+s*0.5
 	_polygon(PackedVector2Array([a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)]),col,edge)
 
+const Quay := preload("res://expansions/muse_city/scripts/quay.gd")
+const STONE := Color("#cbc5b0")
+const LINE := Color("#8f8c7c")
+const ROAD := Color("#555f67")
+const LAWN := Color("#7f9b6c")
+const PATHS := Color("#d3c7a4")
+# New Nibbling as it was surveyed and built: the coast, the streets as they are measured, every house in the colour of its walls, the towers from above, and what is green.
 func _city() -> void:
-	var c := Vector2(MuseCityConfig.CENTER.x,MuseCityConfig.CENTER.z)
-	var e := MuseCityConfig.SIZE
-	_rect(c,e,Color("#b9b8a6"),Color("#d8d1b6"))
-	for i in range(-3,4):
-		_rect(c+Vector2(i*60,0),Vector2(14,e.y-16),Color("#555f67"))
-		_rect(c+Vector2(0,i*50),Vector2(e.x-16,12),Color("#555f67"))
-		for j in range(-3,4): _rect(c+Vector2(i*60,j*50),Vector2(14,12)+Vector2.ONE*MuseBlock.ROUND*2.0,Color("#555f67"))		# as far as the round corners of the pavements
-	# The way from the end of the bridge along the south quay and the east quay to the nearest streets (MuseBridge._link).
-	var east := c.x+e.x*0.5; var south := c.y+e.y*0.5; var from := c.x+173.0; _rect(Vector2((from+east)*0.5,south-4.0),Vector2(east-from,8.0),Color("#555f67")); _rect(Vector2(east-4.0,(c.y+144.0+south)*0.5),Vector2(8.0,south-c.y-144.0),Color("#555f67"))
+	var plan := MuseCityPlan.read()
+	for coast: Array in [plan.shore]+plan.isles: _polygon(_grown(_points(coast),1.2),Color("#e1d6af")); _polygon(_points(coast),STONE if coast==plan.shore else Color("#93a37c"),LINE)
+	# Every spot of the ground: behind the line of the houses; then what is paved for people on foot, each lane and each square its own way; and over that the roads.
+	_ground(MuseCityConfig.WALL,1.0,Color("#8d897b"))
+	for road: Dictionary in plan.roads:
+		if road.kind != "foot": continue
+		for i in road.line.size()-1: _line(_pixel(_v(road.line[i])),_pixel(_v(road.line[i+1])),Color("#d6c4a2"),maxi(roundi(float(road.half)*1.5*PPM),4))
+	for id: String in plan.places: _polygon(_points(plan.places[id]),LAWN if id=="park" else Color("#d6c4a2"),Color("#546d56") if id=="park" else Color("#b9a987"))
+	_park(); _lawns(); _sand()
+	_ground(MuseCityConfig.KERB,-1.0,ROAD)
+	for q: Dictionary in plan.zebras:
+		var t := Transform2D(-float(q.yaw),_v(q.at)); for k in range(-4,5): var x := float(q.half)*k/4.6; _polygon(t*PackedVector2Array([Vector2(-1.4,x-0.34),Vector2(1.4,x-0.34),Vector2(1.4,x+0.34),Vector2(-1.4,x+0.34)]),Color("#aeb1a8"))
 	for i in range(MuseBridge.PATH.size()-1):
 		var a := MuseBridge.PATH[i]; var b := MuseBridge.PATH[i+1]
 		_line(_pixel(Vector2(a.x,a.z)),_pixel(Vector2(b.x,b.z)),Color("#c7c5b5"),roundi((MuseBridge.WIDTH+2)*PPM))
 	for i in range(MuseBridge.PATH.size()-1):
 		var a := MuseBridge.PATH[i]; var b := MuseBridge.PATH[i+1]
-		_line(_pixel(Vector2(a.x,a.z)),_pixel(Vector2(b.x,b.z)),Color("#555f67"),roundi(MuseBridge.WIDTH*PPM))
+		_line(_pixel(Vector2(a.x,a.z)),_pixel(Vector2(b.x,b.z)),ROAD,roundi(MuseBridge.WIDTH*PPM))
 	# Actual raised starter helipad platform.
 	_rect(Vector2(44,-65),Vector2(37,24),Color("#b9b8a6"),Color("#e1d6af"))
-	# Every block as it has been built: its pavement, the houses round it in the colours of their walls, the yard behind them, the tower with its steps, and the trees along the kerb.
+	var heart := _v(plan.fountain); _disc(heart,10.3,Color("#c9b48f"),Color("#e6e0cd")); _disc(heart,4.2,Color("#5f97a5"),Color("#f0eada")); var ring: Array = plan.ring; _disc(Vector2(ring[0],ring[1]),float(ring[3]),LAWN,Color("#e6e0cd"))
+	# Every house as it stands, and the towers over them, each tier on top of the one below.
 	for b: MuseBlock in main.muse_city.gen.blocks:
-		var o := Vector2(b.position.x,b.position.z); var plan: Dictionary = b.plan; _polygon(_flat(MuseBlock._round(0.0,plan.cut,plan.bay),o),Color("#cbc5b0"),Color("#8f8c7c"))
-		_rect(o,Vector2(MuseCityPlan.LINE.x,MuseCityPlan.LINE.y)*2.0-Vector2.ONE*2.0,Color("#8d897b"))
+		var t := Transform2D(-float(b.plan.yaw),_f(b.plan.at))
 		for h: Dictionary in b.ring.houses:
-			var t := MuseCityPlan.stand(h.side,h.x); var w: float = h.w*0.5; var high := clampf(float(h.roof)/40.0,0.0,1.0); var wall: Color = h.wall
-			_polygon(_flat(PackedVector3Array([t*Vector3(-w,0,0),t*Vector3(w,0,0),t*Vector3(w,0,-h.depth),t*Vector3(-w,0,-h.depth)]),o),wall.lerp(Color("#8b7c6c"),0.38).darkened(0.05+high*0.22),Color("#4a4842")); footprint_total+=1
-		var tiers := MuseTowers.tiers(plan); tiers.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.y0 < q.y0)		# a tower is seen on top of its base
-		for t: Dictionary in tiers:
-			var col := Color("#776e63").lerp(Color("#454b59"),clampf(float(t.y1)/110.0,0.0,1.0)); var m := o+Vector2(t.x,t.z); footprint_total+=1
-			if t.has("r"): _disc(m,t.r,col,Color("#2f353e"))
-			else: _polygon(PackedVector2Array([m+Vector2(-t.hw,-t.hd),m+Vector2(t.hw,-t.hd),m+Vector2(t.hw,t.hd),m+Vector2(-t.hw,t.hd)]),col,Color("#2f353e"))
-		for q: Vector3 in plan.stands.get("tree",[]): _disc(o+Vector2(q.x,q.z),1.1,Color("#6f8c5e"))
-	# The plaza with its fountain, and the two parks: ways, pond, bandstand and playground.
-	for m in main.muse_city.gen.get_children():
-		if not m is MuseSquare or m.name=="Gate" or String(m.name).begins_with("Shore"): continue
-		var o := Vector2(m.position.x,m.position.z)
-		if String(m.name).begins_with("Field"):		# a lawn with a landing pad, or with the Skyglass hall
-			_polygon(_flat(MuseBlock._round(0.0),o),Color("#cbc5b0"),Color("#8f8c7c")); _rect(o,MuseCityPlan.LINE*2.0,Color("#7f9b6c"),Color("#546d56"))
-			if m.name=="FieldHall": _rect(o+Vector2(0,11.2),Vector2(20.8,7.4),Color("#d3c7a4")); _rect(o+Vector2(0,-11.4),Vector2(30,4.6),Color("#d3c7a4")); _rect(o+Vector2(0,1),Vector2(18.4,13.4),Color("#a79d8a"),Color("#4a4842")); footprint_total+=1
-			for pad: Dictionary in main.muse_city.gen.helipads:
-				var p := Vector2(pad.pos.x,pad.pos.z); if absf(p.x-o.x)>15.0 or absf(p.y-o.y)>12.0 or pad.pos.y>6.0: continue
-				var way := 1.0 if m.position.z<MuseCityConfig.CENTER.z else -1.0; _rect(Vector2(p.x,(p.y+o.y+way*15.0)*0.5),Vector2(2.7,absf(o.y+way*15.0-p.y)),Color("#d3c7a4")); _rect(Vector2((p.x+o.x+19.0)*0.5,p.y),Vector2(o.x+19.0-p.x,2.7),Color("#d3c7a4")); _disc(p,10.0,Color("#d6c4a2")); _disc(p,7.0,Color("#555f67"),Color("#e6e0cd"))
-			for q: Vector3 in m.trees: _disc(o+Vector2(q.x,q.z),2.3,Color("#567a4b"),Color("#3f5f3a"))
-			continue
-		var park: bool = m.name!="Plaza"; _rect(o,Vector2(46,38),Color("#cbc5b0"),Color("#8f8c7c"))
-		if park:
-			_rect(o,Vector2(40.8,32.8),Color("#7f9b6c"),Color("#546d56")); _rect(o,Vector2(40.8,2.7),Color("#d3c7a4")); _rect(o,Vector2(2.7,32.8),Color("#d3c7a4")); _disc(o,6.1,Color("#d3c7a4"))
-			if m.name=="ParkPond": _disc(o,4.2,Color("#5f97a5"),Color("#e6e0cd")); _rect(o+Vector2(12.6,9.9),Vector2(13.2,8.6),Color("#dcc288"),Color("#8a6d49"))
-			else: _disc(o,4.1,Color("#3f7568"),Color("#e6e0cd"))
-		else: _rect(o,Vector2(43,35),Color("#d6c4a2")); _disc(o,10.3,Color("#c9b48f"),Color("#e6e0cd")); _disc(o,4.2,Color("#5f97a5"),Color("#f0eada"))
-		for q: Vector3 in m.trees: _disc(o+Vector2(q.x,q.z),2.3,Color("#567a4b"),Color("#3f5f3a"))
+			var high := clampf(float(h.roof)/40.0,0.0,1.0); _polygon(t*(h.poly as PackedVector2Array),(h.wall as Color).lerp(Color("#8b7c6c"),0.38).darkened(0.05+high*0.22),Color("#4a4842")); footprint_total+=1
+		if not b.plan.tower: continue
+		var tiers := MuseTowers.tiers(b.plan); tiers.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.y0 < q.y0)
+		for q: Dictionary in tiers:
+			var col := Color("#776e63").lerp(Color("#454b59"),clampf(float(q.y1)/110.0,0.0,1.0)); var m := Vector2(q.x,q.z); footprint_total+=1
+			if q.has("r"): _disc(t*m,q.r,col,Color("#2f353e"))
+			else: _polygon(t*PackedVector2Array([m+Vector2(-q.hw,-q.hd),m+Vector2(q.hw,-q.hd),m+Vector2(q.hw,q.hd),m+Vector2(-q.hw,q.hd)]),col,Color("#2f353e"))
+	var hall := _v(plan.hall); _rect(hall,Vector2(18.4,13.4),Color("#a79d8a"),Color("#4a4842")); footprint_total+=1
+	# The jetties with their landings, and the steps up from the water.
+	for q: Dictionary in plan.piers: _line(_pixel(_v(q.from)),_pixel(_v(q.at)),Color("#b08d62"),7); _disc(_v(q.at),float(q.r),Color("#d6c4a2"),LINE); _disc(_v(q.at),7.0,ROAD,Color("#e6e0cd"))
+	for f: Dictionary in plan.flights: var t := Transform2D(-float(f.yaw),_v(f.at)); var out: bool = f.kind=="out"; _polygon(t*PackedVector2Array([Vector2(-1.3,0),Vector2(1.3,0),Vector2(1.3,11.0),Vector2(-1.3,11.0)] if out else [Vector2(-10.8,0),Vector2(10.8,0),Vector2(10.8,2.4),Vector2(-10.8,2.4)]),Color("#ded8c4"),LINE)
+	# What is green, from the smallest to the largest.
+	var trees: Dictionary = main.muse_city.gen.cells.stands; for kind: String in trees: if kind.begins_with("trees/"): for p: Vector3 in trees[kind]: _disc(_f(p),1.5 if kind.contains("aspen") else 2.3,Color("#5f8451"),Color("#46693f"))
 
-func _flat(points: PackedVector3Array, o: Vector2) -> PackedVector2Array:
-	var q := PackedVector2Array(); for p in points: q.append(o+Vector2(p.x,p.z))
-	return q
+# The park by its own survey: its hills in the light of the morning, the pond, every path as wide as it is, the places along them, and the bridge over the neck of the pond.
+func _park() -> void:
+	var park := DressPark.plan(); var box := Rect2(_v(MuseCityPlan.read().places.park[0]),Vector2.ZERO); for q: Array in MuseCityPlan.read().places.park: box=box.expand(_v(q))
+	_each(box,func(p: Vector2) -> Color:
+		if DressPark.inside(p.x,p.y)<=0.0: return Color.TRANSPARENT
+		var deep := DressPark.water(p.x,p.y); if deep>0.0: return Color("#6fa3a8").lerp(Color("#4d8391"),clampf(deep/0.7,0.0,1.0))
+		var lit := clampf((DressPark.height(p.x+1.0,p.y+1.0)-DressPark.height(p.x-1.0,p.y-1.0))*0.30,-0.22,0.22); var col := LAWN.lerp(Color("#93a877"),clampf((DressPark.height(p.x,p.y)-3.4)/8.0,0.0,1.0)); return col.lightened(lit) if lit>0.0 else col.darkened(-lit))
+	for w: Dictionary in park.ways:
+		var c: int = w.line.size(); for i in c if w.closed else c-1: var a: Array=w.line[i]; var b: Array=w.line[(i+1)%c]; _line(_pixel(Vector2(a[0],a[2])),_pixel(Vector2(b[0],b[2])),Color("#b39a76") if w.kind=="wood" else PATHS,maxi(roundi(float(w.wide)*PPM),3))
+	for id: String in park.pads: var q: Array=park.pads[id]; _disc(Vector2(q[0],q[2]),float(q[3]),{"playground":Color("#d9b98a"),"rose":Color("#c79a97")}.get(id,PATHS),Color("#8d8a72"))
+	var over: Array=park.bridge; _line(_pixel(Vector2(over[0][0],over[0][2])),_pixel(Vector2(over[1][0],over[1][2])),Color("#a27f57"),6)
+# The lawns along the shore and on the squares, with the path that winds through them and the flowers in their beds.
+func _lawns() -> void:
+	DressGreens.height(0.0,0.0); var r: Resource = load(DressGreens.AT+"greens.res"); var soft: Image = r.get_meta("soft"); var kind: Image = r.get_meta("kind"); var from: Vector2 = r.get_meta("from"); var step: float = r.get_meta("step"); var size := Vector2(kind.get_size())*step
+	_each(Rect2(from,size-Vector2.ONE),func(p: Vector2) -> Color:
+		var i := Vector2i(((p-from)/step).round()); if kind.get_pixelv(i).a<=0.0: return Color.TRANSPARENT
+		if kind.get_pixelv(i).g>0.5: return Color("#c08a8f")
+		if soft.get_pixelv(i).r<0.5: return PATHS
+		var lit := clampf((DressGreens.height(p.x+1.0,p.y+1.0)-DressGreens.height(p.x-1.0,p.y-1.0))*0.30,-0.15,0.15); return LAWN.lightened(lit) if lit>0.0 else LAWN.darkened(-lit))
+# The sand of the bay, wet at its edge.
+func _sand() -> void: _each(Rect2(Quay.BAY.x-20.0,-326.0,Quay.BAY.y-Quay.BAY.x+40.0,60.0),func(p: Vector2) -> Color:
+	var y := Quay.sand(p.x,p.y); return Color.TRANSPARENT if y<MuseCityConfig.SEA_LEVEL-0.5 or MuseCityConfig.field(MuseCityConfig.SHORE,p.x,p.y)>0.0 else Color("#e6d8ae") if y>MuseCityConfig.SEA_LEVEL+0.25 else Color("#c9bd97"))
+func _each(box: Rect2, what: Callable) -> void:
+	var from := _pixel(box.position); var to := _pixel(box.end)
+	for py in range(maxi(int(from.y),0),mini(int(to.y)+1,image.get_height())):
+		for px in range(maxi(int(from.x),0),mini(int(to.x)+1,image.get_width())):
+			var col: Color=what.call(ORIGIN+(Vector2(px,py)+Vector2.ONE*0.5)/PPM); if col.a>0.0: image.set_pixel(px,py,col)
+
+func _ground(which: int, sign_: float, colour: Color) -> void:
+	var from := _pixel(MuseCityConfig.FROM); var span := Vector2i(MuseCityConfig.SIZE*PPM)
+	for py in range(maxi(int(from.y),0),mini(int(from.y)+span.y,image.get_height())):
+		for px in range(maxi(int(from.x),0),mini(int(from.x)+span.x,image.get_width())):
+			var p := ORIGIN+(Vector2(px,py)+Vector2.ONE*0.5)/PPM
+			if MuseCityConfig.field(which,p.x,p.y)*sign_ > 0.0 and MuseCityConfig.field(MuseCityConfig.SHORE,p.x,p.y) > 0.0: image.set_pixel(px,py,colour)
+
+static func _v(q: Array) -> Vector2: return Vector2(q[0],q[1])
+static func _f(p: Vector3) -> Vector2: return Vector2(p.x,p.z)
+static func _points(q: Array) -> PackedVector2Array:
+	var out := PackedVector2Array(); for v: Array in q: out.append(_v(v))
+	return out
+static func _grown(p: PackedVector2Array, by: float) -> PackedVector2Array:
+	var all := Geometry2D.offset_polygon(p,by); var best := p; for q in all: if q.size()>best.size()/2: best=q; break
+	return best
+
 func _disc(m: Vector2, r: float, fill: Color, edge:=Color.TRANSPARENT) -> void:
 	var q := PackedVector2Array(); for k in 28: q.append(m+Vector2.from_angle(k*TAU/28)*r)
 	_polygon(q,fill,edge)

@@ -5,16 +5,18 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "city_lamps.gdshaderinc"
 uniform sampler2DArray skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray bump : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2DArray boards : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2DArray boards : source_color, filter_linear_mipmap_anisotropic, repeat_disable;		// what a shop is called, its picture, its prices, a bill: a layer for each trade
+uniform sampler2DArray names : source_color, filter_linear_mipmap_anisotropic, repeat_disable;		// its three other names, one below the other (MuseNames)
 uniform vec4 stuff[32];		// one over the average colour of the picture; how rough
 uniform vec4 feel[32];		// metal, how deep the relief is
 uniform float street = 3.39;
+#include "city_shops.gdshaderinc"
 // what a house is given: the colours of its walls, its stone, its woodwork and its awnings, which shop is in it, and a number of its own
 instance uniform vec3 wall : source_color = vec3(0.62, 0.50, 0.42);
 instance uniform vec3 trim : source_color = vec3(0.78, 0.74, 0.66);
 instance uniform vec3 wood : source_color = vec3(0.10, 0.24, 0.22);
 instance uniform vec3 cloth : source_color = vec3(0.62, 0.17, 0.14);
-instance uniform float shop = 0.0;
+instance uniform float shop = 0.0;		// its trade, plus 64 times which of its names it has
 instance uniform float own = 0.0;
 const float MOST_RED = 0.70;
 varying flat int lay; varying flat int whose; varying flat float who_shop; varying vec3 at; varying vec3 out_; varying flat vec4 who; varying vec3 tone;
@@ -34,9 +36,10 @@ void fragment() {
 		vec4 r = room(normalize(out_), at - CAMERA_POSITION_WORLD, UV, who, own); ALBEDO = vec3(0.0); EMISSION = r.rgb; ROUGHNESS = 0.045; SPECULAR = 0.62; METALLIC = 0.0;
 		vec3 wob = vec3(sin(at.x * 2.1 + at.y * 1.3), sin(at.y * 1.7 + at.z * 2.3), sin(at.z * 1.9 + at.x * 1.1)) * 0.006; NORMAL = normalize((VIEW_MATRIX * vec4(normalize(out_) + wob, 0.0)).xyz);
 	} else if (lay == 62) {
-		EMISSION = hall(normalize(out_), at - CAMERA_POSITION_WORLD, UV, who, UV2.y, who_shop, own); ALBEDO = vec3(0.0); ROUGHNESS = 0.9; SPECULAR = 0.1;
+		vec3 e = at - CAMERA_POSITION_WORLD; EMISSION = hall(normalize(out_), e, UV, UV2.y, who_shop, own, dFdx(UV), dFdy(UV), dFdx(e), dFdy(e)); ALBEDO = vec3(0.0); ROUGHNESS = 0.9; SPECULAR = 0.1;
 	} else if (lay == 61) {
-		vec3 c = calm(texture(boards, vec3(UV, who_shop)).rgb); ALBEDO = c * who.a; ROUGHNESS = 0.42; SPECULAR = 0.45; EMISSION = c * lights_on * UV2.y; if (lights_on > 0.0) EMISSION += ALBEDO * lamps(at, normalize(out_)) * lights_on;
+		float which = floor(who_shop / 64.0), trade = who_shop - which * 64.0; vec3 c = which > 0.5 && UV.y < 0.334 ? texture(names, vec3(UV.x, (UV.y / 0.33203 * 0.997 + which - 1.0) / 3.0, trade)).rgb : texture(boards, vec3(UV, trade)).rgb;
+		vec3 n = normalize(out_); float along = dot(at.xz, vec2(-n.z, n.x)), run = texture(skin, vec3(along * 0.42 + own, at.y * 0.05, 6.0)).g * 3.26, blot = texture(skin, vec3(along * 0.31, at.y * 0.27 + own, 6.0)).g * 3.26; c *= mix(1.0, clamp(run, 0.45, 1.12), 0.34) * mix(1.0, clamp(blot, 0.6, 1.15), 0.26); c = calm(c); ALBEDO = c * who.a; ROUGHNESS = 0.42; SPECULAR = 0.45; EMISSION = c * lights_on * UV2.y; if (lights_on > 0.0) EMISSION += ALBEDO * lamps(at, n) * lights_on;
 	} else if (lay == 63) {
 		ALBEDO = tone * 0.6; ROUGHNESS = 0.35; EMISSION = tone * (UV2.y + max(UV2.y, 1.0) * lights_on * 3.0);
 	} else {

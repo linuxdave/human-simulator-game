@@ -11,7 +11,7 @@ const LONG := 6.0235					# how much wider than high the name is
 const INK := Color(0.055, 0.058, 0.062)
 const BRASS := Color(0.80, 0.60, 0.26)
 const STEEL := Color(0.62, 0.64, 0.66)
-const KINDS := ["timber", "arcade", "modern", "deco", "cinema", "market", "stoop", "loading"]
+const KINDS := ["timber", "arcade", "modern", "deco", "cinema", "market", "stoop", "loading", "open"]
 
 
 ## door: -1, 0 or 1, on the left, in the middle, on the right; 2 where there is none, round the corner from it. awning: "", "plain", "striped", "round".
@@ -30,12 +30,13 @@ static func into(k: MuseKit, kind: String, w: float, ends: Vector2, door: int, a
 		"market": _market(k, x0, x1, q)
 		"stoop": _stoop(k, x0, x1, q)
 		"loading": _loading(k, x0, x1, q)
+		"open": _open(k, x0, x1, q)
 
 
 # ---- pieces --------------------------------------------------------------------------------------------------------------
 ## An upright of the front; where the house goes round a corner it goes round with it.
 static func _post(k: MuseKit, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, q: Dictionary, side: int) -> void:
-	var m: float = q.ends.x if side < 0 else q.ends.y; var e := z1 if m > 0.5 else 0.0
+	var m: float = q.ends.x if side < 0 else q.ends.y; var e := z1 * m if m > 0.5 else 0.0
 	if side < 0: k.block(Vector3(x0 - e, y0, z0), Vector3(x1, y1, z1), MuseKit.K | (MuseKit.L if m > 0.5 else 0))
 	else: k.block(Vector3(x0, y0, z0), Vector3(x1 + e, y1, z1), MuseKit.K | (MuseKit.R if m > 0.5 else 0))
 
@@ -90,6 +91,7 @@ static func _awning(k: MuseKit, x0: float, x1: float, y: float, q: Dictionary, o
 		for i in m:
 			k.use(S.CLOTH, S.AWNING); k.quad(Vector3(x0, pts[i + 1].y, pts[i + 1].x), Vector3(x1, pts[i + 1].y, pts[i + 1].x), Vector3(x1, pts[i].y, pts[i].x), Vector3(x0, pts[i].y, pts[i].x)); k.use(S.CLOTH, S.AWNING, Color(0.5, 0.5, 0.5)); k.quad(Vector3(x1, pts[i + 1].y - 0.01, pts[i + 1].x), Vector3(x0, pts[i + 1].y - 0.01, pts[i + 1].x), Vector3(x0, pts[i].y - 0.01, pts[i].x), Vector3(x1, pts[i].y - 0.01, pts[i].x), 0.6, 0.5)
 			k.use(S.CLOTH, S.AWNING, Color(0.85, 0.85, 0.85)); var c := Vector2(z, pts[m].y); k.quad(Vector3(x0, c.y, c.x), Vector3(x0, pts[i + 1].y, pts[i + 1].x), Vector3(x0, pts[i].y, pts[i].x), Vector3(x0, pts[i].y, pts[i].x)); k.quad(Vector3(x1, pts[i + 1].y, pts[i + 1].x), Vector3(x1, c.y, c.x), Vector3(x1, pts[i].y, pts[i].x), Vector3(x1, pts[i].y, pts[i].x))
+			if not k.far: k.use(S.CLOTH, S.AWNING, Color(0.5, 0.5, 0.5)); k.quad(Vector3(x0, pts[i + 1].y, pts[i + 1].x), Vector3(x0, c.y, c.x), Vector3(x0, pts[i].y, pts[i].x), Vector3(x0, pts[i].y, pts[i].x)); k.quad(Vector3(x1, c.y, c.x), Vector3(x1, pts[i + 1].y, pts[i + 1].x), Vector3(x1, pts[i].y, pts[i].x), Vector3(x1, pts[i].y, pts[i].x))
 		var low := pts[m].y; var half := (ya - low) * 0.5; var deep := pts[m].x - z
 		if not k.far:
 			k.hoods.append([k.xf * Transform3D(Basis(), Vector3((x0 + x1) * 0.5, low + (half - 0.16) * 0.5, pts[m].x)), Vector3(w, half + 0.16, 0.04)])
@@ -273,8 +275,8 @@ static func _deco(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:		# the walls bend round into the doorway
 		var r := left if s < 0.0 else right; k.use(S.GLAZED, S.WOOD)
 		if r > 0.0: k.lathe(PackedVector2Array([Vector2(r, 0), Vector2(r, top)]), Vector3(c + s * (dw * 0.5 + r), 0, 0.06 - r), 6, PI * (-0.5 if s > 0.0 else 0.0), PI * (0.0 if s > 0.0 else 0.5)); k.hard(Vector3(minf(c + s * dw * 0.5, c + s * (dw * 0.5 + r)), 0, -1.5), Vector3(maxf(c + s * dw * 0.5, c + s * (dw * 0.5 + r)), H, 0.0))
-		k.face(Vector3(c + s * dw * 0.5, 0, 0.0 if s < 0.0 else -deep), Vector3(0, 0, -deep if s < 0.0 else deep), Vector3(0, top, 0), 0.8, 0.7); k.use(S.METAL, S.OWN, chrome); k.block(Vector3(c + s * dw * 0.5 - 0.02, 0, 0.02), Vector3(c + s * dw * 0.5 + 0.02, top, 0.08), MuseKit.K)
-	k.use(S.PAINT, S.OWN, Color(0.90, 0.86, 0.76)); k.face(Vector3(c - dw * 0.5, top - 0.006, -deep), Vector3(dw, 0, 0), Vector3(0, 0, deep + 0.06), 0.6, 0.7); k.use(S.LAMP, S.OWN, Color(1.0, 0.84, 0.60), 0.5); k.lathe(PackedVector2Array([Vector2(0.0, -0.09), Vector2(0.16, -0.05), Vector2(0.20, 0.0)]), Vector3(c, top, -0.5), 12)
+		var till := deep + (0.06 - r if r > 0.0 else 0.0); k.face(Vector3(c + s * dw * 0.5, 0, till - deep if s < 0.0 else -deep), Vector3(0, 0, -till if s < 0.0 else till), Vector3(0, top, 0), 0.8, 0.7); if r <= 0.0: k.use(S.METAL, S.OWN, chrome); k.block(Vector3(c + s * dw * 0.5 - 0.02, 0, 0.02), Vector3(c + s * dw * 0.5 + 0.02, top, 0.08), MuseKit.K)
+	k.use(S.PAINT, S.OWN, Color(0.90, 0.86, 0.76)); k.face(Vector3(c - dw * 0.5 - left, top - 0.006, -deep), Vector3(dw + left + right, 0, 0), Vector3(0, 0, deep + 0.06), 0.6, 0.7); k.use(S.LAMP, S.OWN, Color(1.0, 0.84, 0.60), 0.5); k.lathe(PackedVector2Array([Vector2(0.0, -0.09), Vector2(0.16, -0.05), Vector2(0.20, 0.0)]), Vector3(c, top, -0.5), 12)
 	k.use(S.GLAZED, S.WOOD); k.face(Vector3(c - dw * 0.5, 2.30, -deep + 0.0), Vector3(dw, 0, 0), Vector3(0, top - 2.30, 0), 0.6, 0.6); k.use(S.PAINT, S.OWN, Color(0.62, 0.10, 0.09)); k.block(Vector3(c - dw * 0.5, 0, -deep - 0.05), Vector3(c + dw * 0.5, 2.30, -deep), MuseKit.K); k.use(S.METAL, S.OWN, chrome); k.block(Vector3(c - 0.012, 0, -deep), Vector3(c + 0.012, 2.30, -deep + 0.03), MuseKit.K)
 	for s: float in [-1.0, 1.0]:		# two swing doors with portholes
 		var x := c + s * dw * 0.25; var n := 16; k.use(S.METAL, S.OWN, chrome); k.block(Vector3(x - dw * 0.22, 0.03, -deep), Vector3(x + dw * 0.22, 0.32, -deep + 0.008), MuseKit.K); k.bar(Vector3(c + s * 0.10, 0.85, -deep + 0.06), Vector3(c + s * 0.10, 1.35, -deep + 0.06), 0.03); k.pane(x, 1.60, 0.40, 0.40, -deep + 0.012, 40, 90); for i in n: var p := TAU * i / n; var o := TAU * (i + 1) / n; k.bar(Vector3(x + cos(p) * 0.24, 1.60 + sin(p) * 0.24, -deep + 0.02), Vector3(x + cos(o) * 0.24, 1.60 + sin(o) * 0.24, -deep + 0.02), 0.07, 0.10)
@@ -304,30 +306,40 @@ static func _cinema(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 # ---- an open stall -------------------------------------------------------------------------------------------------------
 static func _market(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 	var w := x1 - x0; var e: Vector2 = q.ends; if k.far: _plain(k, x0, x1, { "ends": e, "w": w, "awning": "striped" }, S.STUCCO, S.TRIM); return
-	var a := x0 + 0.34; var b := x1 - 0.34; var top := 3.05; var deep := 1.35; var dice: RandomNumberGenerator = q.dice; for s: int in [-1, 1]: var p0 := x0 if s < 0 else x1 - 0.34; k.use(S.STUCCO, S.TRIM); _post(k, p0, p0 + 0.34, 0, H, -0.4, 0.05, q, s); k.use(S.GLAZED, S.WOOD); _post(k, p0 - 0.008, p0 + 0.348, -0.01, 1.10, -0.3, 0.07, q, s)
+	var a := x0 + 0.34; var b := x1 - 0.34; var top := 3.05; var deep := 1.35; for s: int in [-1, 1]: var p0 := x0 if s < 0 else x1 - 0.34; k.use(S.STUCCO, S.TRIM); _post(k, p0, p0 + 0.34, 0, H, -0.4, 0.05, q, s); k.use(S.GLAZED, S.WOOD); _post(k, p0 - 0.008, p0 + 0.348, -0.01, 1.10, -0.3, 0.07, q, s)
 	k.use(S.STUCCO, S.TRIM); k.block(Vector3(a, top + 0.32, -0.4), Vector3(b, H, 0.05), MuseKit.K)
 	k.use(S.SHUTTER, S.OWN, Color(0.62, 0.64, 0.65)); for i in 6: var p := PI * 0.5 * i / 5.0 - 0.2; var o := PI * 0.5 * (i + 1) / 5.0 - 0.2; k.quad(Vector3(a, top + 0.16 - cos(p) * 0.17, -0.17 + sin(p) * 0.17), Vector3(b, top + 0.16 - cos(p) * 0.17, -0.17 + sin(p) * 0.17), Vector3(b, top + 0.16 - cos(o) * 0.17, -0.17 + sin(o) * 0.17), Vector3(a, top + 0.16 - cos(o) * 0.17, -0.17 + sin(o) * 0.17))
 	k.use(S.TILES, S.OWN, Color(0.66, 0.64, 0.60)); k.face(Vector3(a, 0.012, 0.05), Vector3(b - a, 0, 0), Vector3(0, 0, -deep - 0.05), 0.9, 0.6); k.use(S.GLAZED, S.OWN, Color(0.90, 0.92, 0.90)); k.face(Vector3(a + 0.004, 0, 0), Vector3(0, 0, -deep), Vector3(0, top + 0.3, 0), 0.8, 0.6); k.face(Vector3(b - 0.004, 0, -deep), Vector3(0, 0, deep), Vector3(0, top + 0.3, 0), 0.8, 0.6); k.use(S.PALE); k.face(Vector3(a, top + 0.3, -deep), Vector3(b - a, 0, 0), Vector3(0, 0, deep), 0.5, 0.6); k.hall(a, b, 0.0, top + 0.3, -deep, 0.0, w * 0.5)
 	# a counter with sloping boxes of fruit, wares hanging from a rail, bulbs on a wire
 	var way := 1.15; var door: int = q.door; var u := a + (way if door < 0 else 0.0); var v := b - (way if door > 0 else 0.0); var parts := [[u, v]]; if door == 0: parts = [[a, -way * 0.5], [way * 0.5, b]]
 	for r: Array in parts:
-		_stall(k, r[0], r[1], 0.62, -0.62, dice); k.slots.append({ "at": Vector3((r[0] + r[1]) * 0.5, 1.0, -0.95), "w": r[1] - r[0], "d": 0.5, "h": 1.6 }); k.hard(Vector3(r[0], 0, -0.75), Vector3(r[1], 0.95, 0.62))
+		_stall(k, r[0], r[1], 0.62, -0.62); k.slots.append({ "at": Vector3((r[0] + r[1]) * 0.5, 1.0, -0.95), "w": r[1] - r[0], "d": 0.5, "h": 1.6 }); k.hard(Vector3(r[0], 0, -0.75), Vector3(r[1], 0.95, 0.62))
 	k.use(S.METAL, S.OWN, STEEL); k.bar(Vector3(a, 2.55, -0.30), Vector3(b, 2.55, -0.30), 0.03); k.use(S.METAL, S.OWN, INK); k.wire([Vector3(a, 2.92, -0.05), Vector3((a + b) * 0.5, 2.78, -0.05), Vector3(b, 2.92, -0.05)], 0.012); k.use(S.LAMP, S.OWN, Color(1.0, 0.80, 0.46), 0.7); for i in 7: var x := lerpf(a, b, (i + 0.5) / 7.0); k.ball(Vector3(x, 2.92 - 0.14 * (1.0 - absf(x - (a + b) * 0.5) / ((b - a) * 0.5)) - 0.07, -0.05), 0.045, 7)
 	k.use(S.PAINT, S.WOOD); k.block(Vector3(a - 0.1, 3.42, 0.05), Vector3(b + 0.1, 4.08, 0.09), MuseKit.K); _name(k, Vector3((a + b) * 0.5, 3.75, 0.10), minf(0.56, (b - a - 0.1) / LONG)); _awning(k, a - 0.12, b + 0.12, 3.34, { "awning": q.awning if q.awning != "" else "striped" }, 1.75, 0.72); k.use(S.SMOOTH, S.TRIM); k.mould(PackedVector2Array([Vector2(0, 0), Vector2(0.12, 0.03), Vector2(0.12, 0.14), Vector2(0, 0.18)]), x0, x1, 4.16, 0.0, e.x, e.y)
 	k.hard(Vector3(x0, 0, -1.5), Vector3(a, H, 0.05)); k.hard(Vector3(b, 0, -1.5), Vector3(x1, H, 0.05)); k.hard(Vector3(a, 0, -1.5), Vector3(b, top + 0.3, -deep)); k.hard(Vector3(a, top + 0.3, -1.5), Vector3(b, H, 0.05)); _blade(k, x1 - 0.17, 4.90, q)
 
 
-## Boxes on a slope, each full of something round.
-static func _stall(k: MuseKit, x0: float, x1: float, z0: float, z1: float, dice: RandomNumberGenerator) -> void:
-	var w := x1 - x0; if w < 0.5: return
+## A slope of boards; what is sold on it comes from DressCells (bank_…, tools/city_dress/dress_town.py).
+static func _stall(k: MuseKit, x0: float, x1: float, z0: float, z1: float) -> void:
+	if x1 - x0 < 0.5: return
 	k.use(S.PLANKS, S.OWN, Color(0.50, 0.36, 0.22)); k.block(Vector3(x0, 0, z1), Vector3(x1, 0.86, z1 + 0.10)); k.block(Vector3(x0, 0, z0 - 0.30), Vector3(x1, 0.46, z0 - 0.22)); for x: float in [x0, x1 - 0.06]: k.quad(Vector3(x, 0, z1), Vector3(x, 0, z0 - 0.22), Vector3(x, 0.46, z0 - 0.22), Vector3(x, 0.90, z1)); k.quad(Vector3(x + 0.06, 0, z0 - 0.22), Vector3(x + 0.06, 0, z1), Vector3(x + 0.06, 0.90, z1), Vector3(x + 0.06, 0.46, z0 - 0.22))
-	var n := maxi(roundi(w / 0.52), 1); var rows := 2; var a := Vector3(0, 0.50, z0 - 0.22); var b := Vector3(0, 0.94, z1 + 0.05); var tones := [Color(0.86, 0.13, 0.10), Color(0.98, 0.56, 0.10), Color(0.98, 0.82, 0.18), Color(0.45, 0.72, 0.20), Color(0.42, 0.16, 0.42), Color(0.92, 0.36, 0.34), Color(0.85, 0.66, 0.40), Color(0.20, 0.48, 0.18)]
-	for i in n:
-		for j in rows:
-			var u := x0 + w * i / n + 0.02; var v := x0 + w * (i + 1) / n - 0.02; var p := a.lerp(b, float(j) / rows); var r := a.lerp(b, (j + 0.94) / rows); var tone: Color = tones[dice.randi_range(0, tones.size() - 1)]; k.use(S.GRAIN, S.OWN, Color(0.66, 0.48, 0.28)); var up := Vector3(0, 0.10, 0.03)
-			k.quad(Vector3(u, p.y - 0.06, p.z), Vector3(v, p.y - 0.06, p.z), Vector3(v, p.y + up.y, p.z + up.z), Vector3(u, p.y + up.y, p.z + up.z)); k.quad(Vector3(u, r.y - 0.06, r.z), Vector3(u, p.y - 0.06, p.z), Vector3(u, p.y + up.y, p.z + up.z), Vector3(u, r.y + up.y, r.z)); k.quad(Vector3(v, p.y - 0.06, p.z), Vector3(v, r.y - 0.06, r.z), Vector3(v, r.y + up.y, r.z), Vector3(v, p.y + up.y, p.z + up.z)); k.use(S.DIRT, S.OWN, Color(tone.r * 0.35, tone.g * 0.35, tone.b * 0.35)); k.quad(Vector3(u, p.y + 0.03, p.z), Vector3(v, p.y + 0.03, p.z), Vector3(v, r.y + 0.03, r.z), Vector3(u, r.y + 0.03, r.z))
-			var size := dice.randf_range(0.036, 0.055); var cols := int((v - u) / (size * 2.05)); var lines := int(p.distance_to(r) / (size * 2.0))
-			for c in cols: for l in lines: k.use(S.SMOOTH, S.OWN, tone.darkened(dice.randf_range(0.0, 0.22))); var o := p.lerp(r, (l + 0.5) / lines); k.lathe(PackedVector2Array([Vector2(size, -size * 0.2), Vector2(size * 0.92, size * 0.42), Vector2(size * 0.5, size * 0.88), Vector2(0, size)]), Vector3(lerpf(u, v, (c + 0.5 + dice.randf_range(-0.12, 0.12)) / cols), o.y + 0.05 + dice.randf_range(0.0, 0.03), o.z), 6, 0.0, TAU, true)
+	k.quad(Vector3(x0, 0.47, z0 - 0.22), Vector3(x1, 0.47, z0 - 0.22), Vector3(x1, 0.90, z1 + 0.02), Vector3(x0, 0.90, z1 + 0.02))
+
+
+# ---- wide open: the doors are folded away, and one walks straight in ------------------------------------------------------
+## What is inside comes from DressCells (in_…, tools/city_dress/pieces_inside.py), and MuseBlock leaves room for it.
+static func _open(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
+	var w := x1 - x0; var pil := 0.40; var a := x0 + pil; var b := x1 - pil; var top := 3.10; var out := 0.13; var e: Vector2 = q.ends
+	if k.far:
+		k.use(S.PAINT, S.WOOD); k.wall(x0, x1, 0.0, H, [[a, b]], [[0.0, top]], 0.06); k.hall(a - 0.36, b + 0.36, 0.0, top + 0.05, -0.28, 0.0, w * 0.5); _name(k, Vector3(0.0, 3.72, 0.09), minf(0.56, (w - 0.6) / LONG)); _awning(k, a, b, 3.28, q); return
+	for s: int in [-1, 1]:		# the pillars, as in a front of timber
+		var p0 := x0 if s < 0 else x1 - pil; var p1 := p0 + pil; k.use(S.PAINT, S.WOOD); _post(k, p0, p1, 0.0, 3.42, -0.30, out, q, s); _post(k, p0 - (0.03 if s > 0 else 0.0), p1 + (0.03 if s < 0 else 0.0), 0.0, 0.40, -0.2, out + 0.05, q, s); _post(k, p0 - (0.03 if s > 0 else 0.0), p1 + (0.03 if s < 0 else 0.0), 3.22, 3.42, -0.2, out + 0.05, q, s); _panel(k, p0 + 0.05, p1 - 0.05, 0.52, 3.10, out + 0.022, S.PAINT, S.WOOD, Color(1.12, 1.12, 1.12), 0.045)
+		k.use(S.PAINT, S.WOOD); _post(k, p0 + 0.03, p1 - 0.03, 3.42, 4.02, 0.0, out + 0.06, q, s); k.use(S.METAL, S.OWN, BRASS); k.block(Vector3((p0 + p1) * 0.5 - 0.05, 3.62, out + 0.06), Vector3((p0 + p1) * 0.5 + 0.05, 3.72, out + 0.085), MuseKit.K); k.hard(Vector3(p0, 0, -0.32), Vector3(p1, H, out))
+	k.use(S.PAINT, S.WOOD, Color(0.9, 0.9, 0.9)); k.block(Vector3(x0 + 0.002, top, -0.30), Vector3(x1 - 0.002, H, 0.03), MuseKit.K); k.hard(Vector3(a, top, -0.30), Vector3(b, H, 0.03)); _name(k, Vector3(0.0, 3.72, 0.04), minf(0.52, (b - a - 0.16) / LONG)); k.use(S.PAINT, S.WOOD)
+	k.mould(PackedVector2Array([Vector2(0, 0), Vector2(0.10, 0.02), Vector2(0.13, 0.08), Vector2(0.26, 0.13), Vector2(0.30, 0.19), Vector2(0.36, 0.22), Vector2(0.36, 0.28), Vector2(0.0, 0.34)]), x0, x1, 4.02, 0.0, e.x, e.y); var n := roundi(w / 0.17)
+	for i in n: k.block(Vector3(x0 + w * (i + 0.25) / n, 4.045, 0.10), Vector3(x0 + w * (i + 0.75) / n, 4.115, 0.20), MuseKit.K)
+	k.use(S.TIN, S.OWN, Color(0.36, 0.38, 0.40)); k.quad(Vector3(x0 - 0.37 * e.x, 4.335, 0.37), Vector3(x1 + 0.37 * e.y, 4.335, 0.37), Vector3(x1, 4.40, 0.0), Vector3(x0, 4.40, 0.0)); k.use(S.METAL, S.OWN, BRASS); k.block(Vector3(a, -0.01, -0.30), Vector3(b, 0.014, 0.02), MuseKit.K | MuseKit.U)
+	_awning(k, a - 0.08, b + 0.08, 3.28, q); _blade(k, x1 - pil * 0.5, 4.86, q)
 
 
 # ---- the steps of a town house -------------------------------------------------------------------------------------------

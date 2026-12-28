@@ -2,7 +2,7 @@ class_name MuseKerb extends Node3D
 ## The cars that stand along the streets, in the spaces that are painted there. Each is one picture and two boxes, and costs nothing while it stands.
 ## Whoever gets in gets a real car in its place (MuseRoadCar), and when that one is back in its space, empty, it is a parked one again.
 const MOST := 6					# so many may be away from their spaces at a time
-const FULL := 0.62				# how many of the spaces are taken
+const FULL := 0.70				# how many of the spaces are taken
 var traffic: MuseTraffic
 var spaces: Array[Space]=[]
 var _cells := {}				# 20 m of city -> numbers of spaces
@@ -29,35 +29,20 @@ class Handle extends Node3D:
 		if can_use(h):kerb.take(which).use(h)
 
 
-## Where the spaces are: in front of every side of a block, as they are painted (shaders/city_street.gdshader). They stand on the right, with the nose the way that lane goes.
-## The plots along the quays have no street on their outer side.
-static func painted(gx:int,gz:int)->Array[Transform3D]:
-	var out:Array[Transform3D]=[];var x:=MuseCityPlan.HALF.x+1.06;var z:=MuseCityPlan.HALF.y+1.03
-	for d:float in [-12.0,-6.0,6.0,12.0]:
-		if gz<3:out.append(Transform3D(Basis(Vector3.UP,PI*0.5),Vector3(d,0,z)))
-		if gz>MuseCityPlan.LOW:out.append(Transform3D(Basis(Vector3.UP,-PI*0.5),Vector3(d,0,-z)))
-	for d:float in [-6.0,0.0,6.0]:
-		if gx<3:out.append(Transform3D(Basis(Vector3.UP,PI),Vector3(x,0,d)))
-		if gx>MuseCityPlan.LOW:out.append(Transform3D(Basis(),Vector3(-x,0,d)))
-	return out
-
-
+## Where they are is on the plan: along the kerbs, on the right, with the nose the way that lane goes, and none near a crossing, a corner or a lift.
 func _ready()->void:
-	var dice:=RandomNumberGenerator.new();dice.seed=20261227;var c:=MuseCityConfig.CENTER;var n:=0;var shapes:={}
-	var plots:Array[Vector2i]=[];for gx in range(-3,4):for gz in range(-3,4):plots.append(Vector2i(gx,gz))
-	for i in range(MuseCityPlan.LOW,4):plots.append(Vector2i(MuseCityPlan.LOW,i))		# and those along the west and the north quay
-	for i in range(MuseCityPlan.LOW+1,4):plots.append(Vector2i(i,MuseCityPlan.LOW))
-	for plot in plots:
-		var gx:=plot.x;var gz:=plot.y;var body:=StaticBody3D.new();body.name="Parked%d_%d"%[gx+3,gz+3];body.position=Vector3(c.x+gx*60.0+30.0,MuseTraffic.ROAD_Y,c.z+gz*50.0+25.0);body.collision_layer=1|4;body.collision_mask=0;add_child(body)
-		for t in painted(gx,gz):
-			n+=1;if dice.randf()>FULL:continue
-			var s:=Space.new();s.kind=MuseCars.pick(n*3+1);s.body=body;s.at=Transform3D(t.basis,body.position+t.origin+t.basis*Vector3(dice.randf_range(-0.05,0.05),0,dice.randf_range(-0.25,0.25)));var make:int=s.kind[0];var i:=spaces.size()
-			s.shown=MeshInstance3D.new();s.shown.mesh=MuseCars.made(make,s.kind[3]).still;s.shown.transform=s.at;s.shown.visibility_range_end=170.0;s.shown.visibility_range_end_margin=10.0;s.shown.set_instance_shader_parameter("paint",s.kind[1]);s.shown.set_instance_shader_parameter("roof",s.kind[2]);add_child(s.shown)
-			if not shapes.has(make):shapes[make]=MuseCars.boxes(make).map(func(q:Array)->BoxShape3D:var b:=BoxShape3D.new();b.size=q[1];return b)
-			for k in 2:
-				var o:=body.create_shape_owner(body);body.shape_owner_set_transform(o,Transform3D(s.at.basis,s.at.origin-body.position)*Transform3D(Basis(),MuseCars.boxes(make)[k][0]));body.shape_owner_add_shape(o,shapes[make][k]);s.owners.append(o)
-			spaces.append(s);var cell:=_cell(s.at.origin);if not _cells.has(cell):_cells[cell]=PackedInt32Array()
-			_cells[cell].append(i)
+	var dice:=RandomNumberGenerator.new();dice.seed=20261227;var n:=0;var shapes:={};var bodies:={}
+	for q:Array in MuseCityPlan.read().spaces:
+		n+=1;if dice.randf()>FULL:continue
+		var t:=Transform3D(Basis(Vector3.UP,float(q[2])-PI*0.5),Vector3(q[0],MuseTraffic.ROAD_Y,q[1]));var lot:=Vector2i(floori(q[0]/40.0),floori(q[1]/40.0))
+		if not bodies.has(lot):var b:=StaticBody3D.new();b.name="Parked%d_%d"%[lot.x,lot.y];b.position=Vector3(lot.x*40.0+20.0,MuseTraffic.ROAD_Y,lot.y*40.0+20.0);b.collision_layer=1|4;b.collision_mask=0;add_child(b);bodies[lot]=b
+		var body:StaticBody3D=bodies[lot];var s:=Space.new();s.kind=MuseCars.pick(n*3+1);s.body=body;s.at=Transform3D(t.basis,t.origin+t.basis*Vector3(dice.randf_range(-0.05,0.05),0,dice.randf_range(-0.25,0.25)));var make:int=s.kind[0];var i:=spaces.size()
+		s.shown=MeshInstance3D.new();s.shown.mesh=MuseCars.made(make,s.kind[3]).still;s.shown.transform=s.at;s.shown.visibility_range_end=170.0;s.shown.visibility_range_end_margin=10.0;s.shown.set_instance_shader_parameter("paint",s.kind[1]);s.shown.set_instance_shader_parameter("roof",s.kind[2]);add_child(s.shown)
+		if not shapes.has(make):shapes[make]=MuseCars.boxes(make).map(func(v:Array)->BoxShape3D:var b:=BoxShape3D.new();b.size=v[1];return b)
+		for k in 2:
+			var o:=body.create_shape_owner(body);body.shape_owner_set_transform(o,Transform3D(s.at.basis,s.at.origin-body.position)*Transform3D(Basis(),MuseCars.boxes(make)[k][0]));body.shape_owner_add_shape(o,shapes[make][k]);s.owners.append(o)
+		spaces.append(s);var cell:=_cell(s.at.origin);if not _cells.has(cell):_cells[cell]=PackedInt32Array()
+		_cells[cell].append(i)
 	for p in 2:var h:=Handle.new();h.name="Handle%d"%p;h.kerb=self;h.player=p;add_child(h);_handles.append(h)
 
 
@@ -85,9 +70,18 @@ func _physics_process(_dt:float)->void:
 ## A real car in the place of the parked one.
 func take(i:int)->MuseRoadCar:
 	var s:=spaces[i];if s.car:return s.car
-	_make_room();var car:=MuseRoadCar.new();car.place=i;car.traffic=traffic;car.setup(s.at.origin+Vector3.UP*0.04,s.at.basis.get_euler().y,s.kind);s.car=car;_show(s,false)
+	_make_room();var car:=MuseRoadCar.new();car.place=i;car.aside=_aside(s.at);car.traffic=traffic;car.setup(s.at.origin+Vector3.UP*0.04,s.at.basis.get_euler().y,s.kind);s.car=car;_show(s,false)
 	traffic.add_child(car);traffic.cars.append(car);var city:=traffic.get_parent() as MuseCityAdapter;if city:car.said.connect(city.say)
 	return car
+
+## How far to the left of a space its lane runs. In a street that no lane goes through: as far as one would drive there.
+func _aside(at:Transform3D)->float:
+	var best:=INF;var here:=Vector2(at.origin.x,at.origin.z)
+	for lane in traffic.lanes:
+		for i in lane.points.size():
+			var a:=lane.points[i];if a.distance_squared_to(here)>900.0:continue
+			best=minf(best,Geometry2D.get_closest_point_to_segment(here,a,lane.points[(i+1)%lane.points.size()]).distance_to(here))
+	return best if best>1.8 and best<4.6 else 2.65
 
 ## It stands in its space again and nobody sits in it.
 func back(car:MuseRoadCar)->void:

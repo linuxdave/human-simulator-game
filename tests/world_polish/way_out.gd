@@ -117,8 +117,8 @@ func part_two() -> void:
 
 ## Pushing against things that are not holes, this way and that, jumping: nobody is ever carried off.
 func part_calm() -> void:
-	var p := main.human; var c := MuseCityConfig.CENTER; var bad := []; var n := 0; var most := 0; var lane := arg("--lane", "0/1").split("/")
-	var spots := { "the lawn": LAWN, "the cave": Vector3(133.5, 1.6, 106.7), "the mouth of the cave": Vector3(144.0, 0.0, 99.0), "the upper end of the cave": Vector3(129.3, 7.2, 118.9), "the coast under the cliffs": Vector3(153.3, -2.6, 70.2), "the town": Vector3(13.5, 0.3, 18.0), "a street of the town": Vector3(44.0, 1.0, 20.0), "the harbour": Vector3(46.0, 1.0, 0.0), "the open sea": Vector3(300.0, -2.6, 130.0), "the farm": Vector3(619.0, 2.4, 20.5), "the farmyard": Vector3(594.0, 4.0, 12.0), "the jungle": Vector3(330.0, 3.0, -420.0), "the jungle temple": Vector3(321.5, 2.0, -506.5), "the northern hill": Vector3(-105.2, 40.0, -141.4), "the castle hill": Vector3(-9.6, 53.0, 156.6), "a roof of the city": Vector3(-490.0, 90.0, -465.0), "the quay of the city": Vector3(c.x + 225.0, 4.0, c.z), "the mission boards": Vector3(-484.0, 4.0, -446.0), "the lobby of the Skyglass": Vector3(-490.0, 4.0, -664.0), "the bridge": Vector3(-220.0, 12.0, -300.0) }
+	var p := main.human; var bad := []; var n := 0; var most := 0; var lane := arg("--lane", "0/1").split("/")
+	var spots := { "the lawn": LAWN, "the cave": Vector3(133.5, 1.6, 106.7), "the mouth of the cave": Vector3(144.0, 0.0, 99.0), "the upper end of the cave": Vector3(129.3, 7.2, 118.9), "the coast under the cliffs": Vector3(153.3, -2.6, 70.2), "the town": Vector3(13.5, 0.3, 18.0), "a street of the town": Vector3(44.0, 1.0, 20.0), "the harbour": Vector3(46.0, 1.0, 0.0), "the open sea": Vector3(300.0, -2.6, 130.0), "the farm": Vector3(619.0, 2.4, 20.5), "the farmyard": Vector3(594.0, 4.0, 12.0), "the jungle": Vector3(330.0, 3.0, -420.0), "the jungle temple": Vector3(321.5, 2.0, -506.5), "the northern hill": Vector3(-105.2, 40.0, -141.4), "the castle hill": Vector3(-9.6, 53.0, 156.6), "a roof of the city": main.muse_city.gen.elevators[1].roof_pos + Vector3.UP * 0.6, "the quay of the city": MuseCrowd.ways[28].at(40.0) + Vector3.UP * 0.6, "the mission boards": Vector3(-484.0, 4.0, -444.5), "the lobby of the Skyglass": MuseCityPlan.world(MuseCityPlan.read().hall, 4.0), "a hill in the park": Vector3(-579.0, 11.6, -565.0), "the pond in the park": Vector3(-501.0, 3.5, -560.0), "the bridge": Vector3(-220.0, 12.0, -300.0) }
 	for k: String in spots:
 		n += 1; if n % int(lane[1]) != int(lane[0]): continue
 		p.put(spots[k]); still(p); await ticks(150); toasts.clear(); var began := p.global_position; if not WayOut.new(p).has_one(began, p.state == Human.SWIM): bad.append([k, "is itself a hole"])
@@ -139,7 +139,7 @@ func part_start() -> void:
 		var at := Vector3(t[0], t[1], t[2]); var q := p.way_out.good(at); far = maxf(far, q.distance_to(at)); p.put(q + Vector3.UP * 0.05); still(p); await ticks(60)
 		say("saved", "%s begins at %s, %.1f m away" % [at, p.global_position.snappedf(0.1), p.global_position.distance_to(at)]); if not p.is_on_floor() or p.global_position.y < main.world.bed(p.global_position) - 0.3 or p.global_position.distance_to(q) > 1.5: bad.append([at, q, p.global_position])
 	expect(bad.is_empty() and far < 26.0, "the same for each of the %d old traps, and never far away" % OLD_TRAPS.size(), "at most %.1f m; %s" % [far, bad])
-	var c := MuseCityConfig.CENTER; var moved := []; for at: Vector3 in [LAWN, Vector3(144.0, -2.9, 99.0), Vector3(133.5, 1.45, 106.7), Vector3(12.2, 0.0, 18.6), Vector3(594.0, 3.0, 12.0), Vector3(330.0, 1.0, -420.0), Vector3(-490.0, 71.4, -465.0), Vector3(-484.0, 3.5, -447.0), Vector3(c.x + 225.0, 3.4, c.z)]:
+	var moved := []; for at: Vector3 in [LAWN, Vector3(144.0, -2.9, 99.0), Vector3(133.5, 1.45, 106.7), Vector3(12.2, 0.0, 18.6), Vector3(594.0, 3.0, 12.0), Vector3(330.0, 1.0, -420.0), main.muse_city.gen.elevators[1].roof_pos + Vector3.UP * 0.35, Vector3(-484.0, 3.5, -444.0), MuseCrowd.ways[0].at(20.0) + Vector3.UP * 0.05]:
 		if p.way_out.good(at) != at: moved.append(at)
 	expect(moved.is_empty(), "good places are left as they are", moved)
 
@@ -204,12 +204,13 @@ func _let_down(q: Vector3, seconds: float) -> void:
 
 ## Every good place out of a list of traps.gd: none of them may be taken for a hole.
 func part_places() -> void:
-	var f := FileAccess.open(arg("--list", ""), FileAccess.READ); var at := f.get_var() as PackedVector3Array; var w := WayOut.new(main.human); var bad := []; var most := 0; var t0 := Time.get_ticks_msec(); var n := 0; var lane := arg("--lane", "0/1").split("/")
+	var f := FileAccess.open(arg("--list", ""), FileAccess.READ); var at := f.get_var() as PackedVector3Array; var w := WayOut.new(main.human); var bad := []; var most := 0; var t0 := Time.get_ticks_msec(); var n := 0; var hollow := 0; var lane := arg("--lane", "0/1").split("/")
 	for i in range(int(lane[0]), at.size(), int(lane[1])):
+		if DressPark.inside(at[i].x, at[i].z) > 1.0 and at[i].y < DressPark.height(at[i].x, at[i].z) - 0.6: hollow += 1; continue		# the hills of the park are hollow, and a floor lies under the grass: nobody stays there, the game lifts them out (WayOut.tick, tests/city_v24/park.gd "fall")
 		w.look_from(at[i], at[i].y < main.world.terrain.sea - 0.5); var r := 0; var k := 0
 		while r == 0: r = w.look_on(); k += 1
 		most = maxi(most, k); n += 1; if r < 0: bad.append(at[i])
 		if Time.get_ticks_msec() - t0 > 80000: say("out of time", n); break
 	# The list has its places a few centimetres above the ground. Under a low roof that is too high to fit in, so somebody has to go and stand there.
 	var worse := []; var p := main.human; for q: Vector3 in bad: await _let_down(q, 4.0); if not w.has_one(p.global_position, p.state == Human.SWIM): worse.append([q.snappedf(0.1), p.global_position.snappedf(0.1)])
-	expect(n > 100 and bad.size() * 200 < n and worse.is_empty(), "none of %d places that have a way out is taken for a hole" % n, "%d looked at with a real body, of those still: %s; the longest look took %d ticks, all of them %.0f s" % [bad.size(), worse.slice(0, 12), most, (Time.get_ticks_msec() - t0) / 1000.0])
+	expect(n > 100 and bad.size() * 200 < n and worse.is_empty(), "none of %d places that have a way out is taken for a hole" % n, "%d looked at with a real body %s, of those still: %s; %d more lie inside the hills of the park; the longest look took %d ticks, all of them %.0f s" % [bad.size(), bad.slice(0, 12).map(func(q: Vector3) -> Vector3: return q.snappedf(0.1)), worse.slice(0, 12), hollow, most, (Time.get_ticks_msec() - t0) / 1000.0])

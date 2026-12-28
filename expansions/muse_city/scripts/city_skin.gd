@@ -30,7 +30,7 @@ const LAYERS := [
 	["pavement_cobblestone_03_diff.webp", "pavement_cobblestone_03_ddna.jpg", 1.6, 0.78, 0.0, 1.0, [0.1095, 0.1064, 0.1011]],
 	["white.webp", "grain_metal_01_ddna.jpg", 1.0, 0.44, 0.55, 0.5, [1.0, 1.0, 1.0]],
 	["concrete_smooth_01_diff.webp", "metal_rolldoor_01_ddna.jpg", 1.2, 0.52, 0.25, 1.0, [0.5154, 0.5087, 0.5154]],
-	["paris_bistroawning_fabric_greyscale_01a_diff.webp", "paris_bistroawning_fabric_01a_ddna.jpg", 1.0, 0.92, 0.0, 0.5, [0.1394, 0.1326, 0.1222]],
+	["awning_canvas_diff.webp", "awning_canvas_ddna.jpg", 1.0, 0.92, 0.0, 0.8, [0.2847, 0.2798, 0.2694]],
 	["ground_wet_01_diff.webp", "ground_wet_01_ddna.jpg", 1.6, 0.80, 0.0, 1.0, [0.0481, 0.0374, 0.0260]],
 	["roofing_shingle_03_diff.webp", "roofing_shingle_03_ddna.jpg", 1.3, 0.24, 0.0, 0.8, [0.0874, 0.1670, 0.1797]],
 	["grey_128.webp", "metal_hexagonal_grid_01_ddna.jpg", 0.5, 0.46, 0.5, 1.0, [0.2307, 0.2232, 0.2307]],
@@ -40,12 +40,11 @@ const LAYERS := [
 const SIDE := 1024
 static var _mat: ShaderMaterial
 static var _glass: StandardMaterial3D
-static var _road: ShaderMaterial
 static var _tower: ShaderMaterial
 
 
 ## Nothing of this may outlive the world it was made for.
-static func forget() -> void: _mat = null; _glass = null; _road = null; _tower = null
+static func forget() -> void: _mat = null; _glass = null; _tower = null
 
 
 static func material() -> ShaderMaterial:
@@ -54,21 +53,17 @@ static func material() -> ShaderMaterial:
 	for q: Array in LAYERS: var c: Array = q[6]; one.append(Vector4(1.0 / c[0], 1.0 / c[1], 1.0 / c[2], q[3])); two.append(Vector4(q[4], q[5], 1.0 / q[2], 0.0))
 	_mat.set_shader_parameter("stuff", one); _mat.set_shader_parameter("feel", two)
 	var t := Time.get_ticks_msec(); _mat.set_shader_parameter("skin", _stack(0)); _mat.set_shader_parameter("bump", _stack(1)); print("City skin: %d materials in %d ms" % [LAYERS.size(), Time.get_ticks_msec() - t])
+	_mat.set_shader_parameter("lamp_map", lamps())
 	if ResourceLoader.exists("res://assets/signs/shops.webp"): _mat.set_shader_parameter("boards", load("res://assets/signs/shops.webp"))
+	if ResourceLoader.exists("res://assets/signs/names.webp"): _mat.set_shader_parameter("names", load("res://assets/signs/names.webp"))
+	for k: String in ["rooms", "stock"]: if ResourceLoader.exists("res://assets/city_dress/%s.webp" % k): _mat.set_shader_parameter(k, load("res://assets/city_dress/%s.webp" % k))		# what is behind the goods in the windows
 	return _mat
 
 
-## The streets: asphalt, and everything that is painted on it and let into it.
-static func road() -> ShaderMaterial:
-	if _road: return _road
-	var m := material(); _road = ShaderMaterial.new(); _road.resource_name = "city street"; _road.shader = preload("res://shaders/city_street.gdshader"); for k: String in ["skin", "bump"]: _road.set_shader_parameter(k, m.get_shader_parameter(k))
-	var tar := MuseMaterialFactory.asphalt(); _road.set_shader_parameter("tar", tar.albedo_texture); _road.set_shader_parameter("tar_rough", tar.roughness_texture); _road.set_shader_parameter("cover", load(AT + "paris_manholecover_01b_diff.webp")); _road.set_shader_parameter("cover_bump", load(AT + "paris_manholecover_01b_ddna.jpg")); return _road
-
-
-## The towers: walls of glass and stone (MuseTowers). `tall` is what they mirror, by plot.
-static func tower(tall: PackedVector4Array = []) -> ShaderMaterial:
-	if _tower == null: var m := material(); _tower = ShaderMaterial.new(); _tower.resource_name = "city tower"; _tower.shader = preload("res://shaders/city_tower.gdshader"); for k: String in ["skin", "bump", "stuff", "feel"]: _tower.set_shader_parameter(k, m.get_shader_parameter(k))
-	if tall.size(): _tower.set_shader_parameter("tall", tall)
+## The towers: walls of glass and stone (MuseTowers). `skyline` is what they mirror: how high everything is.
+static func tower(skyline: Texture2D = null) -> ShaderMaterial:
+	if _tower == null: var m := material(); _tower = ShaderMaterial.new(); _tower.resource_name = "city tower"; _tower.shader = preload("res://shaders/city_tower.gdshader"); for k: String in ["skin", "bump", "stuff", "feel", "lamp_map"]: _tower.set_shader_parameter(k, m.get_shader_parameter(k))
+	if skyline: _tower.set_shader_parameter("skyline", skyline)
 	return _tower
 
 
@@ -114,3 +109,7 @@ static func _plain(t: Texture2D, which: int) -> Image:
 static func glass() -> StandardMaterial3D:
 	if _glass: return _glass
 	_glass = StandardMaterial3D.new(); _glass.resource_name = "city_glass"; _glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; _glass.albedo_color = Color(0.10, 0.14, 0.15, 0.16); _glass.roughness = 0.04; _glass.metallic_specular = 0.62; _glass.cull_mode = BaseMaterial3D.CULL_BACK; return _glass
+
+
+## Where the light of the street lamps falls (tools/city_dress/light.py): every shader of the city reads it.
+static func lamps() -> Texture2D: return load("res://assets/city_dress/lamps.png")

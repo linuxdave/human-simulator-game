@@ -75,8 +75,9 @@ func _note(job: String) -> void:
 ## A star for everything the two of them have done.
 func refresh() -> void: for job: String in boards.jobs: Signs.say(boards.jobs[job], rows(job, [0, 1].map(func(who: int) -> int: return mini(count(who, job), NEED[job]) if count(who, job) or _now[who] == job else -1), Save.state.missions.get(IDS[job], {}).get("done", false)))
 ## What stands on the strip: how many each of them has, -1 for whoever is not at it. A strip holds twenty signs: two rows of ten stars are too many, then it is a star and a number.
-static func rows(job: String, have: Array, done: bool) -> Array:
-	var out := []; var all: int = NEED[job]; var busy := have.filter(func(n: int) -> bool: return n >= 0).size()
+static func rows(job: String, have: Array, done: bool) -> Array: return rows_for(NEED[job], have, done)
+static func rows_for(all: int, have: Array, done: bool) -> Array:
+	var out := []; var busy := have.filter(func(n: int) -> bool: return n >= 0).size()
 	for who in 2:
 		if have[who] < 0: continue
 		var tint := ONE if who == 0 else TWO; out.append(["P%d" % (who + 1), tint, 1.1])

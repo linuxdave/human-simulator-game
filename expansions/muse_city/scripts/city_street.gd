@@ -1,90 +1,13 @@
 class_name MuseStreet extends RefCounted
-## What stands on the pavements: lamps, trees in their grates, benches, hydrants, letter boxes, bicycles, boards that lean before the shops, tables in the sun, and the rubbish in the alley.
-## The small things are laid by MuseKit, one piece for a whole block. Lamps, trees, flowers, bins, tables and chairs are the ones of the old town (Amazon Lumberyard Bistro, CC BY 4.0; EZ-Tree, MIT) and stand in `sets`.
-## The frame of a side: x to the right as seen from the street, z from the house fronts (0) to the kerb (4). People walk between 1.5 and 2.6 (MuseCrowd); before that is room for a table and a board, behind it for a bench.
+## Things that stand on pavements and are laid by MuseKit: benches, hydrants, letter boxes, news boxes, bicycles, boards that lean before the shops, pillars full of posters, dumpsters.
+## Where they stand is worked out by tools/city_dress/furnish.py; DressCells puts them there.
 const S := preload("res://expansions/muse_city/scripts/city_skin.gd")
 const IRON := Color(0.055, 0.075, 0.070)
-const BAND := 3.15				# the middle of the strip along the kerb
-const FOOD := ["cafe", "bakery", "ice", "pizza", "noodles", "burgers", "donuts", "tea", "juice", "tacos", "sushi", "soup", "choc"]
-const TREES := { "downtown": [0], "skyglass": [0, 2], "midtown": [0], "university": [0, 1, 2, 3], "arts": [0, 1, 2], "market": [0, 2], "garden": [0, 1, 2, 3], "harbour": [2] }		# the sides that have them
 
 
-## Where the lamps of a block stand, in its own frame: shaders/city_lamps.gdshaderinc knows the same places.
-static func lamps(cut := Vector2.ZERO) -> Array[Vector3]: return [Vector3(-12, 0, 18.1 - cut.y), Vector3(12, 0, 18.1 - cut.y), Vector3(-12, 0, -18.1), Vector3(12, 0, -18.1), Vector3(22.1 - cut.x, 0, 0), Vector3(-22.1, 0, 0)] as Array[Vector3]
-
-
-static func dress(k: MuseKit, b: Dictionary, ring: Dictionary, sets: Dictionary) -> void:
-	var dice := RandomNumberGenerator.new(); dice.seed = hash("street " + String(b.id)); var post := dice.randi_range(0, 3); var column := dice.randi_range(0, 3)
-	for p in lamps(b.cut):
-		var out := Vector3(signf(p.x), 0, 0) if absf(p.x) > 20.0 else Vector3(0, 0, signf(p.z)); var t := Transform3D(Basis.looking_at(Vector3(out.z, 0, -out.x)), p); _note(b, "lamp", p); k.xf = Transform3D(); k.hard(p + Vector3(-0.12, 0, -0.12), p + Vector3(0.12, 4.5, 0.12)); _stand(sets, "town/paris_streetlight_01b_1", t)
-		if b.district != "harbour": _stand(sets, "town/streetlight_flowers_group_1", t)
-	for side in 4:
-		var long := side in [MuseCityPlan.SOUTH, MuseCityPlan.NORTH]; var at := MuseCityPlan.stand(side, 0.0); k.xf = at; var lamp_x: Array = [-12.0, 12.0] if long else [0.0]; var taken: Array[Vector2] = []; for x: float in lamp_x: taken.append(Vector2(x - 0.6, x + 0.6))
-		var gap: Array = ring.gaps.filter(func(g: Dictionary) -> bool: return g.side == side)
-		for g: Dictionary in gap: if g.kind != "alley": taken.append(Vector2(g.x - 3.0, g.x + 3.0))
-		var room: bool = not (side == MuseCityPlan.SOUTH and b.cut.y > 0.0 or side == MuseCityPlan.EAST and b.cut.x > 0.0)		# on a narrow pavement nothing stands along the kerb but the lamps
-		if side in TREES[b.district] and room:
-			for x: float in ([-16.6, -6.4, 6.4, 16.6] if long else [-8.2, 8.2]):
-				if dice.randf() < 0.12: continue
-				_grate(k, x); taken.append(Vector2(x - 0.8, x + 0.8)); var s := dice.randf_range(0.70, 0.88); _stand(sets, "trees/aspen_b" if b.district != "garden" else "trees/oak_c", at * Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * s * (1.0 if b.district != "garden" else 0.86)), Vector3(x, 0, BAND))); k.hard(Vector3(x - 0.13, 0, BAND - 0.13), Vector3(x + 0.13, 4.0, BAND + 0.13)); _note(b, "tree", at * Vector3(x, 0, BAND))
-		var things: Array = [["bench", 2.1], ["bin", 1.0], ["rack", 2.4], ["hydrant", 0.6], ["planter", 1.9]] if long else [["news", 1.6], ["bench", 2.1], ["bin", 1.0]]
-		if side == post: things.append(["post", 0.8])
-		if side == column: things.append(["column", 3.6])
-		if long and dice.randf() < 0.5: things.append(["bench", 2.1])
-		for q: Array in things if room else []:
-			var x := _room(taken, q[1], 18.4 if long else 13.8, dice); if is_nan(x): continue
-			k.xf = at * Transform3D(Basis(), Vector3(x, 0, BAND)); _note(b, q[0], k.xf.origin)
-			match q[0]:
-				"bench": bench(k); for s: float in [-0.45, 0.45]: b.seats.append([side, k.xf * Vector3(s, 0, -0.10), k.xf.basis * Vector3(0, 0, -1), k.xf * Vector3(s, 0, -0.80)])
-				"bin": _stand(sets, "town/paris_trashcan_01a_1", k.xf * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)); k.hard(Vector3(-0.34, 0, -0.34), Vector3(0.34, 1.2, 0.34))
-				"rack": rack(k, dice)
-				"hydrant": k.xf = at * Transform3D(Basis(), Vector3(x, 0, 3.35)); hydrant(k)
-				"planter": planter(k, dice)
-				"news": news(k, dice)
-				"post": post_box(k)
-				"column": column_(k, dice)
-		k.xf = at
-		for h: Dictionary in ring.houses:
-			if h.side == side: _before(k, at, h, sets, dice, b.seats)
-		for g: Dictionary in gap: if g.kind == "alley": _alley(k, at, g, dice, ring)
-	k.xf = Transform3D()
-
-
-## What stands where, in the block's own frame: for counting, and for the checks.
-static func _note(b: Dictionary, what: String, p: Vector3) -> void: (b.stands.get_or_add(what, []) as Array).append(p)
-static func _stand(sets: Dictionary, what: String, t: Transform3D) -> void:
-	if not sets.has(what): sets[what] = [] as Array[Transform3D]
-	sets[what].append(t)
-
-
-## A free place of this width along the kerb, or NAN.
-static func _room(taken: Array[Vector2], w: float, reach: float, dice: RandomNumberGenerator) -> float:
-	for n in 24:
-		var x := dice.randf_range(-reach + w * 0.5, reach - w * 0.5)
-		if taken.any(func(t: Vector2) -> bool: return x + w * 0.5 + 0.25 > t.x and x - w * 0.5 - 0.25 < t.y): continue
-		taken.append(Vector2(x - w * 0.5, x + w * 0.5)); return x
-	return NAN
-
-
-## At the foot of a house: a board that tells what is good today, pots beside the door, tables where there is something to eat.
-static func _before(k: MuseKit, at: Transform3D, h: Dictionary, sets: Dictionary, dice: RandomNumberGenerator, seats: Array) -> void:
-	if h.ground in ["stoop", "loading", "market", "cinema"]: return
-	var id: String = MuseTrades.ALL[h.trade][MuseTrades.ID]; var hw: float = h.w * 0.5; var door: int = (1 if h.x < 0.0 else -1) if h.corner else h.door; var dx: float = h.x + door * (hw - 1.4) if door != 0 else h.x; var free: float = h.x + (hw * 0.45 if door < 0 else -hw * 0.45 if door > 0 else hw * 0.62)
-	if id in FOOD and h.w > 5.0:
-		for i in (2 if door != 0 else 1):
-			var c := Vector3(free + (i - 0.5) * 2.5 if door != 0 else free, 0, 0.78); _stand(sets, "town/paris_table_1", at * Transform3D(Basis(Vector3.UP, dice.randf()).scaled(Vector3.ONE * 0.62 * Vector3(1, 1.55, 1)), c)); k.xf = at; k.hard(c + Vector3(-0.34, 0, -0.34), c + Vector3(0.34, 0.80, 0.34))
-			for s: float in [-1.0, 1.0]: _stand(sets, "town/paris_bistro_chair_1", at * Transform3D(Basis(Vector3.UP, s * PI * 0.5 + dice.randf_range(-0.3, 0.3) + PI), c + Vector3(s * 0.78, 0, 0))); k.hard(c + Vector3(s * 0.78 - 0.24, 0, -0.24), c + Vector3(s * 0.78 + 0.24, 0.9, 0.24)); seats.append([h.side, at * (c + Vector3(s * 0.73, 0, 0)), at.basis * Vector3(-s, 0, 0), at * (c + Vector3(s * 0.80, 0, 0.95))])
-			if dice.randf() < 0.7: _stand(sets, "town/flowers_bistro_1", at * Transform3D(Basis(Vector3.UP, dice.randf() * 6.0).scaled(Vector3.ONE * 0.7), c + Vector3(0, 0.80, 0)))
-	elif dice.randf() < 0.55:
-		for s: float in [-1.0, 1.0]:
-			var x := dx + s * 1.15; if absf(x - h.x) > hw - 0.25: continue
-			k.xf = at * Transform3D(Basis(), Vector3(x, 0, 0.42)); pot(k, dice)
-	if dice.randf() < 0.62: k.xf = at * Transform3D(Basis(Vector3.UP, dice.randf_range(-0.25, 0.25) + (PI * 0.5 if dice.randf() < 0.5 else 0.0)), Vector3(clampf(dx + (1.25 if dice.randf() < 0.5 else -1.25), h.x - hw + 0.4, h.x + hw - 0.4), 0, 1.10)); a_board(k, h.trade)
-	k.xf = at
-
-
-# ---- the things ----------------------------------------------------------------------------------------------------------
-static func _grate(k: MuseKit, x: float) -> void:
+## An iron grate with earth in it, and a cage round the trunk of a young tree.
+static func grate(k: MuseKit) -> void:
+	const BAND := 0.0; const x := 0.0
 	k.use(S.DIRT, S.OWN, Color(0.17, 0.13, 0.10)); k.lathe(PackedVector2Array([Vector2(0.34, 0.012), Vector2(0.0, 0.03)]), Vector3(x, 0, BAND), 12); k.use(S.MESH, S.OWN, Color(0.13, 0.13, 0.13)); var s := 0.62
 	for q: Array in [[-s, -s, s, -0.3], [-s, 0.3, s, s], [-s, -0.3, -0.3, 0.3], [0.3, -0.3, s, 0.3]]: k.face(Vector3(x + q[0], 0.010, BAND + q[3]), Vector3(q[2] - q[0], 0, 0), Vector3(0, 0, q[1] - q[3]))
 	k.use(S.METAL, S.OWN, Color(0.10, 0.10, 0.10)); for q: Array in [[Vector3(-s, 0.012, -s), Vector3(s, 0.012, -s)], [Vector3(-s, 0.012, s), Vector3(s, 0.012, s)], [Vector3(-s, 0.012, -s), Vector3(-s, 0.012, s)], [Vector3(s, 0.012, -s), Vector3(s, 0.012, s)]]: k.bar(Vector3(x, 0, BAND) + q[0], Vector3(x, 0, BAND) + q[1], 0.06, 0.024)
@@ -160,22 +83,6 @@ static func column_(k: MuseKit, dice: RandomNumberGenerator) -> void:
 	var was := k.xf; var n := 6
 	for i in n: k.shop = dice.randi_range(0, MuseTrades.ALL.size() - 1); for m in 4: var a := TAU * (i + (m + 0.5) / 4.0 * 0.86) / n; var step_ := TAU / n * 0.86 / 4.0; var w := 2.0 * 0.592 * tan(step_ * 0.5); k.xf = was * Transform3D(Basis(Vector3.UP, a), Vector3.ZERO); var r := MuseShops.BILL; k.board(Vector3(-w * 0.5, 0.55, 0.592), Vector3(w, 0, 0), Vector3(0, 1.85, 0), Rect2(r.position.x + r.size.x * m / 4.0, r.position.y, r.size.x / 4.0, r.size.y), 0.10)
 	k.shop = -1; k.xf = was; k.hard(Vector3(-0.5, 0, -0.5), Vector3(0.5, 3.2, 0.5))
-
-
-## Between two houses, where the lorries never fit: rubbish, pipes, and lamps on a string.
-static func _alley(k: MuseKit, at: Transform3D, g: Dictionary, dice: RandomNumberGenerator, ring: Dictionary) -> void:
-	var w: float = g.w; var d: float = g.depth; var x0: float = g.x - w * 0.5; var x1: float = g.x + w * 0.5
-	k.xf = at * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x0 + 0.78, 0, -3.3)); dumpster(k, dice); k.xf = at
-	k.use(S.METAL, S.OWN, Color(0.018, 0.018, 0.020)); for i in 5: var p := Vector3(x0 + 0.42 + dice.randf() * 0.6, 0.0, -5.0 - dice.randf() * 1.3); k.ball(p + Vector3.UP * 0.24, 0.30, 8, 0.85)
-	for i in 4: var p := Vector3(x1 - 0.42 - dice.randf() * 0.2, 0.0, -1.6 - i * 0.62); var s := dice.randf_range(0.34, 0.52); k.xf = at * Transform3D(Basis(Vector3.UP, dice.randf_range(-0.3, 0.3)), p); k.use(S.BOARDS if i % 2 else S.PLANKS, S.OWN, Color(0.60, 0.44, 0.27)); k.box(Vector3(0, s * 0.4, 0), Vector3(s, s * 0.8, s * 0.9)); if i == 1: k.box(Vector3(0.03, s * 0.8 + 0.15, 0), Vector3(0.34, 0.30, 0.32))
-	k.xf = at; k.hard(Vector3(x1 - 0.72, 0, -3.8), Vector3(x1 - 0.12, 0.62, -1.3))
-	# pipes on both walls, a lamp over a back door, and bulbs from wall to wall
-	k.use(S.METAL, S.OWN, Color(0.20, 0.21, 0.21)); for q: Array in [[x0 + 0.09, -1.9], [x1 - 0.09, -4.9]]: k.bar(Vector3(q[0], 0, q[1]), Vector3(q[0], 9.0, q[1]), 0.11)
-	var low := 99.0; for h: Dictionary in ring.houses: if h.side == g.side and absf(absf(h.x - g.x) - (h.w + w) * 0.5) < 0.2: low = minf(low, h.roof)
-	for n in 3:
-		var z := -1.2 - n * 2.6; var y := minf(4.6, low - 0.8); var last := Vector3(x0, y, z); if -z > d - 0.4: continue
-		for i in range(1, 9): var u := i / 8.0; var p := Vector3(lerpf(x0, x1, u), y - sin(u * PI) * 0.42, z + sin(u * 9.0) * 0.05); k.use(S.METAL, S.OWN, Color(0.02, 0.02, 0.02)); k.bar(last, p, 0.012); last = p; if i < 8: k.use(S.LAMP, S.OWN, Color(1.0, 0.78, 0.42), 1.1); k.ball(p + Vector3.DOWN * 0.07, 0.045, 6)
-	var o := Vector3(x1 - 0.012, 0, -6.6); if d > 7.6: k.use(S.PAINT, S.OWN, Color(0.17, 0.25, 0.27)); k.block(o + Vector3(-0.03, 0.05, -0.48), o + Vector3(0, 2.1, 0.48), MuseKit.R); k.use(S.METAL, S.OWN, Color(0.5, 0.5, 0.5)); k.block(o + Vector3(-0.08, 0.98, 0.32), o + Vector3(-0.03, 1.10, 0.40)); k.use(S.METAL, S.OWN, IRON); k.block(o + Vector3(-0.36, 2.34, -0.13), o + Vector3(0, 2.40, 0.13)); k.use(S.LAMP, S.OWN, Color(1.0, 0.80, 0.50), 1.3); k.block(o + Vector3(-0.32, 2.29, -0.09), o + Vector3(-0.10, 2.34, 0.09))
 
 
 static func dumpster(k: MuseKit, dice: RandomNumberGenerator) -> void:

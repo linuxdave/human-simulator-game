@@ -19,6 +19,7 @@ var route: PackedVector2Array
 var route_total := 0.0
 var distance_along := 0.0
 var place := -1				# which space at the kerb it was taken from (MuseKerb)
+var aside := 2.65				# and how far to the left of that its lane runs
 var traffic: MuseTraffic
 var ahead := INF				# from its middle to the middle of the next one in its lane
 var far := false				# nobody is near: it only glides along its lane, now and then (MuseTraffic)
@@ -229,12 +230,12 @@ func _physics_process(dt: float) -> void:
 
 ## Out of the space at the kerb: past the one in front, however little room there is, and straight on in the lane. Whoever steers right or backs out does it alone.
 func _come_out(gas: float,turn: float,dt: float)->void:
-	var l:=home.affine_inverse()*global_position;var wide:=2.65 if absf(home.basis.z.z)>0.5 else 2.1
+	var l:=home.affine_inverse()*global_position;var wide:=aside
 	if l.x<-wide or absf(l.z)>6.0 or l.x>1.0:_parked=false;_out=0.0;return
 	if gas<0.1 or turn>0.5 or not _entry.is_empty():_out=move_toward(_out,0.0,dt*9.0);return
 	if l.x>-0.25 and traffic.cars.any(func(c: MuseRoadCar)->bool:
 		if c==self:return false
-		var q:=home.affine_inverse()*c.global_position;return absf(q.y)<2.0 and q.x<-1.2 and q.x>-4.4 and q.z>-6.0 and q.z<5.5+absf(c.speed)*0.9):
+		var q:=home.affine_inverse()*c.global_position;return absf(q.y)<2.0 and q.x<-1.2 and q.x>-wide-1.8 and q.z>-6.0 and q.z<5.5+absf(c.speed)*0.9):
 		_waits+=dt;_out=0.0;speed=0.0;if _waits>0.5 and _waits-dt<=0.5:said.emit(driver,"First the others, then you.")
 		return
 	_waits=0.0
@@ -273,7 +274,7 @@ func _shove(before: Vector3,stuck: bool,dt: float)->void:
 			var go:Vector3=before*1.12-o.linear_velocity;go.y=clampf(fast*0.16,0.0,2.6)
 			o.apply_central_impulse(go*o.mass*clampf(900.0/(900.0+o.mass),0.2,1.0))
 			if fast>3.0:o.apply_torque_impulse(global_basis.x*(-0.3*o.mass))
-			lost=maxf(lost,o.mass/(o.mass+900.0))
+			lost=maxf(lost,o.mass/(o.mass+900.0)*clampf(Vector2(go.x,go.z).length()/maxf(fast,0.1),0.0,1.0))		# what already flies along in front of it costs it hardly anything any more: a scooter that touched the bonnet for a third of a second stopped it dead
 		elif o is Person and into>2.5:o.bowl(before);lost=maxf(lost,0.3)
 		elif o is Human and not o.giant_locked:
 			if into>3.0:_tumble(o,before,into);lost=maxf(lost,0.45)

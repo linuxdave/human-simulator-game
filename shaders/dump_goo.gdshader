@@ -21,6 +21,15 @@ vec4 cells(vec2 p) {		// .x: from the nearest middle, .y: to the wall, .zw: whic
 	return vec4(a, b - a, to);
 }
 
+// one of the two copies of the froth: how it shines, how it is domed, and how small its bubbles are
+struct Froth { float skin; vec2 domes; float small; vec2 bump; float pale; float shade; };
+Froth froth_at(vec2 fq, float far) {
+	Froth o; vec2 fw = fq + 0.10 * vec2(vn(fq * 4.0), vn(fq * 4.0 + 5.0)); vec4 c1 = cells(fw * 5.0), c2 = cells(fw * 14.0); o.small = smoothstep(0.22, 0.50, vn(fq * 1.7 + 4.0) * 0.7 + vn(fq * 5.0) * 0.3);
+	o.skin = mix(mix(smoothstep(-0.10, 0.20, c1.y), smoothstep(-0.15, 0.24, c2.y), o.small), 0.82, far); o.domes = -mix(c1.zw, c2.zw, o.small) * mix(smoothstep(0.0, 0.10, c1.y), smoothstep(0.0, 0.12, c2.y), o.small);
+	float b1 = vn(fq * 3.1); o.bump = vec2(vn(fq * 3.1 + vec2(0.12, 0.0)) - b1, vn(fq * 3.1 + vec2(0.0, 0.12)) - b1);
+	o.pale = smoothstep(0.35, 0.75, vn(fq * 0.45 + 2.0) * 0.6 + vn(fq * 1.9) * 0.4); o.shade = 0.88 + 0.22 * vn(fq * 1.3); return o;
+}
+
 void vertex() {
 	here = VERTEX.xz; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; float t = TIME; float edge = 1.0 - smoothstep(0.90, 1.0, length(here / reach));
 	VERTEX.y += ((sin(at.x * 0.9 + t * 0.9) + sin(at.y * 1.1 - t * 0.7)) * 0.018 + sin(at.x * 0.37 - at.y * 0.43 + t * 0.5) * 0.02) * edge;
@@ -34,7 +43,8 @@ void fragment() {
 	float na = fb(qa * 0.33 + 0.8 * vec2(vn(qa * 0.21), vn(qa * 0.21 + 9.0))), nb = fb(qb * 0.33 + 0.8 * vec2(vn(qb * 0.21), vn(qb * 0.21 + 9.0))), n = mix(na, nb, mixb);
 	float rim = 1.0 - smoothstep(0.0, 1.3, reach.x == reach.y ? reach.x - r : min(reach.x - abs(here.x), reach.y - abs(here.y)));
 	float lay = smoothstep(0.66 - froth * 0.42, 0.78 - froth * 0.36, n + rim * 0.16);			// where the froth lies
-	vec2 fq = mix(qa, qb, step(0.5, mixb)); vec2 fw = fq + 0.10 * vec2(vn(fq * 4.0), vn(fq * 4.0 + 5.0)); vec4 c1 = cells(fw * 5.0), c2 = cells(fw * 14.0); float small = smoothstep(0.22, 0.50, vn(fq * 1.7 + 4.0) * 0.7 + vn(fq * 5.0) * 0.3), skin = mix(mix(smoothstep(-0.10, 0.20, c1.y), smoothstep(-0.15, 0.24, c2.y), small), 0.82, far); vec2 domes = -mix(c1.zw, c2.zw, small) * mix(smoothstep(0.0, 0.10, c1.y), smoothstep(0.0, 0.12, c2.y), small);
+	// from one copy to the other in four seconds; in between only one of them is needed
+	float over = smoothstep(0.34, 0.66, mixb); Froth fr; if (over < 1.0) fr = froth_at(qa, far); if (over > 0.0) { Froth g = froth_at(qb, far); if (over < 1.0) { fr.skin = mix(fr.skin, g.skin, over); fr.domes = mix(fr.domes, g.domes, over); fr.small = mix(fr.small, g.small, over); fr.bump = mix(fr.bump, g.bump, over); fr.pale = mix(fr.pale, g.pale, over); fr.shade = mix(fr.shade, g.shade, over); } else fr = g; }
 	// the big ones
 	vec2 bend = vec2(0.0); float in_it = 0.0, ring = 0.0, glint = 0.0;
 	for (int i = 0; i < 3; i++) {
@@ -43,7 +53,7 @@ void fragment() {
 		float dome = on * step(life, 0.86) * smoothstep(big, big - 0.02, dist), popped = on * step(0.86, life) * smoothstep(0.05, 0.0, abs(dist - big * (1.0 + (life - 0.86) * 4.0))) * (1.0 - (life - 0.86) / 0.14);
 		bend += d / big * dome + d / max(dist, 0.01) * popped * 0.8; in_it = max(in_it, dome); ring = max(ring, max(popped, dome * smoothstep(big * 0.78, big, dist)));
 	}
-	float b1 = vn(fq * 3.1), bump = (vn(fq * 3.1 + vec2(0.12, 0.0)) - b1), bump2 = (vn(fq * 3.1 + vec2(0.0, 0.12)) - b1); vec2 tilt = -vec2(bump, bump2) * mix(1.5, 1.2, lay) * (1.0 - far) + domes * mix(0.9, 0.55, small) * lay * (1.0 - far) + bend * 0.75 * (1.0 - far * 0.6);
-	vec3 thick = mix(deep_tone, tone, smoothstep(0.30, 0.72, n) * 0.8 + 0.1); vec3 foam = mix(froth_tone, tone, 0.45 * smoothstep(0.35, 0.75, vn(fq * 0.45 + 2.0) * 0.6 + vn(fq * 1.9) * 0.4)) * (0.58 + 0.46 * skin) * (0.88 + 0.22 * vn(fq * 1.3)); vec3 c = mix(thick, foam, lay); c = mix(c, mix(tone, froth_tone, 0.35), in_it * 0.55); c = mix(c, froth_tone * 1.05, ring * 0.55); c *= 1.0 - 0.35 * rim * (1.0 - lay);
+	vec2 tilt = -fr.bump * mix(1.5, 1.2, lay) * (1.0 - far) + fr.domes * mix(0.9, 0.55, fr.small) * lay * (1.0 - far) + bend * 0.75 * (1.0 - far * 0.6);
+	vec3 thick = mix(deep_tone, tone, smoothstep(0.30, 0.72, n) * 0.8 + 0.1); vec3 foam = mix(froth_tone, tone, 0.45 * fr.pale) * (0.58 + 0.46 * fr.skin) * fr.shade; vec3 c = mix(thick, foam, lay); c = mix(c, mix(tone, froth_tone, 0.35), in_it * 0.55); c = mix(c, froth_tone * 1.05, ring * 0.55); c *= 1.0 - 0.35 * rim * (1.0 - lay);
 	ALBEDO = c; vec3 up = normalize(vec3(tilt.x, 1.0, tilt.y)); NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz); ROUGHNESS = mix(mix(0.24, 0.34, lay), 0.09, in_it); SPECULAR = 0.5;
 }

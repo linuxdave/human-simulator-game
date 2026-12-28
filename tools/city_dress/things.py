@@ -1,0 +1,93 @@
+"""What one sees in the streets of the city: photographed models by Poly Haven and ambientCG (both CC0), taken apart and made plainer in three steps with the landfill's workbench.
+Blender -b --factory-startup -P tools/city_dress/things.py -- extract <folder> [<folder> ...] / name...      one part of the models, so that several can run at once
+Blender -b --factory-startup -P tools/city_dress/things.py -- names"""
+import json, math, os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, '..', 'landfill'))
+from kit import *
+import items
+import bpy
+
+MADE = os.path.join(ROOT, '.godot', 'city_build'); ITEMS = os.path.join(MADE, 'items'); os.makedirs(ITEMS, exist_ok=True); items.ITEMS = ITEMS
+# name: (model, parts whose names begin so ('!' = not those with this in it), triangles near by)
+THINGS = {
+    # on the street
+    'lamp_wall': ('street_lamp_02', None, 2000), 'hydrant': ('fire_hydrant', ['fire_hydrant', '!aged', '!chain'], 1500), 'hydrant_old': ('fire_hydrant', ['fire_hydrant_aged', 'fire_hydrant_cap_01_aged', 'fire_hydrant_cap_02_aged', 'fire_hydrant_cap_03_aged'], 1500),
+    'box_utility': ('utility_box_02', None, 900), 'box_power': ('power_box_01', None, 600), 'flood': ('security_light', None, 700), 'wlamp_a': ('industrial_wall_lamp', None, 700), 'wlamp_b': ('industrial_wall_sconce', None, 700), 'wlamp_c': ('industrial_caged_sconce', ['industrial_caged_sconce_c'], 900),
+    
+    'manhole': ('water_manhole_cover', None, 500), 'castle_door': ('large_castle_door', None, 2600),
+    'planter_b': ('planter_box_02', None, 1100), 'pot_clay': ('planter_pot_clay', None, 340), 'pot_ceramic': ('ceramic_pot', None, 500),
+    'chalkboard': ('standing_chalkboard_01', None, 700), 'cafe_table': ('outdoor_table_chair_set_01', ['outdoor_table_chair_set_01_table'], 800), 'cafe_chair': ('outdoor_table_chair_set_01', ['outdoor_table_chair_set_01_chair_01'], 1100), 'iron_chair': ('gallinera_chair', None, 1500), 'round_table_b': ('round_wooden_table_02', None, 800), 'long_table': ('painted_wooden_table', None, 500), 'long_bench': ('painted_wooden_bench', None, 500), 'picnic': ('wooden_picnic_table', None, 900),
+    'ladder_a': ('wooden_ladder', None, 900), 'ladder_b': ('wooden_ladder_02', None, 900), 'ladder_long': ('ladder_sectioned_01', ['ladder_section_01'], 900), 'broom': ('wooden_broom', ['wooden_broom', '!bristles'], 420), 'dustpan': ('dustpan', None, 260), 'hose': ('garden_hose_wall_mounted_01', None, 1500), 'cans': ('metal_trash_can', None, 1100), 'bag': ('trashbag', None, 520), 'carton': ('cardboard_box_01', None, 420), 'crate': ('wooden_crate_01', None, 460), 'basket_b': ('plastic_crate_02', None, 700), 'basket_c': ('plastic_crate_03', None, 700), 'trolley': ('hand_truck', None, 1300), 'bucket': ('wooden_bucket_01', None, 500), 'can_water': ('watering_can_metal_01', None, 700), 'wicker_a': ('wicker_basket_01', None, 1000), 'wicker_b': ('wicker_basket_02', ['wicker_basket_02_base'], 900), 'wet_floor': ('WetFloorSign_01', None, 300), 'gnome': ('garden_gnome', None, 1300), 'duck': ('rubber_duck_toy', None, 800), 'tyre': ('old_tyre', None, 600), 'suitcase': ('vintage_suitcase', ['vintage_suitcase_01'], 900), 'sack': ('cement_bag', None, 240), 'soil_bag': ('compost_bag_02', None, 420), 'boots': ('rubber_boots', None, 900), 'cushion': ('throw_pillows_01', ['throw_pillows_01'], 700), 'rat': ('street_rat', None, 1100), 'barrier': ('concrete_road_barrier_02', None, 700),
+    
+    'duct_long': ('modular_airduct_rectangular_01', ['modular_airduct_rectangular_01_tripple_01'], 420), 'duct_bend': ('modular_airduct_rectangular_01', ['modular_airduct_rectangular_01_bend_01'], 420), 'duct_vent': ('modular_airduct_rectangular_01', ['modular_airduct_rectangular_01_vent_02'], 160), 'fan_box': ('modular_airduct_circular_01', ['modular_airduct_circular_fan'], 500),
+    # thrown out, but still good
+    'car': ('covered_car', None, 3400), 'bed': ('old_bed_frame', None, 1700), 'daybed': ('vintage_day_bed', None, 1300), 'lounge': ('mid_century_lounge_chair', None, 1200), 'sofa_b': ('sofa_02', None, 1100), 'chair_p': ('plastic_monobloc_chair_01', None, 900), 'chair_w': ('painted_wooden_chair_01', None, 620), 'chair_g': ('GreenChair_01', None, 900), 'stove': ('electric_stove', None, 1200), 'stove_b': ('barrel_stove', None, 1100), 'microwave': ('vintage_microwave', None, 700), 'tv_b': ('television_02', None, 800), 'laptop': ('classic_laptop', None, 700), 'console': ('ClassicConsole_01', None, 1100), 'cabinet_p': ('painted_wooden_cabinet', None, 900), 'desk': ('metal_office_desk', None, 1100), 'nightstand': ('ClassicNightstand_01', None, 700),
+    'drum': ('Barrel_02', None, 460), 'drum_b': ('Barrel_01', None, 460), 'tub_i': ('industrial_pastic_container', ['industrial_pastic_container'], 560), 'canister': ('plastic_jerrycan', None, 380), 'canister_g': ('metal_jerrycan_green', None, 460), 'rim': ('rusted_wheel_rim_01', None, 700), 'spade': ('rusted_spade_01', None, 320), 'generator': ('portable_generator', ['portable_generator'], 1500), 'rack_w': ('worn_metal_rack', None, 900), 'fence': ('modular_chainlink_fence', ['modular_chainlink_fence_double'], 500), 'plunger': ('plunger', None, 420),
+    # the harbour
+    'crane': ('overhead_crane', None, 9000), 'sea_marker': ('lateral_sea_marker', None, 3000), 'buoy': ('ocean_buoy', None, 1900), 'lifebuoy': ('lifebuoy', None, 900), 'life_jacket': ('life_jacket', None, 1000), 'wine_barrel': ('wine_barrel_01', None, 900), 'barrel_a': ('wooden_barrels_01', ['wooden_barrels_01_barrel01'], 3000), 'barrel_broken': ('wooden_barrels_01', ['wooden_barrels_01_piece01', 'wooden_barrels_01_piece02', 'wooden_barrels_01_piece03'], 1100), 'chest': ('treasure_chest', ['treasure_chest_bottom', 'treasure_chest_lid', 'treasure_chest_lock'], 2600),
+    # shops and stalls
+    'coffee_cart': ('CoffeeCart_01', None, 5200), 'till': ('CashRegister_01', None, 1200), 'stool_round': ('bar_chair_round_01', None, 1000), 'stool_a': ('metal_stool_01', None, 900), 'stool_b': ('metal_stool_02', None, 700), 'stool_c': ('metal_stool_03', None, 900), 'shelf_worn': ('wooden_bookshelf_worn', None, 900), 'barber': ('BarberShopChair_01', None, 1700), 'mirror': ('ornate_mirror_01', None, 1100), 'chair_school': ('SchoolChair_01', None, 700), 'rocking': ('Rockingchair_01', None, 1100), 'armchair': ('ArmChair_01', None, 1300), 'ottoman': ('Ottoman_01', None, 600), 'cabinet_low': ('modern_wooden_cabinet', None, 1500), 'drawers': ('vintage_wooden_drawer_01', None, 1100), 'sofa': ('sofa_03', None, 1300),
+    'clock_tall': ('vintage_grandfather_clock_01', None, 1500), 'clock_mantel': ('mantel_clock_01', None, 1100), 'clock_alarm': ('alarm_clock_01', None, 900), 'clock_wall': ('vintage_telephone_wall_clock', None, 1000),
+    'brass_pot_a': ('brass_pot_01', None, 520), 'brass_vase_a': ('brass_vase_01', None, 700), 'brass_vase_b': ('brass_vase_02', None, 600), 'brass_vase_d': ('brass_vase_04', None, 300), 'goblet': ('brass_goblets', ['brass_goblet_01'], 320), 'candles_a': ('brass_candleholders', ['brass_candleholder_03'], 1500), 'candle_b': ('brass_candleholders', ['brass_candleholder_01'], 400), 'lantern_diya': ('brass_diya_lantern', None, 600), 'lantern_oil': ('Lantern_01', None, 1300), 'lantern_wood': ('wooden_lantern_01', None, 900),
+    'vase_a': ('ceramic_vase_01', None, 420), 'vase_c': ('ceramic_vase_03', None, 420), 'teapot': ('tea_set_01', ['tea_set_01_teapot'], 800), 'teacup': ('tea_set_01', ['tea_set_01_cup_small_01', 'tea_set_01_saucer_circular_03'], 420), 'jug_metal': ('metal_jug', None, 420), 'jug': ('jug_01', None, 420), 'elephant': ('carved_wooden_elephant', None, 500), 'bowl': ('wooden_bowl_01', None, 300), 'board': ('wooden_cutting_board', None, 160),
+    'chess_board': ('chess_set', ['board'], 200), 'chess_white': ('chess_set', ['piece_', '!black'], 3200), 'chess_black': ('chess_set', ['piece_', '!white'], 3200), 'chess_king': ('chess_set', ['piece_king_white'], 1500), 'chess_king_b': ('chess_set', ['piece_king_black'], 1500), 'chess_queen_w': ('chess_set', ['piece_queen_white'], 1400), 'chess_bishop': ('chess_set', ['piece_bishop_white_01'], 1200), 'chess_bishop_b': ('chess_set', ['piece_bishop_black_01'], 1200), 'chess_rook_w': ('chess_set', ['piece_rook_white_01'], 1200), 'chess_rook_b': ('chess_set', ['piece_rook_black_01'], 1200), 'chess_queen': ('chess_set', ['piece_queen_black'], 1400), 'chess_knight': ('chess_set', ['piece_knight_white_01'], 1400), 'chess_knight_b': ('chess_set', ['piece_knight_black_01'], 1400), 'chess_pawn': ('chess_set', ['piece_pawn_white_01'], 800), 'chess_pawn_b': ('chess_set', ['piece_pawn_black_01'], 800), 'chess_rook': ('chess_set', ['piece_rook_black_01'], 1200),
+    'dartboard': ('dartboard', None, 500), 'football': ('football', ['football_inflated'], 500), 'baseball': ('baseball_01', None, 260), 'ukulele': ('Ukulele_01', None, 900), 'boombox': ('boombox', None, 1300), 'cassette': ('cassette_player', None, 700), 'camera_old': ('Camera_01', ['Camera_01', '!strap'], 1500), 'camera_film': ('vintage_video_camera', None, 1300), 'projector': ('filmstrip_projector_8mm', None, 1700), 'megaphone': ('Megaphone_01', None, 900), 'tv': ('Television_01', None, 800), 'radio': ('vintage_radio_transceiver', None, 900),
+    'books_a': ('book_encyclopedia_set_01', ['book_encyclopedia_set_01_book0'], 1000), 'books_b': ('book_encyclopedia_set_01', ['book_encyclopedia_set_01_book1'], 1100), 'notebook': ('binder_notebook', ['binder_notebook_closed'], 200), 'pencils': ('stationery_supplies', None, 600), 'postcards': ('postcard_set_01', None, 160), 'spectacles': ('round_spectacles', None, 700), 'magnifier': ('magnifying_glass_01', None, 420), 'binoculars': ('binoculars', None, 900), 'microscope': ('vintage_microscope', None, 1500), 'spinning_wheel': ('spinning_wheel_01', None, 3000), 'chemistry': ('chemistry_set', None, 2200), 'tool_chest': ('metal_tool_chest', None, 900), 'toolbox': ('metal_toolbox', None, 800), 'tool_cart': ('tool_cart', None, 2400), 'fan': ('ceiling_fan', None, 1100), 'lamp_ceiling': ('modern_ceiling_lamp_01', None, 500), 'lamp_cage': ('caged_hanging_light', None, 1100), 'lamp_pipe': ('industrial_pipe_lamp', None, 700), 'lamp_factory': ('hanging_industrial_lamp', None, 500), 'chandelier': ('Chandelier_01', None, 3600), 
+    'frame_a': ('fancy_picture_frame_01', None, 420), 'frame_b': ('fancy_picture_frame_02', None, 900), 'frame_c': ('hanging_picture_frame_01', None, 260), 'hat_fisher': ('fishermans_hat', None, 600),
+    'griffin': ('gothic_statue', None, 3600), 'bust': ('marble_bust_01', None, 2200), 'lion_head': ('lion_head', None, 2000), 'horse_head': ('horse_head', None, 1500), 'bull_head': ('bull_head', None, 1500), 'horse': ('horse_statue_01', None, 4200), 'whale_bronze': ('bronze_whale_statue', None, 1500), 'cat_stone': ('concrete_cat_statue', None, 900), 'fire_pit': ('stone_fire_pit', None, 700),
+    # to eat
+    'apple': ('food_apple_01', None, 110), 'avocado': ('food_avocado_01', None, 100), 'ginger': ('food_ginger_01', None, 260), 'kiwi': ('food_kiwi_01', None, 90), 'lime': ('food_lime_01', None, 90), 'lychee': ('food_lychee_01', None, 70), 'nashi': ('food_pears_asian_01', ['food_pears_asian_01_a'], 90), 'pomegranate': ('food_pomegranate_01', None, 160), 'lemon': ('lemon', None, 100), 'sweet_potato': ('sweet_potato', None, 90), 'onion': ('yellow_onion', None, 120), 'bananas': ('bananas', ['bananas_a'], 260), 'croissant': ('croissant', None, 260), 'carrot_cake': ('carrot_cake', None, 600), 'choc_cake': ('strawberry_chocolate_cake', None, 900), 'bun': ('hamburger_buns', ['hamburger_buns_01'], 160), 'cheese_box': ('CheeseBox_01', None, 120),
+    # green
+    'plant_tall': ('potted_plant_01', ['potted_plant_01', '!pebbles'], 5200), 'plant_bush': ('potted_plant_02', ['potted_plant_02', '!dirt'], 3200), 'plant_small': ('potted_plant_04', None, 700), 'pachira': ('pachira_aquatica_01', ['pachira_aquatica_01_bark_d', 'pachira_aquatica_01_leaves_d'], 4200), 'calathea_a': ('calathea_orbifolia_01', ['calathea_orbifolia_01_a'], 1500), 'calathea_b': ('calathea_orbifolia_01', ['calathea_orbifolia_01_b'], 900), 'anthurium_a': ('anthurium_botany_01', ['anthurium_botany_01_b'], 2600), 'anthurium_b': ('anthurium_botany_01', ['anthurium_botany_01_c'], 1700),
+    'shrub_a': ('shrub_02', ['shrub_02_a'], 2600), 'shrub_b': ('shrub_02', ['shrub_02_b'], 2200), 'shrub_c': ('shrub_02', ['shrub_02_d'], 2000), 'heather_a': ('shrub_03', ['shrub_03_a'], 700), 'heather_b': ('shrub_03', ['shrub_03_b'], 600), 'periwinkle_a': ('periwinkle_plant', ['periwinkle_plant_01_LOD0'], 1500), 'periwinkle_b': ('periwinkle_plant', ['periwinkle_plant_02_LOD0'], 1300), 'weed_a': ('weed_plant_02', ['weed_plant_02_a_LOD0'], 520), 'weed_b': ('weed_plant_02', ['weed_plant_02_b_LOD0'], 420), 'nettle': ('nettle_plant', ['nettle_plant_tall_a_LOD0'], 700), 'dandelion_a': ('dandelion_01', ['dandelion_01_c_LOD0'], 420), 'dandelion_b': ('dandelion_01', ['dandelion_01_d_LOD0'], 360),
+    'gazania_a': ('flower_gazania', ['flower_gazania_h_LOD0'], 1100), 'gazania_b': ('flower_gazania', ['flower_gazania_g_LOD0'], 1000), 'gazania_c': ('flower_gazania', ['flower_gazania_f_LOD0'], 900), 'empodium_a': ('flower_empodium', ['flower_empodium_a_LOD0'], 420), 'empodium_b': ('flower_empodium', ['flower_empodium_b_LOD0'], 420), 'empodium_c': ('flower_empodium', ['flower_empodium_c_LOD0'], 420),
+    # ambientCG
+    'loaf_a': ('3DBread001', None, 260), 'loaf_b': ('3DBread003', None, 260), 'loaf_c': ('3DBread005', None, 260), 'loaf_d': ('3DBread007', None, 260), 'loaf_e': ('3DBread009', None, 260), 'loaf_f': ('3DBread011', None, 260), 'pastry_a': ('3DPastry001', None, 260), 'pastry_b': ('3DPastry002', None, 260), 'pastry_c': ('3DPastry003', None, 260), 'cake_slice': ('3DCake001', None, 260), 'cookie_a': ('3DCookie001', None, 110), 'cookie_b': ('3DCookie002', None, 110), 'apple_b': ('3DApple001', None, 110), 'apple_c': ('3DApple002', None, 110), 'mango': ('3DMango001', None, 110), 'melon': ('3DMelon001', None, 220), 'cucumber': ('3DCucumber001', None, 120), 'pear': ('3DPear001', None, 120),
+}
+GLASS = ('glass', 'lense', 'flap')          # panes: left out, one sees through them
+
+
+def where(folders, model):
+    for f in folders:
+        if os.path.isdir(os.path.join(f, model)): return os.path.join(f, model)
+    raise SystemExit('not there: ' + model)
+
+
+def extract(folders, names):
+    for name in names:
+        try: one(folders, name)
+        except Exception as e: print('ITEM FAILED %s: %s' % (name, str(e)[:300]), flush=True)
+
+
+def one(folders, name):
+        model, parts, near = THINGS[name]; at = where(folders, model); bpy.ops.wm.read_factory_settings(use_empty=True); obj = [f for f in os.listdir(at) if f.endswith('.obj')]
+        if obj: bpy.ops.wm.obj_import(filepath=os.path.join(at, obj[0]))
+        else: bpy.ops.import_scene.gltf(filepath=os.path.join(at, [f for f in os.listdir(at) if f.endswith('.gltf')][0]))
+        obs = [o for o in bpy.data.objects if o.type == 'MESH' and (parts is None or any(o.name.startswith(p) for p in parts if p[0] != '!') and not any(p[0] == '!' and p[1:] in o.name for p in parts))]; g = Geo(); mats = []; mirror = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float); assert obs, (name, [o.name for o in bpy.data.objects][:40])
+        for o in obs:
+            me = o.data; me.calc_loop_triangles(); n = len(me.loop_triangles); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); W = np.array(o.matrix_world); v = (v.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]) @ mirror.T; lo = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get('loops', lo); lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv); pi = np.empty(n, np.int32); me.loop_triangles.foreach_get('polygon_index', pi); mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[lo].astype(float); uv[:, 1] = 1 - uv[:, 1]; ids = []
+            for s in o.material_slots:
+                if s.material.name not in mats: mats.append(s.material.name)
+                ids.append(mats.index(s.material.name))
+            pg = np.array(ids or [0])[mi[pi]]; see = np.array([not mats[i].lower().endswith(GLASS) for i in range(len(mats))] or [True])[pg]; pg = np.repeat(pg, 3).astype(float); tri = np.arange(n * 3).reshape(-1, 3)[see]; tri = tri if np.linalg.det(W[:3, :3]) > 0 else tri[:, ::-1]; g.put(v[lv[lo]], np.tile([0, 1.0, 0], (n * 3, 1)), uv, tri, pg)
+        used = np.unique(g.t); renum = np.full(len(g.p), -1); renum[used] = np.arange(len(used)); q = Geo(); q.put(g.p[used], g.n[used], g.uv[used], renum[g.t], g.page[used]); g = q; lo, hi = g.box(); g.p -= np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]); pics = []          # stands on its foot
+        for m in mats:
+            if obj:
+                f = os.listdir(at); pick = lambda k: next((os.path.join(at, q) for q in f if q.endswith(k + '.jpg')), None); pics.append({'material': m, 'color': pick('_Color'), 'normal': pick('_NormalGL'), 'arm': None, 'ao': pick('_AmbientOcclusion'), 'cut': False}); continue
+            nodes = bpy.data.materials[m].node_tree; b = next(x for x in nodes.nodes if x.type == 'BSDF_PRINCIPLED')
+            def back(s):
+                todo = [l.from_node for l in s.links]
+                while todo:
+                    x = todo.pop(0)
+                    if x.type == 'TEX_IMAGE': return os.path.join(at, 'textures', os.path.basename(bpy.path.abspath(x.image.filepath)))
+                    todo += [l.from_node for i in x.inputs for l in i.links]
+                return None
+            pics.append({'material': m, 'color': back(b.inputs['Base Color']), 'normal': back(b.inputs['Normal']), 'arm': back(b.inputs['Roughness']) or back(b.inputs['Metallic']), 'cut': bool(b.inputs['Alpha'].links) and not m.lower().endswith(GLASS), 'plain': [round(float(x), 3) for x in b.inputs['Base Color'].default_value[:3]]})
+        got = items.keep(name, g, near); json.dump({'model': model, 'pages': pics, 'size': [round(float(x), 3) for x in (hi - lo)], 'tris': got}, open(os.path.join(ITEMS, name + '.json'), 'w')); print('ITEM %-14s %-28s %s tris, %d pages%s, %.2f x %.2f x %.2f' % (name, model, got, len(pics), ' cut' if any(p['cut'] for p in pics) else '', *(hi - lo)), flush=True)
+
+
+if __name__ == '__main__' and '--' in sys.argv:
+    a = sys.argv[sys.argv.index('--') + 1:]
+    if a[0] == 'names': print('NAMES ' + ' '.join(THINGS))
+    elif a[0] == 'extract': cut = a.index('/'); extract(a[1:cut], a[cut + 1:])

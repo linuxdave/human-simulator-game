@@ -1,12 +1,14 @@
 class_name MuseCityAdapter extends Node3D
 ## Actual V17 host integration. No browser, network, or save files opened here.
 var main: Main
+var fun: NibbleFun
 var gen: MuseCityGenerator
 var missions: MuseCityMissions
 var traffic: MuseTraffic
 var people: MuseCrowd
 var host: MuseActorHost
 var helis: Array[MuseHelicopter] = []
+const BOARDS := Vector2(-486.0, -431.6)		# the first of the three on Fountain Square: at its lower end, beside the way that the people take from the crossing
 const MISSION_IDS := {"landing_school":"city_landing", "air_mail":"city_mail", "scavenger":"city_scout"}
 const REWARDS := {"Cap - Rotor Rookie":"hat_city_rotor", "Jacket - Air Mail":"top_city_mail", "Cap - Skyline Scout":"hat_city_scout"}
 const MAIN_PAD := Vector3(52.0, 0.14, -65.0)
@@ -32,7 +34,27 @@ static func register_data() -> void:
 		right[0] = [lerpf(right[0][0], right[1][0], 0.17), lerpf(right[0][1], right[1][1], 0.17)]
 		right.reverse()
 		Data.areas.push_front({"id":"city_bridge","name":"New Nibbling Bridge","shape":"poly","at":left + right})
-		Data.areas.push_front({"id":"muse_city","name":"New Nibbling","shape":"box","at":[-760.0,-690.0,-262.0,-290.0],"top":260.0})
+		Data.areas.push_front({"id":"muse_city","name":"New Nibbling","shape":"poly","at":_around()})
+
+## The outline of the city's area: its coast with its islets and jetties, and some water round them.
+static func _around() -> Array:
+	var plan := MuseCityPlan.read(); var out := PackedVector2Array(); for q: Array in plan.shore: out.append(Vector2(q[0], q[1]))
+	out = _widest(Geometry2D.offset_polygon(MuseSquare.thin(out, 1.0), 16.0))
+	for q: Dictionary in plan.piers: out = _with(out, Vector2(q.at[0], q.at[1]), float(q.r) + 14.0)
+	for q: Array in plan.isles:
+		var mid := Vector2.ZERO; for v: Array in q: mid += Vector2(v[0], v[1]) / q.size()
+		out = _with(out, mid, mid.distance_to(Vector2(q[0][0], q[0][1])) + 22.0)
+	var list := []; for v in MuseSquare.thin(out, 2.0): list.append([v.x, v.y])
+	return list
+static func _with(p: PackedVector2Array, at: Vector2, r: float) -> PackedVector2Array:
+	var c := PackedVector2Array(); for i in 14: c.append(at + Vector2.from_angle(TAU * i / 14.0) * r)
+	return _widest(Geometry2D.merge_polygons(p, c))
+static func _widest(all: Array[PackedVector2Array]) -> PackedVector2Array:
+	var best := PackedVector2Array(); var far := 0.0
+	for p in all:
+		var a := 0.0; for i in p.size(): a += p[i].cross(p[(i + 1) % p.size()])
+		if absf(a) > far: far = absf(a); best = p
+	return best
 
 func setup(m: Main) -> void:
 	main = m
@@ -43,12 +65,14 @@ func setup(m: Main) -> void:
 	for car in traffic.cars: car.said.connect(say)
 	people = MuseCrowd.new(); people.name = "CityCrowd"; add_child(people); people.setup_city(main,gen,traffic)
 	for lift in gen.elevators: lift.said.connect(say)
-	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen)
+	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen);fun=detail.fun
 	# A starter helipad beside the old promenade, reachable by a wide platform from the new bridge.
 	MuseMeshFactory.solid_box(self, Vector3(37.0,0.6,24.0), Vector3(44.0,-0.23,-65.0), MuseMaterialFactory.quay())
 	var pad_holder := Node3D.new(); pad_holder.position = MAIN_PAD; add_child(pad_holder)
 	MuseHelipad.make(pad_holder, Vector3.ZERO, "Old Town")
 	gen.helipads.push_front({"pos":MAIN_PAD + Vector3.UP * 0.3,"name":"Old Town"})
+	MuseCityConfig.landings.clear(); for lift in gen.elevators: MuseCityConfig.landings.append(lift.roof_pos)
+	for pad: Dictionary in gen.helipads: MuseCityConfig.landings.append(pad.pos)
 	host = MuseActorHost.new()
 	host.held_fn = func(a: Object, k: String) -> bool: return (a as Human).held(k)
 	host.pressed_fn = func(a: Object, k: String) -> bool: return (a as Human).pressed(k)
@@ -72,7 +96,7 @@ func setup(m: Main) -> void:
 	# Three physical repeatable mission boards at plaza and old-town starter plane.
 	for i in 3:
 		var key: String = ["landing_school","air_mail","scavenger"][i]
-		var pos := Vector3(-486.0 + 4.0 * i,3.67,-447.0)
+		var pos := Vector3(BOARDS.x + 4.0 * i, MuseCityConfig.WALK_Y + 0.20, BOARDS.y)
 		var board := MuseMissionBoard.new(); board.mission = key; board.owner_city = self; board.position = pos; add_child(board); boards.append(board)
 	var primer := MuseMissionBoard.new(); primer.mission = "landing_school"; primer.owner_city = self; primer.position = Vector3(35.0,0.25,-59.0); add_child(primer); boards.append(primer)
 
@@ -81,21 +105,24 @@ func say(h: Human, line: String) -> void:
 	if main.playing and is_instance_valid(h): main.ui.tell(h.player, line, 4.5)
 
 ## How far a spot is outside the city's edge. Less than nothing: inside.
-static func outside(p: Vector3) -> float:
-	var d := Vector2(absf(p.x - MuseCityConfig.CENTER.x), absf(p.z - MuseCityConfig.CENTER.z)) - MuseCityConfig.SIZE * 0.5
-	return maxf(d.x, d.y) if d.x < 0.0 or d.y < 0.0 else d.length()
+static func outside(p: Vector3) -> float: return -MuseCityConfig.shore(p)
 
-## Where a saved game goes on: at the saved spot, but never over the water, in a lift shaft, or inside something that has been built there since: whole rows of houses stand where there were empty forecourts before 0.22.
+## Where a saved game goes on: at the saved spot, but never over the water, in a lift shaft, or inside something that has been built there since: in 0.24 the whole city was laid out anew, and where a street was may stand a row of houses.
 func safe_start(p: Vector3) -> Vector3:
 	for e in gen.elevators:
-		if absf(p.x - e.lobby_pos.x) < 2.0 and absf(p.z - e.lobby_pos.z) < 1.9: return e._street_exit
-	var space := get_world_3d().direct_space_state; var far := outside(p)
+		var l := e._in(p - e.lobby_pos); if absf(l.x) < 2.0 and absf(l.z) < 1.9: var gate := Vector3.INF if _room(e._street_exit) else _pavement(e._street_exit); return gate if gate != Vector3.INF else e._street_exit
+	var ground := MuseCityConfig.ground(p.x, p.z); if ground > MuseCityConfig.WALK_Y + 0.02: p.y = maxf(p.y, ground)		# where a street was, a hill of the park or a lawn may lie over it now
+	var space := get_world_3d().direct_space_state; var far := outside(p); var low := p.y < ground + 2.2
 	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.7, p + Vector3.DOWN * 3.0, 1))
+	if not r.is_empty() and DressPark.water(p.x, p.z) > 0.1 and r.position.y < float(DressPark.plan().water) + 0.45: var dry := _pavement(p); if dry != Vector3.INF: return dry		# or its pond
 	if not r.is_empty() and r.position.y > MuseCityConfig.SEA_LEVEL - 0.4:
-		var at := Vector3(p.x, maxf(p.y, r.position.y), p.z)
-		if far > 0.0: return at
-		for q: Vector3 in [at, r.position]: if _room(q) and not _walled_in(q): return q
-		var l := _in_block(p); var next := _pavement(p) if absf(l.x) < MuseCityPlan.HALF.x and absf(l.z) < MuseCityPlan.HALF.y else Vector3.INF; if next != Vector3.INF: return next
+		var at := Vector3(p.x, r.position.y if p.y - r.position.y > 0.45 else maxf(p.y, r.position.y), p.z)
+		if far > 40.0: return at
+		if far > 0.0:		# the bridges, the jetties and the beach; or the promenade was wider once, and there are only stones in the water now
+			var sand := Quay.sand(p.x, p.z) > at.y - 0.3; var next := _pavement(p) if not _room(at + Vector3.UP * (0.25 if sand else 0.0)) or (p.y > 2.6 and at.y < 2.6 and not sand) else Vector3.INF; return next if next != Vector3.INF else at
+		if not MuseCityConfig.landing(at) if not low else MuseCityConfig.wall(p) > 0.3: var next := _pavement(p); if next != Vector3.INF: return next		# in a yard behind the houses, or in one of them; or on somebody's roof
+		for q: Vector3 in [at, r.position]: if _room(q): return q
+		if low: var next := _pavement(p); if next != Vector3.INF: return next
 		for ring: float in [1.5, 3.0, 5.0, 8.0]:
 			for i in 12:
 				var q := at + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * ring
@@ -103,35 +130,11 @@ func safe_start(p: Vector3) -> Vector3:
 				if not g.is_empty() and g.normal.y > 0.8 and outside(g.position) < -1.0 and _room(g.position): return g.position
 	elif far > 60.0: return p if main.world.bed(p) > MuseCityConfig.SEA_LEVEL - 1.0 else main._on_ground(Main.START_AT.x, Main.START_AT.z)
 	var below := _pavement(p) if far < -6.0 and p.y > 0.0 else Vector3.INF		# up in the air, where there was a roof or a ledge
-	return below if below != Vector3.INF else Quay.nearest(p).top
+	if below != Vector3.INF: return below
+	var top: Vector3 = Quay.nearest(p).top; below = Vector3.INF if _room(top) else _pavement(top); return below if below != Vector3.INF else top
 
-static func _block_at(p: Vector3) -> Vector2i: var c := MuseCityConfig.CENTER; return Vector2i(clampi(floori((p.x - c.x) / 60.0), MuseCityPlan.LOW, 3), clampi(floori((p.z - c.z) / 50.0), MuseCityPlan.LOW, 3))
-static func _in_block(p: Vector3) -> Vector3: return p - MuseCrowd.middle_of(_block_at(p))
-
-## The nearest free spot on the pavements round that block.
-func _pavement(p: Vector3) -> Vector3:
-	var b := _block_at(p); var l := _in_block(p); var space := get_world_3d().direct_space_state; var best := Vector3.INF; var near := INF
-	for side in 4:
-		var long := MuseCrowd.half(side); var x := clampf((MuseCityPlan.stand(side, 0.0).affine_inverse() * l).x, -long, long)
-		for step: float in [0.0, 1.5, -1.5, 3.0, -3.0, 5.0, -5.0, 8.0, -8.0]:
-			if absf(x + step) > long + 1.0: continue
-			var q := MuseCrowd.spot(b, side, x + step, 2.0); var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP, q + Vector3.DOWN, 1)); if g.is_empty() or not _room(g.position): continue
-			var d := Vector2(q.x - p.x, q.z - p.z).length(); if d < near: near = d; best = g.position
-			break
-	return best
-
-## Down between the houses of a block, with no straight way out to one of its pavements?
-func _walled_in(p: Vector3) -> bool:
-	var l := _in_block(p); if absf(l.x) > MuseCityPlan.LINE.x or absf(l.z) > MuseCityPlan.LINE.y or p.y > MuseBlock.STREET + 2.2: return false
-	if MuseCityPlan.bare(_block_at(p)): return false
-	var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.4; q.shape = c; q.collision_mask = 1; q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
-	for side in 4:
-		var at := MuseCityPlan.stand(side, 0.0).affine_inverse() * l; q.motion = MuseCityPlan.turned(side) * Vector3(0, 0, 1.4 - at.z); if get_world_3d().direct_space_state.cast_motion(q)[0] > 0.97: return false
-	return true
-
-func _room(p: Vector3) -> bool:
-	var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.5; q.shape = c; q.transform = Transform3D(Basis(), p + Vector3.UP * 0.86); q.collision_mask = 1
-	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+func _pavement(p: Vector3) -> Vector3: return MuseCrowd.spot(p, get_world_3d().direct_space_state)
+func _room(p: Vector3) -> bool: return MuseCrowd.fits(p, get_world_3d().direct_space_state)
 
 func _help_swimmers(dt: float) -> void:
 	for h in Human.all:

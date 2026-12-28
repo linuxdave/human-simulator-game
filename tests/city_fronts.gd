@@ -11,6 +11,7 @@ const SPOT := 0.0060				# and this much of it, in square metres, is enough to be
 var total := 0
 var bad := 0
 var jobs: Array[Dictionary] = []
+var rooms := {}						# the walls and things of each room behind an open front
 var kits: Array[Dictionary] = []
 
 
@@ -18,29 +19,36 @@ func check(ok: bool, what: String, detail: Variant = "") -> void: total += 1; ba
 
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args(); var most := int(args[args.find("--show") + 1]) if args.has("--show") else 12; var seen := {}; var turns := {}; var houses := 0; var made: Array[MuseBlock] = []; var city := MuseCityGenerator.new(); var rng := RandomNumberGenerator.new(); rng.seed = MuseCityGenerator.SEED
-	for b: Dictionary in MuseCityPlan.blocks(rng, city._district_at):
+	var args := OS.get_cmdline_user_args(); var most := int(args[args.find("--show") + 1]) if args.has("--show") else 12; var seen := {}; var turns := {}; var houses := 0; var made: Array[MuseBlock] = []
+	for b: Dictionary in MuseCityPlan.plots():
 		var m := MuseBlock.make(b, turns)
 		for f in m.fronts():
 			houses += 1
 			for key: Array in [f.shop, f.upper]:
 				for far: bool in [false, true]:
 					var k := key.duplicate(); if k[0] == "shop": k[5] = ""		# cloth hides nothing that ought to be there
-					k.append(far); if seen.has(k): continue
-					seen[k] = true; jobs.append({ "key": k, "far": far, "holes": [], "looks": 0 })
+					k.append(far); var room: String = f.house.get("inside", "") if k[0] == "shop" and not far else ""; if room != "": k.append(room)		# a shop one can walk into stands open, and what one sees in there is its room
+					if seen.has(k): continue
+					if room != "" and not rooms.has(room): rooms[room] = (load("res://assets/city_dress/pieces/%s.res" % room) as Mesh).get_faces()
+					seen[k] = true; jobs.append({ "key": k, "far": far, "holes": [], "looks": 0, "room": room, "slim": f.w / float(f.house.fronts[0].real) })
 		made.append(m)
-	for b: Dictionary in MuseCityPlan.open_plots(): made.append(MuseBlock.make(b, turns))
-	city.free(); MuseBlock.stock(made)
+	MuseBlock.stock(made)
+	# One of each kind here first: in Godot 4.8 two threads that run the same line for the very first time can crash there, if the types in it are not declared.
+	var kinds := {}
+	for i in jobs.size():
+		var kind := [jobs[i].key[0], jobs[i].key[1], jobs[i].far]
+		if not kinds.has(kind): kinds[kind] = true; _look(i); jobs[i].looks = 0; jobs[i].holes = []
 	var job := WorkerThreadPool.add_group_task(_look, jobs.size(), -1, true, "fronts"); while not WorkerThreadPool.is_group_task_completed(job): await get_tree().process_frame
 	WorkerThreadPool.wait_for_group_task_completion(job); var looks := 0; for j in jobs: looks += j.looks
-	print("CITY_FRONTS fronts %d, kinds %d, looks %d" % [houses, jobs.size(), looks]); check(jobs.size() > 100 and looks > 100000, "there is something to look at", jobs.size())
+	print("CITY_FRONTS fronts %d, kinds %d, looks %d, %d rooms" % [houses, jobs.size(), looks, rooms.size()]); check(jobs.size() > 100 and looks > 100000, "there is something to look at", jobs.size())
 	for far: bool in [false, true]:
 		for sort: String in ["shop", "upper"]:
 			var all := jobs.filter(func(j: Dictionary) -> bool: return j.far == far and j.key[0] == sort); var open := all.filter(func(j: Dictionary) -> bool: return not j.holes.is_empty()); open.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.holes.size() > q.holes.size())
 			check(open.is_empty(), "%s, %s: nobody sees through any of the %d" % [{ "shop": "ground floors", "upper": "upper floors" }[sort], "from far off" if far else "near by", all.size()], "" if open.is_empty() else "%d open, " % open.size() + str(open.slice(0, most).map(func(j: Dictionary) -> String: return "%s: %d at %s" % [j.key, j.holes.size(), j.holes[j.holes.size() / 2]])))
 	for k: Array in MuseBlock._store: kits.append({ "name": str(k), "kit": MuseBlock._store[k].kit, "at": [] })
 	for m in made:
-		for part: String in ["ground", "things", "tower", "goods"]: if m.get(part): kits.append({ "name": "%s of %s" % [part, m.plan.id], "kit": m.get(part), "at": [] })
+		for part: String in ["ground", "small", "plain", "tower", "goods"]: if m.get(part): kits.append({ "name": "%s of %s" % [part, m.plan.id], "kit": m.get(part), "at": [] })
+	for i in 12: _double(i * (kits.size() - 1) / 11); kits[i * (kits.size() - 1) / 11].at = []
 	job = WorkerThreadPool.add_group_task(_double, kits.size(), -1, true, "surfaces"); while not WorkerThreadPool.is_group_task_completed(job): await get_tree().process_frame
 	WorkerThreadPool.wait_for_group_task_completion(job); var twice := kits.filter(func(k: Dictionary) -> bool: return not k.at.is_empty()); twice.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.at.size() > q.at.size())
 	for k in twice.slice(0, most): k.at.sort_custom(func(p: Array, q: Array) -> bool: return p[0] > q[0]); print("CITY_FRONTS twice | %s | %d | %s" % [k.name, k.at.size(), str(k.at.slice(0, 5 if most < 100 else 400))])
@@ -53,6 +61,7 @@ func _ready() -> void:
 func _look(i: int) -> void:
 	var j := jobs[i]; var k: Array = j.key; var shop: bool = k[0] == "shop"; var kit := MuseShops.lay(k[1], k[2], k[3], k[4], "", j.far) if shop else MuseFronts.lay(k[1], k[2], k[3], k[4], j.far)
 	var faces := PackedVector3Array(); for q in kit.idx: faces.append(kit.v[q])
+	if j.room != "": for q: Vector3 in rooms[j.room]: faces.append(Vector3(q.x * j.slim, q.y, q.z))
 	var body := TriangleMesh.new(); body.create_from_faces(faces); var w: float = k[2]; var low := 0.10 if shop else MuseFronts.HALL + 0.10; var high: float = MuseFronts.HALL - 0.10 if shop else MuseFronts.HALL + MuseFronts.DESIGNS[k[1]].fh * k[3] - 0.10
 	var x := -w * 0.5 + 0.06
 	while x < w * 0.5 - 0.05:

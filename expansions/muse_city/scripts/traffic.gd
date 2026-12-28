@@ -1,16 +1,12 @@
 class_name MuseTraffic extends Node3D
-## Roads are generated at CENTER+60*i (north/south) and CENTER+50*i (east/west).
-## Six lanes go round the city, one inside the other: three circles, each in both directions. They drive on the right, and no lane ever crosses another.
+## One lane goes round every block, and one the other way round outside them all (tools/city_dress/survey.py): they drive on the right, and no lane ever crosses another.
 ## Whoever is near a player is a car with a body that looks and brakes for itself; the others only glide along their lane. How many there are does not change.
 var cars: Array[MuseRoadCar]=[]
 var lanes: Array[Lane]=[]
 var kerb: MuseKerb
-const LANE := 2.7
-const RADIUS := 4.0
-const WIDE := 8.0				# the bend on the outer side
-const ROAD_Y := MuseCityConfig.DECK_Y+0.32
-const BAY := 13.7				# a parked car stands so far from the middle of its block: behind the pavement, in front of the tower
-const LANES := [[3,false,7],[1,false,7],[2,false,11],[3,true,13],[2,true,11],[1,true,7]]		# which circle, the other way round, how many cars
+const ROAD_Y := MuseCityConfig.STREET_Y+0.01
+const MANY := 70				# so many cars go round, each lane according to its length
+const NOBODY := 200.0			# a lane shorter than this has one car at most
 const NEAR := 70.0				# from here on a car drives with its body
 var _held := {}					# crossings with somebody on them -> until when
 var _since := {}					# -> since when without a break
@@ -29,18 +25,15 @@ class Lane extends RefCounted:
 	var cars: Array[MuseRoadCar]=[]
 	var going: Array[MuseRoadCar]=[]		# those of them that nobody has taken, one behind the other
 	var changed := true
-	func _init(p:PackedVector2Array)->void:
+	func _init(p:PackedVector2Array,waits:Array=[])->void:
 		points=p
 		for i in p.size():total+=p[i].distance_to(p[(i+1)%p.size()]);sums.append(total)
-		var was:=MuseTraffic.crossing(at(-0.25))
-		for i in int(total*4.0):
-			var c:=MuseTraffic.crossing(at(i*0.25))
-			if c>=0 and c!=was:stops.append(i*0.25-3.0);which.append(c)
-			was=c
+		for q:Array in waits:stops.append(q[0]);which.append(int(q[1]))
 	func at(d:float)->Vector2:
 		d=fposmod(d,total);var i:=mini(sums.bsearch(d),points.size()-1);var from:=sums[i-1] if i>0 else 0.0
 		return points[i].lerp(points[(i+1)%points.size()],(d-from)/maxf(sums[i]-from,0.001))
 	func stop_after(d:float)->Vector2:		# how far it is to the next crossing, and which one that is
+		if stops.is_empty():return Vector2(INF,-1)
 		var i:=stops.bsearch(d)
 		return Vector2(stops[i]-d,which[i]) if i<stops.size() else Vector2(stops[0]+total-d,which[0])
 	func measure()->void:
@@ -50,52 +43,37 @@ class Lane extends RefCounted:
 		for i in n:going[i].ahead=INF if n<2 else fposmod(going[(i+1)%n].distance_along-going[i].distance_along,total)
 
 
-static func lane_loop(x0:float,x1:float,z0:float,z1:float,back:=false)->PackedVector2Array:
-	var points:=PackedVector2Array();var out:=-LANE if back else LANE;var r:=WIDE if back else RADIUS
-	var lo:=Vector2(x0+out,z0+out);var hi:=Vector2(x1-out,z1-out)
-	for corner in 4:
-		var center:Vector2=[Vector2(hi.x-r,lo.y+r),Vector2(hi.x-r,hi.y-r),Vector2(lo.x+r,hi.y-r),Vector2(lo.x+r,lo.y+r)][corner]
-		var a:float=-PI/2.0+corner*PI/2.0
-		for j in 9:
-			var t:=a+float(j)/8.0*PI/2.0
-			points.append(center+Vector2(cos(t),sin(t))*r)
-	if back:points.reverse()
-	return points
-static func on_road(p:Vector3,margin:=0.0)->bool:
-	var c:=MuseCityConfig.CENTER
-	if not MuseCityConfig.in_bounds(p,margin):return false
-	for i in range(-3,4):
-		if absf(p.x-(c.x+i*60.0))<=7.0-margin and absf(p.z-c.z)<MuseCityConfig.SIZE.y/2.0-8.0-margin:return true
-		if absf(p.z-(c.z+i*50.0))<=6.0-margin and absf(p.x-c.x)<MuseCityConfig.SIZE.x/2.0-8.0-margin:return true
-	return false
+## On the asphalt, and so far from its kerb.
+static func on_road(p:Vector3,margin:=0.0)->bool:return MuseCityConfig.kerb(p)<=-margin and MuseCityConfig.in_bounds(p,margin)
 
-## Which crossing this is, or -1: the stripes that are painted on the road (shaders/city_street.gdshader), four at every junction.
+
+## Which crossing this is, or -1: the stripes that are painted on the road (shaders/city_ground.gdshader), as they are numbered on the plan.
+static var _stripes := {}			# 16 m of city -> the crossings near there: number, middle, along the road, half the road
 static func crossing(p:Vector2,more:=0.0)->int:
-	var o:=p-Vector2(MuseCityConfig.CENTER.x,MuseCityConfig.CENTER.z);var i:=roundi(o.x/60.0);var j:=roundi(o.y/50.0)
-	if absi(i)>3 or absi(j)>3:return -1
-	var q:=o-Vector2(i*60.0,j*50.0);var arm:=-1
-	if absf(q.x)<7.0+more and absf(q.y)>6.6-more and absf(q.y)<9.7+more:arm=0 if q.y<0.0 else 2
-	elif absf(q.y)<6.0+more and absf(q.x)>7.6-more and absf(q.x)<10.7+more:arm=3 if q.x<0.0 else 1
-	return -1 if arm<0 else ((i+3)*7+j+3)*4+arm
+	if _stripes.is_empty():
+		var z:Array=MuseCityPlan.read().zebras
+		for i in z.size():
+			var at:=Vector2(z[i].at[0],z[i].at[1]);var yaw:float=z[i].yaw;var q:=[i,at,Vector2(cos(yaw),-sin(yaw)),float(z[i].half)];var c:=_cell(at)
+			for x in range(-1,2):for y in range(-1,2):(_stripes.get_or_add(c+Vector2i(x,y),[]) as Array).append(q)
+	for q:Array in _stripes.get(_cell(p),[]):
+		var o:Vector2=p-q[1];var along:Vector2=q[2];if absf(o.dot(along))<STRIPES+more and absf(o.dot(Vector2(-along.y,along.x)))<q[3]+more:return q[0]
+	return -1
+const STRIPES := 1.55			# half as long as they are, along the road
+static func _cell(p:Vector2)->Vector2i:return Vector2i(floori(p.x/16.0),floori(p.y/16.0))
 
 
 func _ready()->void:
-	var c:=MuseCityConfig.CENTER;var n:=0
-	for q:Array in LANES:
-		var lane:=Lane.new(lane_loop(c.x-q[0]*60.0,c.x+q[0]*60.0,c.z-q[0]*50.0,c.z+q[0]*50.0,q[1]));lanes.append(lane)
-		for j:int in q[2]:
-			var car:=MuseRoadCar.new()
-			car.cruise=7.0+float(j%3)*0.35;car.traffic=self
-			car.setup(Vector3(c.x,ROAD_Y,c.z),0.0,MuseCars.pick(n+100,false),lane,float(j)/q[2]);n+=1
+	var n:=0;var ways:Array=MuseCityPlan.read().lanes;var all:=0.0;var made:Array[Lane]=[]
+	for q:Dictionary in ways:
+		var p:=PackedVector2Array();for v:Array in q.line:p.append(Vector2(v[0],v[1]))
+		var lane:=Lane.new(p,q.stops);made.append(lane);all+=lane.total
+	for lane in made:
+		lanes.append(lane);var some:=maxi(1,roundi(MANY*lane.total/all)) if lane.total>NOBODY else 1
+		for j in some:
+			var car:=MuseRoadCar.new();car.cruise=7.0+float(j%3)*0.35;car.traffic=self
+			car.setup(Vector3(0,ROAD_Y,0),0.0,MuseCars.pick(n+100,false),lane,float(j)/some+fposmod(n*0.37,0.4)/some);n+=1
 			add_child(car);cars.append(car);lane.cars.append(car)
 		lane.measure()
-	# Ten of them stand in a gap between the houses, behind the pavement, with the nose to the road.
-	for j in 10:
-		var x:=c.x-150.0+(j%5)*60.0
-		var road_z:=c.z+(1.0 if j<5 else -1.0)*50.0
-		# The walk-in Skyglass lobby occupies this first-row plot: use the next clear block.
-		if j==4:road_z=c.z+100.0
-		var car:=MuseRoadCar.new();car.traffic=self;car.setup(Vector3(x,MuseBlock.STREET+0.04,road_z+25.0-BAY),0.0,MuseCars.pick(j+40));add_child(car);cars.append(car)
 	kerb=MuseKerb.new();kerb.name="Kerb";kerb.traffic=self;add_child(kerb)
 
 
@@ -146,6 +124,6 @@ func may_cross(which:int)->bool:
 		for car in lane.going:
 			var d:=fposmod(q[1]-car.distance_along,lane.total)
 			if d>lane.total-8.6 or (car.speed>0.6 and d<car.speed*car.speed/7.0+1.2):return false
-	var j:=which/4;var arm:=which%4;var c:=MuseCityConfig.CENTER;var at:=Vector3(c.x+(j/7-3)*60.0+[0.0,9.15,0.0,-9.15][arm],ROAD_Y,c.z+(j%7-3)*50.0+[-8.15,0.0,8.15,0.0][arm])
+	var z:Dictionary=MuseCityPlan.read().zebras[which];var at:=Vector3(z.at[0],ROAD_Y,z.at[1])
 	for car in cars:if car.driver and absf(car.speed)>1.5 and car.global_position.distance_to(at)<10.0+absf(car.speed):return false
 	return true

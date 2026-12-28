@@ -80,7 +80,8 @@ func strips() -> void:
 			for now_: Array in [[["HERE", c]], [["COMING", c], [str(m), c], ["m", c, 0.2]], [["GONE DOWN" if roof else "GONE UP", c]]]: all.lift.append([[["LIFT", c], ["down" if roof else "up", c, 0.4], ["STREET" if roof else "ROOF", c, 0.4]], now_])
 			all.cabin.append([[["up" if roof else "down", c], ["ROOF" if roof else "STREET", c, 0.4], [str(m), c], ["m", c, 0.2]]])
 	for k: String in ["school", "letters", "skyline"]: all[k] = [[[["Press the button to start", c]]], [[["Done! Play it again?", c]]], [stars.call(0, 3, 6)], [stars.call(0, 6, 6) + stars.call(1, 0, 6)]]
-	for job: String in DumpJobs.NEED: var n: int = DumpJobs.NEED[job]; all["job_" + job] = [DumpJobs.rows(job, [-1, -1], false), DumpJobs.rows(job, [-1, -1], true), DumpJobs.rows(job, [3, -1], false), DumpJobs.rows(job, [-1, 0], true), DumpJobs.rows(job, [n, 2], false)]
+	for need: Dictionary in [DumpJobs.NEED, NibbleJobs.NEED]:		# those on the dump and those in New Nibbling
+		for job: String in need: var n: int = need[job]; all["job_" + job] = [DumpJobs.rows_for(n, [-1, -1], false), DumpJobs.rows_for(n, [-1, -1], true), DumpJobs.rows_for(n, [3, -1], false), DumpJobs.rows_for(n, [-1, 0], true), DumpJobs.rows_for(n, [n, 2], false)]
 	all["dump_scale"] = [[[["0", c]]], [[["62", c]]], [[["1302", c]]], [[["88888", c]]]]
 	for k: String in ["houses", "regatta", "post"]: all[k] = [[[["Take the parcels!" if k == "post" else "Go through the ring!", c]]]]; for t: float in [7.1, 43.2, 111.1, 888.8]: all[k].append([[["BEST", c], ["%.1f" % t, c], ["s", c, 0.2]]])
 	all["shove"] = [[[["Stand in the ring, both of you.", c]]], [[["It takes two. Press 2.", c]]], [[["BLUE WINS!", c]]], [[["ORANGE WINS!", c]]], [[["BLUE", c], ["3", c], [":", c, 0.3], ["2", c, 0.3], ["ORANGE", c]]]]
@@ -151,6 +152,9 @@ func stand(boards: Array[MeshInstance3D]) -> void:
 			"stake": var base := self_.global_position; var y: float = ground.call(base + self_.global_basis.x * 0.3); if absf(y - base.y) > 0.3: loose.append("%s: ground %.2f, stake %.2f" % [name_, y, base.y])
 			"legs": var base := self_.global_position; for x: float in [-0.7, 0.7]: for z: float in [-0.5, 0.5]: var y: float = ground.call(self_.global_transform * Vector3(x, 0, z)); if absf(y - base.y) > 0.06: loose.append("%s: ground %.2f, legs %.2f" % [name_, y, base.y])
 			"arm": var p := self_.global_transform; var t := near((p * AABB(Vector3(-0.3, -0.4, -0.4), Vector3(0.6, 0.8, 0.5))).grow(0.1), self_); if hit(t, p * Vector3(0, -0.06, 0.05), p * Vector3(0, -0.06, -0.12)) > 0.12: loose.append("%s: no wall behind the arm" % name_)
+			"post":		# one iron post at the kerb, the board beside it over the pavement
+				var base := self_.global_position; var y: float = ground.call(base + self_.global_basis.z * 0.2); if absf(y - base.y) > 0.15: loose.append("%s: ground %.2f, post %.2f" % [name_, y, base.y])
+				for x: float in [-0.5, 0.0, 0.5]: var room: float = at.origin.y - s.y * 0.5 - float(ground.call(at * Vector3(x, 0, 0.35))); if room < 2.3: high.append("%s: %.2f m" % [name_, room])
 			"edge": var t := near((at * AABB(Vector3(-s.x, -s.y, -0.4) * 0.5, Vector3(s.x, s.y, 0.4))).grow(0.2), b); if hit(t, at * Vector3(0.6, -s.y * 0.5 + 0.03, 0), at * Vector3(0.6, -s.y * 0.5 - 0.06, 0)) > 0.08: loose.append("%s: nothing below it" % name_)
 			"ceiling": var t := near((at * AABB(Vector3(-s.x, -s.y, -0.4) * 0.5, Vector3(s.x, s.y, 0.4))).grow(0.2), b); if hit(t, at * Vector3(0.3, s.y * 0.5 - 0.03, 0), at * Vector3(0.3, s.y * 0.5 + 0.06, 0)) > 0.08: loose.append("%s: does not reach the ceiling" % name_)
 			"air": if not String(id) == "star": loose.append("%s: hangs in the air" % name_)
@@ -169,7 +173,7 @@ func stand(boards: Array[MeshInstance3D]) -> void:
 					if many_: by.append("%s x%d %s" % [String(main.get_path_to(g)).right(46), many_, g.mesh.surface_get_material(0).resource_name if g.mesh.surface_get_material(0) else ""])
 				hidden.append("%s%s: %.1f %% of the letters, %.1f %% at a slant %s; by: %s" % [name_, "" if side > 0.0 else " (back)", shut.x * 100.0, slant.x * 100.0, which, by.slice(0, 5)])
 		for o in boards:		# and no two in each other
-			if o == b or o.global_position.distance_to(at.origin) > (s.length() + Signs.size(o.get_meta("sign")).length()) * 0.5 + 0.1: continue
+			if o == b or held == "post" and own(o) == self_ or o.global_position.distance_to(at.origin) > (s.length() + Signs.size(o.get_meta("sign")).length()) * 0.5 + 0.1: continue
 			var inv := o.global_transform.affine_inverse(); var z := Signs.size(o.get_meta("sign")); for i in 13: for j in 7: var p := inv * (at * Vector3((i / 12.0 - 0.5) * s.x, (j / 6.0 - 0.5) * s.y, 0)); if absf(p.x) < z.x * 0.5 and absf(p.y) < z.y * 0.5 and absf(p.z) < 0.09: into.append("%s in %s" % [name_, o.get_meta("sign")]); break
 		if arg("--list", "") != "": say("board", "%s | %s | %s" % [name_, held, b.get_meta("text", "")])
 		if held in ["wall", "arm"] and id != "cabin": var y: float = at.origin.y - s.y * 0.5 - float(ground.call(at.origin + (at.basis.z if held == "wall" else -at.basis.x) * (2.6 if at.origin.y < 100.0 else 0.9))); if y < (1.0 if id in ["captain", "lost"] else 2.3): high.append("%s: %.2f m" % [name_, y])

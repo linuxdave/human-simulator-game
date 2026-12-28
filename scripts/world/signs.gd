@@ -21,6 +21,10 @@ const ALL := {
 	"job_feed": { "size": [2.6, 1.24], "look": "board", "title": "FEED THE MUNCHER", "lines": [["Throw 10 poops into the orange mouth.", 0.5], ["Pull the lever for a fresh one.", 0.42]], "icon": "dookie", "strip": [0.0, -0.43, 2.36, 0.24] },
 	"job_sort": { "size": [2.6, 1.24], "look": "board", "title": "SORT IT OUT", "lines": [["Throw 8 things into the right skip.", 0.5], ["Each skip has a picture of what it eats.", 0.42]], "icon": "sort", "strip": [0.0, -0.43, 2.36, 0.24] },
 	"job_plunge": { "size": [2.6, 1.24], "look": "board", "title": "GOLDEN PLUNGERS", "lines": [["Find 7 golden plungers on the dump.", 0.5], ["One is very high up. One is very wet.", 0.42]], "icon": "plunger", "strip": [0.0, -0.43, 2.36, 0.24] },
+	"job_tales": { "size": [2.6, 1.24], "look": "board", "title": "ALLEY TALES", "lines": [["Find 12 little stories in the alleys.", 0.5], ["Look behind the bins and under the stairs.", 0.42]], "icon": "tale", "strip": [0.0, -0.43, 2.36, 0.24] },
+	"job_bells": { "size": [2.6, 1.24], "look": "board", "title": "DOORBELL DASH", "lines": [["Ring 10 different doorbells.", 0.5], ["You have 90 seconds. Then run.", 0.42]], "icon": "bell", "strip": [0.0, -0.43, 2.36, 0.24] },
+	"job_ducks": { "size": [2.6, 1.24], "look": "board", "title": "DUCK RESCUE", "lines": [["Throw 8 lost rubber ducks into the pond.", 0.5], ["They have walked. They do not know how.", 0.42]], "icon": "duck", "strip": [0.0, -0.43, 2.36, 0.24] },
+	"job_cheese": { "size": [2.6, 1.24], "look": "board", "title": "CHEESE ROLL", "lines": [["Catch 8 cheeses that roll down the hill.", 0.5], ["Pull the lever. Then look behind you.", 0.42]], "icon": "cheese", "strip": [0.0, -0.43, 2.36, 0.24] },
 	"to_top": { "size": [1.50, 0.34], "look": "wood", "shape": "right", "lines": [["TO THE TOP", 1.0]], "ground": "e8e2d2", "ink": "5a3216", "dots": 512 },
 	"to_works": { "size": [1.90, 0.34], "look": "wood", "shape": "right", "lines": [["NUMBER TWO WORKS", 1.0]], "ground": "5a3216", "ink": "ffe9b0", "dots": 512 },
 	"to_hall": { "size": [1.60, 0.34], "look": "wood", "shape": "left", "lines": [["SORTING HALL", 1.0]], "ground": "1f4f6b", "ink": "fff4d6", "dots": 512 },
@@ -59,14 +63,25 @@ const ALL := {
 	"bakery_round": { "size": [0.96, 0.96], "look": "round", "icon": "bread", "ground": "7c3a20", "ink": "fff1d0", "trim": "f5c977" },
 	"mail_round": { "size": [0.96, 0.96], "look": "round", "icon": "wings", "ground": "1c3f7c", "ink": "ffffff", "trim": "e2574c" },
 	"market_round": { "size": [0.96, 0.96], "look": "round", "icon": "apple", "ground": "28643a", "ink": "fff1d0", "trim": "ffd76a" },
-	"quarter": { "size": [2.9, 1.0], "look": "enamel", "lines": [["SKYGLASS", 0.5], ["QUARTER", 0.5]], "icon": "towers" },
-	"harbour": { "size": [2.9, 1.0], "look": "enamel", "lines": [["HARBOUR", 0.7]], "icon": "anchor" },
-	"university": { "size": [2.9, 1.0], "look": "enamel", "lines": [["UNIVERSITY", 0.7]], "icon": "book" },
-	"arts": { "size": [2.9, 1.0], "look": "enamel", "lines": [["ARTS", 0.5], ["DISTRICT", 0.5]], "icon": "palette" },
-	"old_market": { "size": [2.9, 1.0], "look": "enamel", "lines": [["OLD", 0.5], ["MARKET", 0.5]], "icon": "basket" },
 	"bridge": { "size": [2.9, 1.0], "look": "enamel", "lines": [["NEW NIBBLING", 0.5], ["BRIDGE", 0.5]], "icon": "bridge" },
 	"muse_city": { "size": [5.6, 2.0], "look": "enamel", "lines": [["NEW NIBBLING", 0.9]], "icon": "skyline", "over": true, "dots": 260 },
-	"bus": { "size": [3.2, 0.5], "look": "enamel", "lines": [["NEW NIBBLING LOOP", 0.8]], "icon": "bus", "before": "BUS" },
+	# where one quarter ends and the next begins: a plate on an arm, hello on its face, goodbye on its back
+	"hi_harbour": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["HARBOUR", 0.40], ["Smells like adventure.", 0.20], ["And fish.", 0.20]], "icon": "anchor", "ground": "11476e" },
+	"bye_harbour": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, HARBOUR!", 0.40], ["Please check your", 0.20], ["pockets for fish.", 0.20]], "icon": "anchor", "ground": "11476e" },
+	"hi_market": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["MARKET", 0.40], ["Loud. Tasty.", 0.20], ["Slightly sticky.", 0.20]], "icon": "basket", "ground": "96480e" },
+	"bye_market": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, MARKET!", 0.40], ["You smell of cheese", 0.20], ["now. Well done.", 0.20]], "icon": "basket", "ground": "96480e" },
+	"hi_arts": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["ARTS QUARTER", 0.40], ["Careful. That wall", 0.20], ["is still wet.", 0.20]], "icon": "palette", "ground": "74285a" },
+	"bye_arts": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, ARTS!", 0.40], ["That was not art.", 0.20], ["That was a bin.", 0.20]], "icon": "palette", "ground": "74285a" },
+	"hi_university": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["UNIVERSITY", 0.40], ["Quiet, please.", 0.20], ["We are napping.", 0.20]], "icon": "book", "ground": "1d5638" },
+	"bye_university": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, UNIVERSITY!", 0.40], ["You are now four", 0.20], ["percent cleverer.", 0.20]], "icon": "book", "ground": "1d5638" },
+	"hi_garden": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["THE GARDENS", 0.40], ["Gnomes have", 0.20], ["right of way.", 0.20]], "icon": "flower", "ground": "3c6420" },
+	"bye_garden": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, GARDENS!", 0.40], ["The gnomes have", 0.20], ["counted you.", 0.20]], "icon": "flower", "ground": "3c6420" },
+	"hi_skyglass": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["SKYGLASS", 0.40], ["Please do not lick", 0.20], ["the windows.", 0.20]], "icon": "towers", "ground": "165e76" },
+	"bye_skyglass": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, SKYGLASS!", 0.40], ["You may stop", 0.20], ["looking up now.", 0.20]], "icon": "towers", "ground": "165e76" },
+	"hi_midtown": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["MIDTOWN", 0.40], ["Not up. Not down.", 0.20], ["Just hungry.", 0.20]], "icon": "slice", "ground": "9c301e" },
+	"bye_midtown": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, MIDTOWN!", 0.40], ["Was that the middle?", 0.20], ["Nobody knows.", 0.20]], "icon": "slice", "ground": "9c301e" },
+	"hi_downtown": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["DOWNTOWN", 0.40], ["Mind the gravity.", 0.20], ["It pulls.", 0.20]], "icon": "hat", "ground": "3b3058" },
+	"bye_downtown": { "size": [1.40, 1.30], "look": "enamel", "stack": 0.40, "lines": [["BYE, DOWNTOWN!", 0.40], ["Your hat was", 0.20], ["very good.", 0.20]], "icon": "hat", "ground": "3b3058" },
 	"lobby": { "size": [4.4, 0.76], "look": "shop", "lines": [["SKYGLASS LOBBY", 0.8]], "icon": "towers", "ground": "163c58", "ink": "ffffff", "trim": "8fd0ea" },
 	"lift_way": { "size": [3.0, 0.66], "look": "enamel", "lines": [["LIFT OUTSIDE", 0.8]], "icon": "lift", "after": "left" },
 	"lift": { "size": [3.12, 0.60], "look": "screen", "icon": "lift", "strip": [0.28, 0.0, 2.42, 0.50] },
@@ -204,6 +219,16 @@ static func on_posts(parent: Node3D, id: String, at: Vector3, turn: float, low: 
 		for y: float in [low + s.y * 0.2, low + s.y * 0.8]: _box(n, Vector3(r * 2.0 + 0.05, 0.05, r * 2.0 + 0.02), "iron", Vector3(side * (x - 0.012), y, 0), 70.0)		# the clamps
 		var c := CylinderShape3D.new(); c.radius = r + 0.01; c.height = top + foot; _solid(n, c, Transform3D(Basis(), mid))
 	_weld(n, "posts"); b.set_meta("foot", foot); b.set_meta("feet", x); return b
+
+
+## On an arm that reaches out from a single post, to the right of whoever reads its face (`side` 1) or to the left (-1): `front` on the one side, `back` on the other.
+static func off_post(parent: Node3D, front: String, back: String, at: Vector3, turn: float, low: float, side: float) -> Node3D:
+	var s := size(front); var n := Node3D.new(); n.name = "Arm_" + front; n.position = at; n.rotation.y = turn; parent.add_child(n); var top := low + s.y + 0.16; var x := side * (s.x * 0.5 + 0.16); var foot := 0.3
+	for i in 2: var b := board([front, back][i], false, 0.03); b.position = Vector3(x, low + s.y * 0.5, 0.016 if i == 0 else -0.016); b.rotation.y = PI * i; n.add_child(b); b.set_meta("foot", foot)
+	_block(n, Vector3(s.x, s.y, 0.07), Vector3(x, low + s.y * 0.5, 0)); _rod(n, 0.055, top + foot, "iron", Transform3D(Basis(), Vector3(0, (top - foot) * 0.5, 0))); _rod(n, 0.085, 0.36, "iron", Transform3D(Basis(), Vector3(0, 0.18, 0)))
+	var ball := SphereMesh.new(); ball.radius = 0.085; ball.height = 0.17; ball.radial_segments = 16; ball.rings = 8; _part(n, ball, "gold", Transform3D(Basis(), Vector3(0, top + 0.06, 0)))
+	for y: float in [low - 0.035, low + s.y + 0.035]: _box(n, Vector3(s.x + 0.16, 0.05, 0.05), "iron", Vector3(side * (s.x + 0.16) * 0.5, y, 0))
+	var c := CylinderShape3D.new(); c.radius = 0.07; c.height = top + foot; _solid(n, c, Transform3D(Basis(), Vector3(0, (top - foot) * 0.5, 0))); _weld(n, "post"); return n
 
 
 ## Flat on a wall: `at` is the middle of the sign on the wall, its z pointing away from it. With lamps on stalks above it, if it is a big one.

@@ -116,6 +116,26 @@
   [
    -12.4,
    10.5
+  ],
+  [
+   -9.9,
+   11.1
+  ],
+  [
+   -8.7,
+   11.1
+  ],
+  [
+   -13.7,
+   7.9
+  ],
+  [
+   -13.7,
+   9.2
+  ],
+  [
+   -13.7,
+   10.5
   ]
  ],
  "gifts": {
@@ -147,7 +167,12 @@
   "neighborhood_hello": "lunch",
   "dump_feed": "dookie_big",
   "dump_sort": "bin_own",
-  "dump_plunge": "toilet_pink"
+  "dump_plunge": "toilet_pink",
+  "nib_tales": "nib_bear",
+  "nib_all_tales": "nib_king_w",
+  "nib_bells": "nib_clock",
+  "nib_ducks": "nib_duck",
+  "nib_cheese": "nib_cheese"
  },
  "came": {
   "barn_lamp": "Another lamp has been delivered to your house. This one stays indoors.",
@@ -178,7 +203,12 @@
   "lunch": "A picnic lunch has arrived from your friends. Everybody brought one thing.",
   "dookie_big": "Something has been delivered to your house. The Muncher says thank you. It is still warm.",
   "bin_own": "A bin has been delivered to your house. It is clean. That will not last.",
-  "toilet_pink": "A pink toilet has been delivered to your house. It goes with nothing. Congratulations."
+  "toilet_pink": "A pink toilet has been delivered to your house. It goes with nothing. Congratulations.",
+  "nib_bear": "A bear has been delivered to your house. It has heard all twelve stories, and wants a thirteenth.",
+  "nib_king_w": "A king has been delivered to your house. He says that he has never lost. He has never played.",
+  "nib_clock": "A clock has been delivered to your house. It is five minutes fast. So were you.",
+  "nib_duck": "A rubber duck has been delivered to your house. It is from all of them.",
+  "nib_cheese": "A whole cheese has been delivered to your house. Please do not roll it down the stairs."
  },
  "names": {
   "armchair": "The armchair",
@@ -225,7 +255,39 @@
   "sort_bone": "Half a fish",
   "sort_plunger": "A plunger",
   "bin_own": "Your own bin",
-  "toilet_pink": "The pink toilet"
+  "toilet_pink": "The pink toilet",
+  "nib_ball": "A ball",
+  "nib_beach": "A beach ball",
+  "nib_duck": "A rubber duck",
+  "nib_cone": "A cone from the city",
+  "nib_cheese": "A whole cheese",
+  "nib_tin": "A tin",
+  "nib_bag": "A bag of something",
+  "nib_box": "A box",
+  "nib_boot": "One boot",
+  "nib_bread": "A long loaf",
+  "nib_melon": "A melon",
+  "nib_gnome": "A gnome on strike",
+  "nib_lid": "The lid of a bin",
+  "nib_fish": "A fish from the market",
+  "nib_donut": "A doughnut",
+  "nib_crate": "A crate",
+  "nib_tyre": "A tyre",
+  "nib_bucket": "A bucket",
+  "nib_pumpkin": "A pumpkin",
+  "nib_bear": "A bear",
+  "nib_bananas": "Bananas",
+  "nib_clock": "A clock",
+  "nib_teapot": "A teapot",
+  "nib_sausage": "A very long sausage",
+  "nib_globe": "The world",
+  "nib_trumpet": "A trumpet",
+  "nib_bone": "A bone",
+  "nib_egg": "A large egg",
+  "nib_pants": "Somebody's pants",
+  "nib_can": "A watering can",
+  "nib_boombox": "A boom box from the city",
+  "nib_king_w": "A king"
  },
  "walls": [
   [

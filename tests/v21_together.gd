@@ -6,6 +6,7 @@ extends "res://tests/adaptive_music.gd"
 
 class City extends "res://tests/v21_city.gd":
 	func _ready() -> void: pass
+const Town := preload("res://tests/city_v24/town.gd")
 var city: City
 var trail: Array[float] = []		# how much of the arrangement has been asked for since begin_trail(), one after the other
 var _following := false
@@ -58,18 +59,18 @@ func part_map() -> void:
 	check(odd.is_empty() and gen.elevators.size() == 16, "all sixteen lifts from the street to the roof, and a hop above it, are in the city %s" % str(odd)); odd = []; var high := 0.0
 	for pad: Dictionary in gen.helipads: high = maxf(high, pad.pos.y); if area(pad.pos + Vector3.UP) != ("seafront" if pad.name == "Old Town" else "muse_city"): odd.append(pad.name)
 	check(odd.is_empty(), "so are its %d landing pads, the highest %.0f m up; the one in the old town belongs to the seafront %s" % [gen.helipads.size() - 1, high, str(odd)])
-	var c := MuseCityConfig.CENTER; check(area(Vector3(c.x, 30.0, c.z - 240.0)) != "muse_city" and area(Vector3(560, 3, 60)) == "mooring" and area(Vector3(96.8, 14.0, 50.6)) == "headland" and area(Vector3(700, 1, -300)) == "sea", "and nothing else has moved into it")
+	var c := MuseCityConfig.CENTER; check(area(Vector3(c.x, 30.0, MuseCityConfig.FROM.y - 60.0)) != "muse_city" and area(Vector3(560, 3, 60)) == "mooring" and area(Vector3(96.8, 14.0, 50.6)) == "headland" and area(Vector3(700, 1, -300)) == "sea", "and nothing else has moved into it")
 
 
 # ---- the bridge --------------------------------------------------------------------------------------------------------------
 func part_road() -> void:
 	await arrive(); var c := MuseCityConfig.CENTER; var n := MuseBridge.PATH.size(); await stand(h, (MuseBridge.edge(5, -1.0) + MuseBridge.edge(5, 1.0)) * 0.5 + Vector3.UP * 0.3); await secs(7.2); check(area(h.global_position) == "city_bridge" and h.is_on_floor() and like("city_bridge"), "on foot in the middle of the bridge: " + now())
-	var car: MuseRoadCar = city.parked()[2]; await city.sit(h, car); await city.set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); await secs(7.2); check(h.city_car == car and like("seafront"), "at the wheel, where the promenade ends: " + now())
-	var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
-	out.append_array([Vector2(-294.0, -294.6), Vector2(c.x + 191.0, -294.6)] as Array[Vector2]); begin_trail(); var r := await city.drive(h, car, out); await secs(5.0); check(r.there and like("muse_city"), "drives over into the city: " + now())
+	var car: MuseRoadCar = city.car_at(MuseBridge.PATH[-1]); await city.sit(h, car); await city.set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); await secs(7.2); check(h.city_car == car and like("seafront"), "at the wheel, where the promenade ends: " + now())
+	var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n - 1: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
+	out.append_array(Town.into_town(60.0)); begin_trail(); var r := await city.drive(h, car, out); await secs(5.0); check(r.there and like("muse_city"), "drives over into the city: " + now())
 	check(trail == ([mix("seafront"), mix("city_bridge"), mix("muse_city")] as Array[float]), "one step on the bridge and one in the city, nothing in between %s" % str(trail)); smooth("driving over the bridge")
-	var home: Array[Vector2] = [Vector2(-286.0, -304.0), Vector2(-280.0, -293.8)]; for i in range(n - 2, -1, -1): var e := MuseBridge.edge(i, -1.0, 3.0); home.append(Vector2(e.x, e.z))
-	home.append(Vector2(26.0, -57.0)); await city.set_down(car, Vector3(-286.0, 3.45, -304.0), -PI / 2.0); await secs(3.0); begin_trail(); r = await city.drive(h, car, home); await secs(7.2)		# two and a half seconds until a place counts, and four for the change
+	var home: Array[Vector2] = Town.out_of_town(40.0); var d := (home[1] - home[0]).normalized(); for i in range(n - 2, -1, -1): var e := MuseBridge.edge(i, -1.0, 3.0); home.append(Vector2(e.x, e.z))
+	home.append(Vector2(26.0, -57.0)); await city.set_down(car, Vector3(home[0].x, 3.45, home[0].y), atan2(-d.x, -d.y)); await secs(3.0); begin_trail(); r = await city.drive(h, car, home); await secs(7.2)		# two and a half seconds until a place counts, and four for the change
 	check(r.there and trail == ([mix("muse_city"), mix("city_bridge"), mix("seafront")] as Array[float]) and like("seafront"), "and back the same way %s" % str(trail)); smooth("driving home")
 	# over the rail and into the water beside the bridge, and up again by the steps
 	begin_trail(); await city.place(h, (MuseBridge.edge(5, -1.0) + MuseBridge.edge(5, 1.0)) * 0.5 + Vector3.UP * 0.3); await secs(7.0); var from := MuseBridge.edge(6, 1.0) + (MuseBridge.edge(6, 1.0) - MuseBridge.edge(6, -1.0)).normalized() * 7.0; h.put(Vector3(from.x, 1.0, from.z), 0.0); h.puppet = { "move": Vector3.ZERO }

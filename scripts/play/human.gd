@@ -2,7 +2,7 @@ class_name Human extends CharacterBody3D
 ## The Human: how it runs, jumps, flaps, flops, floats and is pulled about by its own tongue.
 
 signal landed(speed: float)
-enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT, HOP }
+enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT, HOP, SIT }
 const SPEED_WALK := 4.4
 const SPEED_RUN := 8.4
 const JUMP := 8.9				# about 2.2 m
@@ -88,7 +88,7 @@ func playing() -> bool: return not asleep or not puppet.is_empty()
 func mouth() -> Vector3:
 	if (state == MOUNT and mount) or (state == BEHIND and pillion): return global_position + Basis(Vector3.UP, heading) * (perch().seat() + Vector3(0, 0.70, 0.24))
 	return global_position + Basis(Vector3.UP, heading) * (Vector3(0, 1.44, 0.24) if state != DRIVE else Vector3(0, 1.62, 0.02))
-func perch() -> Node3D: return slide if state == SLIDE else pillion if state == BEHIND else scooter if scooter else mount		# what it is sitting on
+func perch() -> Node3D: return chair if state == SIT and is_instance_valid(chair) else slide if state == SLIDE else pillion if state == BEHIND else scooter if scooter else mount		# what it is sitting on
 func facing() -> Vector3: return Vector3(sin(heading), 0, cos(heading))
 
 
@@ -126,6 +126,7 @@ func _physics_process(dt: float) -> void:
 		SLIDE: if slide: slide.carry(self, dt)
 		BEHIND: _along()
 		NAP: _doze()
+		SIT: _rest()
 		HOP: _over(dt)
 		PREY: under = global_position + Vector3.DOWN * 1000.0		# whatever has it moves it: see Hunt
 		_: _walk(dt)
@@ -167,6 +168,25 @@ func get_up() -> void:
 	if state != NAP: return
 	state = WALK; collision_layer = 2 | 8; collision_mask = 1 | 4 | 16; if is_instance_valid(bed): global_position = bed.beside(); heading = atan2(bed.global_basis.z.x, bed.global_basis.z.z)
 	bed = null; velocity = Vector3.UP * 2.0; reset_physics_interpolation()
+
+
+# ---- sitting down --------------------------------------------------------------------------------------------------------
+var chair: Seat
+var _stood := Vector3.INF			# where they stood before they sat down
+func sit_down(on: Seat) -> void: _stood = global_position; tongue.let_go(); aboard = null; chair = on; state = SIT; collision_layer = 0; collision_mask = 0; heading = on.global_rotation.y; velocity = Vector3.ZERO; _rest(); reset_physics_interpolation()
+func _rest() -> void:
+	if not is_instance_valid(chair) or pressed("jump") or (wish.length() > 0.7 and _going > 0.35): stand_up(); return
+	global_position = chair.global_position; velocity = Vector3.ZERO; pull = Vector3.ZERO
+func stand_up() -> void:
+	if state != SIT: return
+	state = WALK; collision_layer = 2 | 8; collision_mask = 1 | 4 | 16; if is_instance_valid(chair): global_position = _beside(chair) + Vector3.UP * 0.06; chair.leave()
+	chair = null; velocity = Vector3.UP * 1.6; reset_physics_interpolation()
+## Where one gets up to: before the seat, if a body has room there. At a café table there is the table: then it is the place one came from, or one to the side.
+func _beside(s: Seat) -> Vector3:
+	var at := s.global_position; var r := s.global_basis.x * 0.8
+	for q: Vector3 in [s.before, _stood, at + r, at - r]:
+		var p := way_out.stand(q) if q.distance_to(at) < 3.0 else Vector3.INF; if p.is_finite(): return p
+	return _stood if _stood.distance_to(at) < 3.0 else s.before
 
 
 func _walk(dt: float) -> void:
@@ -316,6 +336,7 @@ func put(at: Vector3, turn := heading) -> void:
 	if world.deep: world.deep.put_elsewhere(self, at)
 	if state == BEHIND: hop_off()
 	if state == NAP: get_up()
+	if state == SIT: stand_up()
 	if ride: ride.drop(self)
 	if scooter: scooter.leave()
 	if mount: mount.throw_off()
