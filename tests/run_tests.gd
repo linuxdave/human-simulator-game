@@ -169,6 +169,7 @@ func test_farm_cow_aboard() -> void:
 
 func test_farm_counting_sheep() -> void:
 	var m := main.farm.counting; Save.state.missions.erase(m.ID); m.done = false; m.met = []; m.time = 0.0; var flock: Array = main.farm.beasts.filter(func(b: Beast) -> bool: return b.kind == "sheep"); ok(m.colin != null, "Colin is there"); ok(m.colin.global_position.y > 4.0, "and stands on the hill, not under it (y %.1f)" % m.colin.global_position.y); ok(flock.size() == 8, "eight sheep")
+	for b: Beast in flock: b.global_position = b._home; b.middle = b._home; b.linear_velocity = Vector3.ZERO; b._go(Beast.GRAZE, 60.0)		# back to the flock: the riding test leaves Woolliam beside the cow, and whoever drops onto him lands on her
 	await put(m.colin.global_position.x + 1.2, m.colin.global_position.z); m.colin._quiet = 0.0; ok(m.colin.can_use(h), "can be spoken to"); m.colin.use(h); await ticks(3); ok(Save.state.missions.has(m.ID), "he asks for help")
 	for b: Beast in flock:
 		b._go(Beast.GRAZE, 60.0); await ticks(2); h.put(b.global_position + Vector3.UP * 2.6); h.puppet = { "move": Vector3.ZERO }; for i in 200: await ticks(1); if m.met.has(b): break
