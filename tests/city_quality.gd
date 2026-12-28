@@ -43,7 +43,7 @@ func _ready()->void:
 	var city:=main.muse_city;var p1:=main.human
 	var traffic:=city.traffic.cars.filter(func(c:MuseRoadCar)->bool:return c.ai)
 	var parked:=city.traffic.cars.filter(func(c:MuseRoadCar)->bool:return not c.ai)
-	check(traffic.size()==14 and parked.size()==10,"14 lane cars and 10 real parking-bay vehicles")
+	check(traffic.size()==56 and parked.size()==10,"56 lane cars and 10 real parking-bay vehicles")
 	var old:Dictionary={};var moved:Dictionary={};var lane_ok:=true;var gap_ok:=true;var any_hit:=false
 	for c:MuseRoadCar in traffic:old[c]=c.global_position;moved[c]=0.0
 	for i in 26400:
@@ -58,7 +58,7 @@ func _ready()->void:
 			for c:MuseRoadCar in traffic:
 				if c!=car and c.global_position.distance_to(car.global_position)<2.5:gap_ok=false
 	check(lane_ok,"220s sampled all traffic on actual generated road pavement with curb clearance")
-	check(gap_ok,"traffic separation maintained in both loops")
+	check(gap_ok,"traffic separation maintained in all six loops")
 	check(traffic.all(func(c:MuseRoadCar)->bool:return moved[c]>c.route_total*0.97),"every AI car completes nearly/full loop and intersection traversal")
 	print("CITY_TRAFFIC_DISTANCES ",moved.values())
 	# Each clearly marked, asphalt parking pullout drives forward onto the

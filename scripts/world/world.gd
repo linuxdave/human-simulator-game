@@ -17,7 +17,7 @@ var deep: Deep
 var goo: DumpGoo			# the tanks of the sewage works
 
 
-func _exit_tree() -> void: Signs.forget()
+func _exit_tree() -> void: Signs.forget(); MuseBlock.forget(); MuseSquare.forget(); MuseCars.forget(); MuseCrowd.forget(); MuseSkin.forget()
 
 
 func setup(all_at_once := true) -> void:

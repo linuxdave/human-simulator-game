@@ -169,31 +169,53 @@ func _city() -> void:
 	for i in range(-3,4):
 		_rect(c+Vector2(i*60,0),Vector2(14,e.y-16),Color("#555f67"))
 		_rect(c+Vector2(0,i*50),Vector2(e.x-16,12),Color("#555f67"))
+		for j in range(-3,4): _rect(c+Vector2(i*60,j*50),Vector2(14,12)+Vector2.ONE*MuseBlock.ROUND*2.0,Color("#555f67"))		# as far as the round corners of the pavements
+	# The way from the end of the bridge along the south quay and the east quay to the nearest streets (MuseBridge._link).
+	var east := c.x+e.x*0.5; var south := c.y+e.y*0.5; var from := c.x+173.0; _rect(Vector2((from+east)*0.5,south-4.0),Vector2(east-from,8.0),Color("#555f67")); _rect(Vector2(east-4.0,(c.y+144.0+south)*0.5),Vector2(8.0,south-c.y-144.0),Color("#555f67"))
 	for i in range(MuseBridge.PATH.size()-1):
 		var a := MuseBridge.PATH[i]; var b := MuseBridge.PATH[i+1]
 		_line(_pixel(Vector2(a.x,a.z)),_pixel(Vector2(b.x,b.z)),Color("#c7c5b5"),roundi((MuseBridge.WIDTH+2)*PPM))
 	for i in range(MuseBridge.PATH.size()-1):
 		var a := MuseBridge.PATH[i]; var b := MuseBridge.PATH[i+1]
 		_line(_pixel(Vector2(a.x,a.z)),_pixel(Vector2(b.x,b.z)),Color("#555f67"),roundi(MuseBridge.WIDTH*PPM))
-	# Actual park and plaza footprints, as built by MuseCityGenerator.
-	_rect(c+Vector2(30,25),MuseCityGenerator.PLOT,Color("#d6ccb1"),Color("#9e9c88"))
-	_rect(c+Vector2(-150,125),Vector2(MuseCityGenerator.PLOT.x,36),Color("#7c936f"),Color("#546d56"))
-	_rect(c+Vector2(150,-125),Vector2(MuseCityGenerator.PLOT.x,36),Color("#7c936f"),Color("#546d56"))
 	# Actual raised starter helipad platform.
 	_rect(Vector2(44,-65),Vector2(37,24),Color("#b9b8a6"),Color("#e1d6af"))
-	# Actual building base collision surfaces, not invented rectangular city blocks.
-	for b in main.muse_city.gen.get_children():
-		if not b is Node3D or not String(b.name).begins_with("B") or not "_" in String(b.name): continue
-		for s in b.find_children("*","CollisionShape3D",true,false):		# round corners
-			if not s.shape is CylinderShape3D or s.shape.radius<1.5 or s.shape.height<6.0: continue
-			var ring := PackedVector2Array(); for k in 24: ring.append(Vector2(s.global_position.x,s.global_position.z)+Vector2.from_angle(k*TAU/24)*s.shape.radius)
-			_polygon(ring,Color("#776e63").lerp(Color("#454b59"),clampf(s.shape.height/160.0,0,1)),Color("#363d45"))
-		var shapes: Array = b.find_children("*","CollisionShape3D",true,false).filter(func(s: CollisionShape3D) -> bool: return s.shape is BoxShape3D)
-		shapes.sort_custom(func(p: CollisionShape3D, q: CollisionShape3D) -> bool: return p.shape.size.x*p.shape.size.z > q.shape.size.x*q.shape.size.z)		# a tower is seen on top of its base
-		for s in shapes:
-			if not s.shape is BoxShape3D: continue
-			var a := AABB(-s.shape.size*0.5,s.shape.size)
-			if a.size.y<2.5 or a.size.x<3.0 or a.size.z<3.0: continue
-			var col := Color("#776e63").lerp(Color("#454b59"),clampf(a.size.y/160.0,0,1))
-			_polygon(_corners(s.global_transform,a),col,Color("#363d45"))
-			footprint_total+=1
+	# Every block as it has been built: its pavement, the houses round it in the colours of their walls, the yard behind them, the tower with its steps, and the trees along the kerb.
+	for b: MuseBlock in main.muse_city.gen.blocks:
+		var o := Vector2(b.position.x,b.position.z); var plan: Dictionary = b.plan; _polygon(_flat(MuseBlock._round(0.0,plan.cut,plan.bay),o),Color("#cbc5b0"),Color("#8f8c7c"))
+		_rect(o,Vector2(MuseCityPlan.LINE.x,MuseCityPlan.LINE.y)*2.0-Vector2.ONE*2.0,Color("#8d897b"))
+		for h: Dictionary in b.ring.houses:
+			var t := MuseCityPlan.stand(h.side,h.x); var w: float = h.w*0.5; var high := clampf(float(h.roof)/40.0,0.0,1.0); var wall: Color = h.wall
+			_polygon(_flat(PackedVector3Array([t*Vector3(-w,0,0),t*Vector3(w,0,0),t*Vector3(w,0,-h.depth),t*Vector3(-w,0,-h.depth)]),o),wall.lerp(Color("#8b7c6c"),0.38).darkened(0.05+high*0.22),Color("#4a4842")); footprint_total+=1
+		var tiers := MuseTowers.tiers(plan); tiers.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.y0 < q.y0)		# a tower is seen on top of its base
+		for t: Dictionary in tiers:
+			var col := Color("#776e63").lerp(Color("#454b59"),clampf(float(t.y1)/110.0,0.0,1.0)); var m := o+Vector2(t.x,t.z); footprint_total+=1
+			if t.has("r"): _disc(m,t.r,col,Color("#2f353e"))
+			else: _polygon(PackedVector2Array([m+Vector2(-t.hw,-t.hd),m+Vector2(t.hw,-t.hd),m+Vector2(t.hw,t.hd),m+Vector2(-t.hw,t.hd)]),col,Color("#2f353e"))
+		for q: Vector3 in plan.stands.get("tree",[]): _disc(o+Vector2(q.x,q.z),1.1,Color("#6f8c5e"))
+	# The plaza with its fountain, and the two parks: ways, pond, bandstand and playground.
+	for m in main.muse_city.gen.get_children():
+		if not m is MuseSquare or m.name=="Gate" or String(m.name).begins_with("Shore"): continue
+		var o := Vector2(m.position.x,m.position.z)
+		if String(m.name).begins_with("Field"):		# a lawn with a landing pad, or with the Skyglass hall
+			_polygon(_flat(MuseBlock._round(0.0),o),Color("#cbc5b0"),Color("#8f8c7c")); _rect(o,MuseCityPlan.LINE*2.0,Color("#7f9b6c"),Color("#546d56"))
+			if m.name=="FieldHall": _rect(o+Vector2(0,11.2),Vector2(20.8,7.4),Color("#d3c7a4")); _rect(o+Vector2(0,-11.4),Vector2(30,4.6),Color("#d3c7a4")); _rect(o+Vector2(0,1),Vector2(18.4,13.4),Color("#a79d8a"),Color("#4a4842")); footprint_total+=1
+			for pad: Dictionary in main.muse_city.gen.helipads:
+				var p := Vector2(pad.pos.x,pad.pos.z); if absf(p.x-o.x)>15.0 or absf(p.y-o.y)>12.0 or pad.pos.y>6.0: continue
+				var way := 1.0 if m.position.z<MuseCityConfig.CENTER.z else -1.0; _rect(Vector2(p.x,(p.y+o.y+way*15.0)*0.5),Vector2(2.7,absf(o.y+way*15.0-p.y)),Color("#d3c7a4")); _rect(Vector2((p.x+o.x+19.0)*0.5,p.y),Vector2(o.x+19.0-p.x,2.7),Color("#d3c7a4")); _disc(p,10.0,Color("#d6c4a2")); _disc(p,7.0,Color("#555f67"),Color("#e6e0cd"))
+			for q: Vector3 in m.trees: _disc(o+Vector2(q.x,q.z),2.3,Color("#567a4b"),Color("#3f5f3a"))
+			continue
+		var park: bool = m.name!="Plaza"; _rect(o,Vector2(46,38),Color("#cbc5b0"),Color("#8f8c7c"))
+		if park:
+			_rect(o,Vector2(40.8,32.8),Color("#7f9b6c"),Color("#546d56")); _rect(o,Vector2(40.8,2.7),Color("#d3c7a4")); _rect(o,Vector2(2.7,32.8),Color("#d3c7a4")); _disc(o,6.1,Color("#d3c7a4"))
+			if m.name=="ParkPond": _disc(o,4.2,Color("#5f97a5"),Color("#e6e0cd")); _rect(o+Vector2(12.6,9.9),Vector2(13.2,8.6),Color("#dcc288"),Color("#8a6d49"))
+			else: _disc(o,4.1,Color("#3f7568"),Color("#e6e0cd"))
+		else: _rect(o,Vector2(43,35),Color("#d6c4a2")); _disc(o,10.3,Color("#c9b48f"),Color("#e6e0cd")); _disc(o,4.2,Color("#5f97a5"),Color("#f0eada"))
+		for q: Vector3 in m.trees: _disc(o+Vector2(q.x,q.z),2.3,Color("#567a4b"),Color("#3f5f3a"))
+
+func _flat(points: PackedVector3Array, o: Vector2) -> PackedVector2Array:
+	var q := PackedVector2Array(); for p in points: q.append(o+Vector2(p.x,p.z))
+	return q
+func _disc(m: Vector2, r: float, fill: Color, edge:=Color.TRANSPARENT) -> void:
+	var q := PackedVector2Array(); for k in 28: q.append(m+Vector2.from_angle(k*TAU/28)*r)
+	_polygon(q,fill,edge)

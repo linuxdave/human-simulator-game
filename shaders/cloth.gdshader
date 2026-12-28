@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/near.gdshaderinc"
 render_mode cull_disabled;
 // Cotton with a woven surface. Kind 1: a plain top with a stitched hem. Kind 2: shorts with a blue striped edge. Kind 3: cow, zebra, tiger or giraffe, from a picture of one. Kind 4: a sailor's stripes.
 uniform vec3 base : source_color = vec3(0.7, 0.05, 0.05);
@@ -12,6 +13,7 @@ uniform vec2 fit = vec2(0.47, 1.05);
 varying vec3 vc;
 void vertex() { vc = COLOR.rgb; }
 void fragment() {
+	if (too_near(VERTEX, FRAGCOORD.xy, 0.5, 1.0)) discard;
 	vec2 p = vec2(UV.x * 0.62, UV.y); vec2 w = p * 520.0; float far = clamp(1.0 - fwidth(p.y) * 420.0, 0.0, 1.0); vec2 t = vec2(sin(w.x * 6.2832), sin(w.y * 6.2832)) * 0.22 * far; vec3 c = base * (0.92 + 0.16 * fract(sin(dot(floor(w * 0.5), vec2(12.9, 78.2))) * 43758.5)); float leg = vc.r;
 	if (kind == 2) { float edge = 1.0 - smoothstep(0.0600, 0.0615, p.y), bar = smoothstep(0.42, 0.46, abs(fract((UV.x * 14.0) + p.y * 9.0) - 0.5) * 2.0); vec3 stripe = mix(base * 1.7 + 0.06, trim, bar); c = mix(c, stripe, edge * leg); c = mix(c, trim, leg * (1.0 - smoothstep(0.0045, 0.0060, abs(p.y - 0.066)))); c = mix(c, trim, leg * (1.0 - smoothstep(0.0045, 0.0060, abs(p.y - 0.004)))); }
 	else if (kind == 3) { vec2 q = abs(fract(vec2(UV.x, UV.y) * fit + vec2(0.08, 0.07)) * 2.0 - 1.0); c = texture(hide, rect.xy + q * rect.zw).rgb * (0.96 + 0.08 * c / max(base, 0.01)); c = mix(c, c * photo_dye * 0.76 + photo_dye * 0.24, photo_dye_strength); }

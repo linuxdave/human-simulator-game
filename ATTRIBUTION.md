@@ -134,9 +134,21 @@ The Human, clothes, scarf, gnome, goats, horns, birds, the turtles and their thi
 
 The game runs on the **Godot Engine** 4.8 (MIT, https://godotengine.org/license). It is not in the source archive. The Mac app and the Windows game contain Godot's official, unchanged program for each system; its licence and those of the libraries in it are `licenses/godot-MIT.txt` and `licenses/godot-third-party.txt`.
 
+## Muse City, rebuilt after 0.21.1
+
+In the game the city is called New Nibbling since 0.23.0. It was made as the expansion *Muse City*, and its credits, its licence and its folder keep that name.
+
+The blocks, houses, shop fronts and what stands in their windows, the towers, streets, squares, cars and the shop signs are original: laid part by part by the game's own scripts (`expansions/muse_city/scripts/city_*.gd`) and coloured by its own shaders (`shaders/city*.gdshader*`). All shops and their names are invented. Nothing was downloaded for it. From works already credited above it uses, with their files unchanged:
+
+- **Amazon Lumberyard Bistro** (**CC BY 4.0**): 25 of its pictures of brick, stone, plaster, wood, roofing, paving, metal, cloth and frosted glass, and the reliefs that belong to them, as the 26 materials of the city. Changes, made while the game loads: each is brought to one size, evened out by its own average colour and given other colours. Its street lamp with the flower baskets, café chair and table, bin, box hedge and flowers stand in the streets as they are, the hedge and flowers in other sizes.
+- **EZ-Tree** (**MIT**): ash, aspen and oaks along the kerbs, on the plaza and in the parks.
+- **Poly Haven** and **ambientCG** (**CC0**): the ground of the lawns, tufts of grass and ferns.
+- **0 A.D.** by Wildfire Games (**CC BY-SA 3.0**): the lavender in the flower beds, not changed but for its size.
+- **MakeHuman** (**CC0**) and the **Carnegie Mellon University Motion Capture Database**: the people of the city are the 28 figures of the town and move as they do. Clothes, hair and shoes are given other colours by a shader.
+
 ## Muse City, wardrobe and friendly visitors (0.18.0)
 
-Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included. Private project only.
+Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included.
 
 ## Tidecrown and Briarstride (0.18.0)
 

@@ -208,7 +208,7 @@ func _draw() -> void:
 func _draw_labels() -> void:
 	if mode != 2: return
 	var data: Array = [
-		[Vector2(-520,-550),"MUSE CITY"],[Vector2(-84,-250),"CITY BRIDGE"],
+		[Vector2(-520,-550),"NEW NIBBLING"],[Vector2(-84,-250),"NEW NIBBLING BRIDGE"],
 		[Vector2(15,130),"NIBBLING"],[Vector2(594,-80),"FARM ISLAND"],[Vector2(330,-485),"JUNGLE ISLAND"],[Vector2(-330,20),"MOUNT STINKMORE"],[Vector2(-520,-170),"NUMBER TWO WORKS"]]
 	for item in data:
 		var p := _map_to_screen(item[0])

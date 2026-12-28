@@ -35,7 +35,7 @@ func twin() -> Slide: var t := DumpFlume.new(); t.line = line; t.dir = dir; t.up
 
 func _soup() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/dump_flow.gdshader"); m.set_shader_parameter("deep_tone", SOUP[0]); m.set_shader_parameter("tone", SOUP[1]); m.set_shader_parameter("froth_tone", SOUP[2])
-	var g := MeshInstance3D.new(); g.name = "Soup"; g.mesh = works.mesh("flume_goo", m); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.visibility_range_end = 260.0; g.set_meta("asset", "flume_goo"); add_child(g)
+	var g := MeshInstance3D.new(); g.name = "Soup"; g.mesh = works.mesh("flume_goo", m); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; g.visibility_range_end = 260.0; g.set_meta("asset", "flume_goo"); add_child(g)
 
 
 func _ducks() -> void:

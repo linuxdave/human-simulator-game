@@ -429,7 +429,7 @@ func test_night_falls_and_goes() -> void:
 		way = w; if m.hour > 9.0 and m.hour < 12.0: break
 	m.minutes = was; note("a day in %.0f minutes; lamps up to %.0f; the light never changes by more than %.3f or turns by more than %.2f degrees in a tick, at 24 times the speed" % [was, most, jump, turn]); ok(seen == ["night", "day"], "night fell and day broke (%s)" % str(seen)); ok(most > 8.0 and m.lamp_power == 0.0, "lamps go on and off"); ok(jump < 0.08 and turn < 1.5, "without a jolt"); ok(dark < 0.02, "with a moment between the sun and the moon")
 	for id: String in m.list: clock(id); ok(absf(m.hour - float(m.list[id].hour)) < 0.01 and not m.passing, "stays at " + id)
-	clock("night"); ok(m.sun.light_energy > 0.4 and m.sun.global_basis.z.y > 0.1 and m.lamp_power > 8.0, "a moon above, and lamps"); clock("morning")
+	clock("night"); ok(m.sun.light_energy > 0.4 and m.sun.global_basis.z.y > 0.1 and m.lamp_power > 8.0, "a moon above, and lamps"); clock("morning"); ok(m.sun.light_angular_distance == 0.0, "and what lies in the shade of a tower is not lit now and then (see mood.gd)")
 	var old := Save.fresh(); old.settings.erase("clock"); old.settings.mood = "midday"; ok(Save.clean(old).settings.mood == "passes", "somebody from an older version gets days and nights too"); old = Save.fresh(); old.settings.mood = "midday"; old.hour = 25.5; ok(Save.clean(old).settings.mood == "midday" and is_equal_approx(Save.clean(old).hour, 1.5), "and a choice made since is kept")
 
 

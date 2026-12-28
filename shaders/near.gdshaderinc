@@ -1,0 +1,4 @@
+// Whatever a body has less than a metre from the lens thins out, and at half a metre it is gone: with its back to a wall the camera has nowhere to go, and then somebody's own pale head filled half the picture, or one looked into it.
+// Whoever walks past in the streets of the city does so earlier, between 2.6 and 1.2 m: two of them, a bin and a tree within a second, all of them dark and right in front of the lens, and a part of the picture flickered.
+// It goes by the distance from whoever looks, so with two players each half of the picture has its own, and the shadow stays. The same as "distance fade, dither" of the engine's own material, which the skin, hats and hair use (HumanRig.near).
+bool too_near(vec3 seen, vec2 spot, float gone, float there) { float a = smoothstep(gone, there, length(seen)); return a < 0.001 || a < fract(52.9829189 * fract(dot(spot, vec2(0.06711056, 0.00583715)))); }

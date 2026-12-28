@@ -25,7 +25,7 @@ func whole() -> bool: return Save.has("hat_cone") and Save.state.pets.has("gnome
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); if not a.has("--test-save"): get_tree().quit(2); return
 	if a.has("--part"): call("part_" + a[a.find("--part") + 1]); return
-	base = "user://v21-save-qa-%d" % Time.get_ticks_usec(); later_versions(); real_files(); order(); damaged(); own_file(); cut_off(); interrupted(); locked(); odd_things(); full_disk(); trial_builds()
+	base = "user://v21-save-qa-%d" % Time.get_ticks_usec(); later_versions(); real_files(); order(); damaged(); counters(); own_file(); cut_off(); interrupted(); locked(); odd_things(); full_disk(); trial_builds()
 	print("V21_SAVE_RESULT %d/%d" % [total - failed, total]); get_tree().quit(1 if failed else 0)
 
 
@@ -74,8 +74,8 @@ func damaged() -> void:
 
 ## Files that those versions have written themselves, with their own code and with progress of every kind in them. They must stay readable for good, whatever is added to a save later on.
 func real_files() -> void:
-	for v: String in ["0.17.0", "0.17.1", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.21.1"]:
-		var words := FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % v); var was: Dictionary = JSON.parse_string(words); world("real-" + v, "0.21.0" if v < "0.21.0" else "0.21.1" if v < "0.21.1" else "0.22.0"); var sha := write(file(v), words); Save.load_game(); var gone := missing(was, Save.state)
+	for v: String in ["0.17.0", "0.17.1", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.21.1", "0.22.0"]:
+		var words := FileAccess.get_file_as_string("res://tests/fixtures/saves/%s.json" % v); var was: Dictionary = JSON.parse_string(words); world("real-" + v, "0.21.0" if v < "0.21.0" else "0.21.1" if v < "0.21.1" else "0.22.0" if v < "0.22.0" else "0.23.0"); var sha := write(file(v), words); Save.load_game(); var gone := missing(was, Save.state)
 		check(was.size() >= 26 and gone.is_empty() and Save.notice == "", "a game that %s has written comes along with everything in it" % v, gone if gone else "%d things" % was.size())
 		Save.store(); Save.load_game(); check(missing(was, Save.state).is_empty() and Save.notice == "" and FileAccess.get_sha256(file(v)) == sha, "and is still all there after the first save of this version")
 ## Whatever is in a and not in b.
@@ -93,6 +93,16 @@ func missing(a: Variant, b: Variant, at := "") -> Array:
 
 const KINDS := [null, true, 7.0, "x", [], {}]
 ## Every single thing in the file of this very version: once it is not there, and once it is something of every other kind. It reads perfectly well, but it is not what the game has written, so it is not a save.
+## Some counters begin with the first time, so no new game has them. Whoever has them keeps them, from an older version and from one start to the next; what is no number there stays out.
+func counters() -> void:
+	var six := ["bowled", "post", "pulled", "riding", "snowballs", "snowed"]; var there := func() -> bool: return six.all(func(k: String) -> bool: return int(Save.state.stats.get(k, 0)) == 3 + six.find(k))
+	world("counters", "0.23.0"); var d := played(5); for i in six.size(): d.stats[six[i]] = 3 + i
+	d.stats.merge({ "odd1": "many", "odd2": [1], "odd3": null, "odd4": true }); var sha := write(file("0.22.0"), text(d)); Save.load_game(); check(there.call() and whole() and rides() == 5 and Save.notice == "", "counters that begin with the first time come along", Save.state.stats); check(not Save.state.stats.keys().any(func(k: String) -> bool: return k.begins_with("odd")), "and what is no number does not")
+	for i in 3: Save.store(); Save.load_game()
+	check(there.call() and whole(), "three starts later they are still there"); check(FileAccess.get_sha256(file("0.22.0")) == sha, "and the older file is as it was")
+	world("counters2", "0.23.0"); write(file("0.22.0"), text(played(6))); Save.load_game(); check(rides() == 6 and whole() and Save.notice == "" and not six.any(func(k: String) -> bool: return Save.state.stats.has(k)), "a game without them is whole as well, and gets none")
+
+
 func own_file() -> void:
 	world("own", "0.21.0"); write(file("0.21.0", ".bak"), text(played(30))); var n := 0; var taken := []; var model := played(77)
 	for part: String in ["", "outfit", "outfit2", "settings", "stats", "home"]:

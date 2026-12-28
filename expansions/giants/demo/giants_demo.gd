@@ -301,6 +301,10 @@ func _bind_giants() -> void:
 	}
 	_director.bind_player("p2", host2, true)
 
+	# Being swallowed by the whale can make the picture flash, and here one would see it. It sleeps unless somebody wakes it on purpose.
+	if not OS.get_cmdline_user_args().has("--wake-tidecrown"):
+		for who in ["p1", "p2"]: _director.set_player_ocean_enabled(who, false)
+
 
 func _query_water(at: Vector3) -> Dictionary:
 	var offshore := maxf(0.0, -10.0 - at.z)

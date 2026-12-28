@@ -2,6 +2,8 @@ class_name HuntShow extends "res://expansions/ocean/scripts/show.gd"
 ## What the one who is being swallowed gets to see. The staging is the module's own; this hangs it on the game's camera, body, curtain and ship,
 ## so that all of it happens to one player, in one half of the picture, while the other one plays on.
 
+const AWAY := 0.9				# so much of the time until the mouth is up the camera takes to back away from the swimmer: one and a half seconds, or two the first time. In the module it takes 0.9
+const CALM := 3.0				# and how quickly it follows when it goes down again
 var hunt: Hunt
 var rig: CameraRig
 var carrier: Deck				# the ship they are spat onto, if it is one: it may be under way
@@ -9,6 +11,7 @@ var from_sky := false			# too far from the water for a monster
 var place := Vector3.ZERO		# where on that deck
 var _was := Transform3D()		# how it lay when everything was measured
 var _base := {}
+var _slow := Transform3D()		# the camera on its way back, when all is over
 
 
 func begin(encounter: Node3D, things: Dictionary, short: bool) -> void: hunt = encounter; rig = hunt.h.camera; super(encounter, things, short)
@@ -80,6 +83,24 @@ func _drop_camera() -> void:
 	if is_instance_valid(rig) and rig.film == cam: rig.film = null; rig.view({})
 	if is_instance_valid(cam): cam.queue_free()
 	cam = null
+
+
+## The module's camera hurries over the waves: twenty-five metres away from the swimmer in 0.9 seconds when the monster comes, and eight metres more in half a second, tilting down meanwhile, when it goes down again.
+## In the corner of the picture the waves ran by so fast then that they counted as a third flash within a second. Here it goes the same way both times, but takes longer.
+func _camera_sea(c: Node3D, nose: Vector3, s: float, axis: Vector3) -> void:
+	super(c, nose, s, axis); if cam == null: return
+	var w := _wobble(); var to := cam.global_transform.translated_local(-w)
+	var part := ease_io(clampf(t / (AWAY * float(_start.hang)), 0.0, 1.0)) / maxf(ease_io(clampf(t / 0.9, 0.0, 1.0)), 0.000001); if part < 1.0: to = _cam_from.interpolate_with(to, part); cam.fov = lerpf(_cam_fov, cam.fov, part)		# on the same way, but not yet as far
+	_slow = _slow.interpolate_with(to, 1.0 - exp(-CALM * hunt._dt)) if k("hmm") > 0.0 else to; cam.global_transform = _slow.translated_local(w)
+
+
+## When they come flying ashore, the module's camera keeps its eyes on them. They land close to it, so in the last tenth of a second it swung from the sky down to the beach, at 250 degrees a second and more, and stopped dead: four pictures in a row showed something else.
+## Here it looks ahead to where they will land. It turns evenly then, a quarter as fast, and they are in the picture all the way.
+func _camera_shore() -> void:
+	super(); var x := k("fly"); if cam == null or x <= 0.3: return
+	var p: Node3D = e.player; var body := p.global_position + p.global_basis.y.normalized() * float(e.player_height) * 0.5; var near := (taken.safe as Transform3D).origin + Vector3.UP; var far := (_far + Vector3.UP * 6.0) if _has_far else _shot_from
+	var there := body.lerp(_land + Vector3.UP * float(e.player_height) * 0.25, 0.8 * smoothstep(0.3, 0.9, x)); var aim := far.lerp(there, smoothstep(0.0, 0.35, x)).lerp(near + (body - near) * 0.6, smoothstep(0.0, 1.0, k("slide")))
+	cam.global_transform = Transform3D(Basis(), _shore_cam).looking_at(aim, Vector3.UP).translated_local(_wobble())
 
 
 func hand_over(politely: bool) -> bool: _drop_camera(); return super(politely)

@@ -219,7 +219,7 @@ func ram(p: Human, car: MuseRoadCar, body: Node3D) -> Dictionary:
 	return {"met": met, "fast": snappedf(fast, 0.1), "least": snappedf(least, 0.1), "far": snappedf(far, 0.1)}
 func lies(p: Vector3, there: Dictionary) -> void:
 	var r := main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.6, p + Vector3.DOWN * 0.05, 1))
-	if r and r.collider is StaticBody3D and r.position.y > p.y + 0.02: there[r.collider.global_position.snappedf(0.1)] = there.get(r.collider.global_position.snappedf(0.1), 0) + 1
+	if r and r.collider is StaticBody3D and not r.collider.get_parent() is MuseKerb and r.position.y > p.y + 0.02: there[r.collider.global_position.snappedf(0.1)] = there.get(r.collider.global_position.snappedf(0.1), 0) + 1
 func part_cars() -> void:
 	# nothing lies on any road, wherever one drives
 	var o0 := MuseCityConfig.CENTER; var asphalt := MuseCityConfig.DECK_Y + 0.31; var there := {}; var looks := 0
@@ -227,7 +227,13 @@ func part_cars() -> void:
 		for a in 28: for b in 384: looks += 1; lies(Vector3(o0.x + i * 60.0 - 6.75 + a * 0.5, asphalt, o0.z - 191.5 + b), there)
 		for a in 24: for b in 464: looks += 1; lies(Vector3(o0.x - 231.5 + b, asphalt, o0.z + i * 50.0 - 5.75 + a * 0.5), there)
 	check(there.is_empty() and looks > 150000, "nothing lies on any road of the city: neither the plaza nor a park reaches into it", there if there else looks)
-	var p := main.human; var c := MuseCityConfig.CENTER; var car: MuseRoadCar = parked()[2]; await sit(p, car); var road := Vector3(c.x + 120.0, 3.36, c.z + 20.0); var run := Vector3(0, 0, 36.0)
+	# the parked cars stand in their spaces, off the lanes, and none in another
+	var row: Array = main.muse_city.traffic.kerb.spaces; var over := []
+	for s: MuseKerb.Space in row:
+		var e: Vector3 = s.at.origin - o0; var ns := absf(s.at.basis.z.z) > 0.5; var off := absf(e.x - roundf(e.x / 60.0) * 60.0) if ns else absf(e.z - roundf(e.z / 50.0) * 50.0); var wide := 7.0 if ns else 6.0
+		if off - 0.925 < 3.85 or off + 0.925 > wide or not MuseTraffic.on_road(s.at.origin, 0.0) or row.any(func(q: MuseKerb.Space) -> bool: return q != s and q.at.origin.distance_to(s.at.origin) < 4.6): over.append(s.at.origin)
+	check(row.size() > 250 and over.is_empty(), "%d parked cars stand in their painted spaces, off the lanes" % row.size(), over)
+	var p := main.human; var c := MuseCityConfig.CENTER; var car: MuseRoadCar = parked()[2]; await sit(p, car); var road := Vector3(c.x, 3.36, c.z); var run := Vector3(0, 0, 36.0)		# the street in the middle, where no lane goes along
 	# somebody joins while the first one is driving
 	await set_down(car, road + run, 0.0); p.puppet = {"drive": Vector2(0, -1)}; await ticks(150); var v := car.speed; main.duo.start(); var g := main.duo.guest; still(g); await ticks(2)
 	check(g.city_car == car and car.passenger == g and car.speed >= v - 0.1 and v > 5.0, "who joins during a drive sits beside the driver, and the car just goes on", "%.1f, then %.1f m/s" % [v, car.speed])
@@ -259,10 +265,10 @@ func part_cars() -> void:
 	# the traffic: somebody beside the middle of the lane, a chair in the lane, an empty car in the lane
 	main.duo.stop(); await set_down(car, Vector3(c.x + 120.0, 3.36, c.z + 80.0), 0.0); press(p); await until(func() -> bool: return p.city_car == null, 240)
 	var lanes := main.muse_city.traffic.cars.filter(func(q: MuseRoadCar) -> bool: return q.ai); var nearest := INF; for s in range(0, int(lanes[7].route_total), 2): nearest = minf(nearest, lanes[7].point_at(s).distance_to(Vector2(-480.0, -447.0)))
-	check(lanes.size() == 14 and nearest < 8.0, "the inner loop of the traffic runs past the mission boards on the plaza", "%.1f m" % nearest)
+	check(lanes.size() == 56 and nearest < 8.0, "the inner loop of the traffic runs past the mission boards on the plaza", "%.1f m" % nearest)
 	# one with nobody ahead of it for a while, or it would only draw up behind that one
 	var free := func(q: MuseRoadCar) -> bool: return q.speed > 6.5 and not lanes.any(func(o: MuseRoadCar) -> bool: return o != q and o.route_total == q.route_total and fposmod(o.distance_along - q.distance_along, q.route_total) < 40.0)
-	await until(func() -> bool: return lanes.slice(7).any(free), 2400); var first: Array = lanes.slice(7).filter(free); var ai: MuseRoadCar = first[0] if first else lanes[8]; var way := ai.point_at(ai.distance_along + 26.0); var dir := (ai.point_at(ai.distance_along + 27.0) - way).normalized(); var aside := way + Vector2(-dir.y, dir.x) * 1.0
+	await until(func() -> bool: return lanes.slice(7, 14).any(free), 2400); var first: Array = lanes.slice(7, 14).filter(free); var ai: MuseRoadCar = first[0] if first else lanes[8]; var way := ai.point_at(ai.distance_along + 26.0); var dir := (ai.point_at(ai.distance_along + 27.0) - way).normalized(); var aside := way + Vector2(-dir.y, dir.x) * 1.0
 	await place(p, Vector3(aside.x, 3.6, aside.y)); var gap := INF; var hard := false; var was := ai.speed; var up := 0.0
 	for i in 900:
 		for q: MuseRoadCar in lanes: up = maxf(up, absf(q.global_position.y - MuseTraffic.ROAD_Y))
@@ -281,7 +287,11 @@ func part_cars() -> void:
 # ---- trees, posts and walls one cannot walk through ---------------------------------------------------------------
 func part_props() -> void:
 	var p := main.human; var c := MuseCityConfig.CENTER; var b := Vector3(c.x + 90.0, 3.5, c.z + 25.0)
-	for s: Array in [["a tree", b + Vector3(-10.0, 0, 16.5), 0.25, Vector3.RIGHT], ["a lamp post", b + Vector3(-14.0, 0, 15.0), 0.1, Vector3.RIGHT], ["a planter", b + Vector3(10.0, 0, 16.5), 0.35, Vector3.BACK], ["the fountain", Vector3(c.x + 30.0, 3.6, c.z + 25.0), 4.2, Vector3.RIGHT], ["the glass of the shelter", Vector3(c.x - 148.4, 3.6, c.z + 139.3), 0.05, Vector3.FORWARD], ["a street light on the plaza", Vector3(-478.0, 3.6, -455.5), 0.09, Vector3.RIGHT], ["a big tree in the park", Vector3(-686.0, 3.6, -356.0), 0.2, Vector3.RIGHT]]:
+	var all: Array = main.muse_city.gen.blocks; all.sort_custom(func(q: MuseBlock, r: MuseBlock) -> bool: return Vector2(q.position.x - b.x, q.position.z - b.z).length() < Vector2(r.position.x - b.x, r.position.z - b.z).length())
+	var one := func(what: String) -> Vector3:		# the nearest one of its kind on the south side of a block
+		for there: MuseBlock in all: for q: Vector3 in there.plan.stands.get(what, []): if q.z > 17.0: return there.position + q + Vector3.UP * 0.1
+		return Vector3.INF
+	for s: Array in [["a tree", one.call("tree"), 0.13, Vector3.FORWARD], ["a lamp post", one.call("lamp"), 0.12, Vector3.FORWARD], ["a planter", one.call("planter"), 0.37, Vector3.FORWARD], ["the fountain", Vector3(c.x + 30.0, 3.6, c.z + 25.0), 4.2, Vector3.RIGHT], ["the glass of the shelter", Vector3(c.x - 148.4, 3.6, c.z + 139.3), 0.05, Vector3.FORWARD], ["a street light on the plaza", Vector3(-478.0, 3.6, -455.5), 0.09, Vector3.RIGHT], ["a big tree in the park", Vector3(-686.0, 3.6, -356.0), 0.2, Vector3.RIGHT]]:
 		var at: Vector3 = s[1]; var r: float = s[2]; var way: Vector3 = s[3]; await place(p, at - way * (r + 1.6)); var began := p.global_position; var near := INF; p.puppet = {"move": way}
 		for i in 200: await get_tree().physics_frame; var d := p.global_position - at; near = minf(near, Vector2(d.x, d.z).length())
 		still(p); check(near > r + 0.15 and near < r + 1.0 and Vector2(began.x - at.x, began.z - at.z).length() > r + 1.2, "%s is solid" % s[0], "%.2f m from the middle" % near)
@@ -328,12 +338,12 @@ func part_bridge() -> void:
 func part_trip() -> void:
 	# there and back at full speed, keeping right, from the promenade to a street of the city and home again
 	var p := main.human; var c := MuseCityConfig.CENTER; var n := MuseBridge.PATH.size(); var car: MuseRoadCar = parked()[2]; await sit(p, car); var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
-	out.append_array([Vector2(-294.0, -296.0), Vector2(c.x + 191.0, -296.0), Vector2(c.x + 183.5, c.z + 186.0), Vector2(c.x + 183.5, c.z + 166.0)] as Array[Vector2]); await set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); var r := await drive(p, car, out)
+	out.append_array([Vector2(-294.0, -294.6), Vector2(c.x + 191.0, -294.6), Vector2(c.x + 183.5, c.z + 186.0), Vector2(c.x + 183.5, c.z + 166.0)] as Array[Vector2]); await set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); var r := await drive(p, car, out)
 	check(r.there and r.jolts.is_empty() and r.at.y > 3.25, "a car drives from the old town over the bridge into the city without a jolt", r)
 	var home: Array[Vector2] = [Vector2(c.x + 196.0, c.z + 153.0), Vector2(c.x + 228.0, c.z + 153.0), Vector2(-286.0, -330.0), Vector2(-286.0, -304.0), Vector2(-280.0, -293.8)]; for i in range(n - 2, -1, -1): var e := MuseBridge.edge(i, -1.0, 3.0); home.append(Vector2(e.x, e.z))
 	home.append(Vector2(22.4, -59.0)); await set_down(car, Vector3(c.x + 196.0, 3.45, c.z + 153.0), -PI / 2.0); r = await drive(p, car, home); check(r.there and r.jolts.is_empty() and r.at.y < 0.6, "and back again by the other street", r)
 	# from the quay on to the other roads, on to a lot and on to the plaza; but not up a wall
-	var slow := []; var rises := {"lot": [Vector3(c.x + 60.0 + 4.0, 3.45, c.z + 25.0), -PI / 2.0, 3.36], "plaza": [Vector3(c.x, 3.45, c.z + 32.0), -PI / 2.0, 3.44]}
+	var slow := []; var rises := {"lot": [Vector3(c.x - 30.0, 3.45, c.z + 52.0), PI, 3.35], "plaza": [Vector3(c.x, 3.45, c.z + 36.8), -PI / 2.0, 3.44]}
 	for i in range(-3, 4): rises["road end east %d" % i] = [Vector3(c.x + 236.4, 3.4, c.z + i * 50.0), PI / 2.0, 3.27]; rises["road end south %d" % i] = [Vector3(c.x + i * 60.0, 3.4, c.z + 196.4), 0.0, 3.27]
 	for k: String in rises:
 		await set_down(car, rises[k][0], rises[k][1]); var from := car.global_position; p.puppet = {"drive": Vector2(0, -1)}; await ticks(150); var went := Vector2(car.global_position.x - from.x, car.global_position.z - from.z).length()
@@ -441,15 +451,22 @@ func part_boards() -> void:
 
 func part_names() -> void:
 	var city := main.muse_city; var p := main.human; var wrong := []
-	for e: MuseElevator in city.gen.elevators: for at: Vector3 in [e._roof_exit, e._street_exit]: if main.area_at(at).get("name", "") != "Muse City": wrong.append(at)
-	for pad: Dictionary in city.gen.helipads: if String(pad.name) != "Old Town" and main.area_at(pad.pos).get("name", "") != "Muse City": wrong.append(pad.name)
-	check(wrong.is_empty(), "every roof, every street door and every pad of the city is in Muse City", wrong); wrong.clear()
-	for i in range(1, MuseBridge.PATH.size() - 1): for side: float in [-1.0, 0.0, 1.0]: var at: Vector3 = MuseBridge.edge(i, side, 5.0) if side != 0.0 else MuseBridge.PATH[i]; var n := String(main.area_at(at).get("name", "")); if n != ("City Bridge" if at.x > -262.0 or at.z > -290.0 else "Muse City"): wrong.append([i, at, n])
+	for e: MuseElevator in city.gen.elevators: for at: Vector3 in [e._roof_exit, e._street_exit]: if main.area_at(at).get("name", "") != "New Nibbling": wrong.append(at)
+	for pad: Dictionary in city.gen.helipads: if String(pad.name) != "Old Town" and main.area_at(pad.pos).get("name", "") != "New Nibbling": wrong.append(pad.name)
+	check(wrong.is_empty(), "every roof, every street door and every pad of the city is in New Nibbling", wrong); wrong.clear()
+	for i in range(1, MuseBridge.PATH.size() - 1): for side: float in [-1.0, 0.0, 1.0]: var at: Vector3 = MuseBridge.edge(i, side, 5.0) if side != 0.0 else MuseBridge.PATH[i]; var n := String(main.area_at(at).get("name", "")); if n != ("New Nibbling Bridge" if at.x > -262.0 or at.z > -290.0 else "New Nibbling"): wrong.append([i, at, n])
 	check(wrong.is_empty(), "the bridge has its own name", wrong); check(main.area_at(Main.START_AT).get("id", "") != "city_bridge" and main.area_at(Vector3(45, 0.3, -45)).get("id", "") != "city_bridge", "the old town keeps its names", [main.area_at(Vector3(45, 0.3, -45)).get("name", "")])
 	var seam := []; for i in 41: var id := String(main.area_at(MuseBridge.PATH[0].lerp(MuseBridge.PATH[1], i / 40.0) + Vector3.UP * 0.3).get("id", "")); if seam.is_empty() or seam[-1] != id: seam.append(id)
 	check(seam == ["seafront", "city_bridge"], "from the seafront straight on to the bridge, with nothing in between", seam)
-	await place(p, Vector3(30, 1.8, -120)); await ticks(120); check(main.area == "city_bridge" and main.ui.place.text == "City Bridge", "on the bridge the picture says so", main.ui.place.text)
-	await place(p, city.gen.elevators[7]._roof_exit + Vector3.UP * 0.3); await ticks(120); check(main.area == "muse_city", "and on a roof 130 m up it says Muse City", main.ui.place.text)
+	await place(p, Vector3(30, 1.8, -120)); await ticks(120); check(main.area == "city_bridge" and main.ui.place.text == "New Nibbling Bridge", "on the bridge the picture says so", main.ui.place.text)
+	await place(p, city.gen.elevators[7]._roof_exit + Vector3.UP * 0.3); await ticks(120); check(main.area == "muse_city" and main.ui.place.text == "New Nibbling", "and on a roof 130 m up it says New Nibbling", main.ui.place.text)
+	# It was made under another name, which only the credits and the files keep. Nothing that anybody reads while playing may still say it.
+	var old := []; var dirs: Array[String] = ["res://scripts", "res://scenes", "res://data", "res://expansions"]
+	while dirs.size():
+		var dir: String = dirs.pop_back(); for sub in DirAccess.get_directories_at(dir): dirs.append(dir.path_join(sub))
+		for f in DirAccess.get_files_at(dir):
+			if f.get_extension() in ["gd", "json", "tscn"]: for l in FileAccess.get_file_as_string(dir.path_join(f)).split("\n"): if (l.containsn("muse city") or l.containsn("muse island")) and not l.strip_edges().begins_with("#"): old.append([f, l.strip_edges().left(90)])
+	check(old.is_empty() and Signs.ALL.has("muse_city") and Save.fresh().has("muse_city"), "its old name is nowhere to be read, and its files, its signs and its saves still go by it", old)
 	# The map: what stands still, what moves, and the way out of the water.
 	var map: HumanMinimap = main.ui.minimaps[0]; if not map._ready_markers: map._make_markers()
 	var lifts := map.fixed_markers.filter(func(m: Dictionary) -> bool: return m.kind == "lift"); check(lifts.size() == city.gen.elevators.size() and city.gen.elevators.all(func(e: MuseElevator) -> bool: return lifts.any(func(m: Dictionary) -> bool: return m.pos.distance_to(Vector2(e._street_exit.x, e._street_exit.z)) < 0.5)), "all lifts are on the map", lifts.size())

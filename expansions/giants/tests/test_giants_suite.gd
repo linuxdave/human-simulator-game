@@ -101,6 +101,10 @@ class MockPlayerHarness:
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		printerr("This suite wakes the whale, and nobody may see that: run it with --headless.")
+		get_tree().quit(2)
+		return
 	print("=== GIANTS EXPANSION STANDALONE TEST SUITE ===")
 	_run_all_tests()
 	print("=== SUMMARY: %d passed, %d failed ===" % [_passed, _failed])

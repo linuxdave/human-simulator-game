@@ -10,19 +10,25 @@ const HELD_UP := 12.0			# an empty car goes home sooner when others are waiting 
 signal said(h: Human, line: String)		# for that player alone
 var driver: Human
 var passenger: Human
-var visual: Node3D
+var visual: MuseCars.Look
+var make := MuseCars.SALOON
 var speed := 0.0
 var home := Transform3D()
+var lane: MuseTraffic.Lane		# the way it goes round when nobody drives it, and who else goes there
 var route: PackedVector2Array
-var lengths := PackedFloat32Array()
 var route_total := 0.0
 var distance_along := 0.0
-var ai := false
+var place := -1				# which space at the kerb it was taken from (MuseKerb)
+var traffic: MuseTraffic
+var ahead := INF				# from its middle to the middle of the next one in its lane
+var far := false				# nobody is near: it only glides along its lane, now and then (MuseTraffic)
+var ai := false:
+	set(on):
+		if ai!=on and lane:lane.changed=true
+		ai=on
 var cruise := 7.2
 var _idle := 0.0
 var _entry: Dictionary = {}
-var _door: Dictionary = {}
-var _wheels: Array[Node3D] = []
 var _trail: Array[Transform3D] = []		# where it stood with firm ground all round it, the newest last
 var _wet := 0.0
 var _pedal_up := 0.0			# after a rescue the pedal counts again once it has been let go, or after this long
@@ -33,43 +39,40 @@ var _cool := 0.0
 var _blocked := 0.0			# how long something loose has been lying in a traffic car's way
 var _against := 0				# how many moments in a row a push has not got the car any further
 var _may := INF				# how fast a traffic car may go, for all that is in front of it
+var _steer := 0.0
+var _lean := 0.0
+var _beam: SpotLight3D
+var _parked := false			# still in its space at the kerb
+var _off := 0					# ticks since it last stood on the ground
+var _out := 0.0				# how fast it comes out of there, sideways
+var _waits := 0.0				# for those who drive past
 
-func setup(at: Vector3,yaw: float,hue: float,p: PackedVector2Array=PackedVector2Array(),s:=0.0) -> void:
-	name="TrafficCar" if not p.is_empty() else "ParkedCar"
+## kind: make, paint, roof, trade (MuseCars.pick)
+func setup(at: Vector3,yaw: float,kind: Array,l: MuseTraffic.Lane=null,s:=0.0) -> void:
+	name="TrafficCar" if l else "ParkedCar"
 	position=at;rotation.y=yaw
 	collision_layer=1|4; collision_mask=1|2|4|16
 	floor_snap_length=0.35
-	var shape:=BoxShape3D.new();shape.size=Vector3(1.85,1.38,4.32)
-	var box:=CollisionShape3D.new();box.position.y=0.72;box.shape=shape;add_child(box)
-	visual=MuseVehicles.car(self,Vector3.ZERO,0.0,hue)
-	# Articulated side doors and wheel visuals are parts of the actual car.
-	for side in [-1,1]:
-		var hinge:=Node3D.new();hinge.position=Vector3(side*0.91,0.68,-0.64);visual.add_child(hinge)
-		var panel:=MuseMeshFactory.box(Vector3(0.055,0.34,1.26),MuseMaterialFactory.mat("door%d"%int(hue*100),Color.from_hsv(hue,0.55,0.85),0.32,0.5))
-		panel.position=Vector3(0,0.0,0.64);hinge.add_child(panel)
-		var handle:=MuseMeshFactory.box(Vector3(0.09,0.045,0.24),MuseMaterialFactory.metal(2));handle.position=Vector3(side*0.025,0.09,1.06);hinge.add_child(handle)
-		_door[side]=hinge
-	for n in visual.get_children():
-		if n is MeshInstance3D and n.mesh is CylinderMesh: _wheels.append(n)
-	route=p
-	if route.size()>2:
-		ai=true
-		for i in route.size():
-			var l:=route[i].distance_to(route[(i+1)%route.size()]);lengths.append(l);route_total+=l
+	make=kind[0]
+	for q:Array in MuseCars.boxes(make):
+		var shape:=BoxShape3D.new();shape.size=q[1]
+		var box:=CollisionShape3D.new();box.position=q[0];box.shape=shape;add_child(box)
+	visual=MuseCars.Look.build(make,kind[1],kind[2],kind[3]);add_child(visual)
+	if l:
+		lane=l;route=l.points;route_total=l.total;ai=true
 		distance_along=fposmod(s,1.0)*route_total
 		_route_home=distance_along
 		var q:=point_at(distance_along);var next:=point_at(distance_along+0.6)
 		position=Vector3(q.x,at.y,q.y);rotation.y=atan2(q.x-next.x,q.y-next.y)
+		_who(1.0+float(int(distance_along*7.0)%89))
 	home=transform
 	add_to_group("usable");add_to_group("city_cars")
 
-func point_at(d: float) -> Vector2:
-	if route.is_empty(): return Vector2(position.x,position.z)
-	d=fposmod(d,route_total)
-	for i in route.size():
-		if d<=lengths[i]:return route[i].lerp(route[(i+1)%route.size()],d/maxf(lengths[i],0.001))
-		d-=lengths[i]
-	return route[0]
+func point_at(d: float) -> Vector2:return lane.at(d) if lane else Vector2(position.x,position.z)
+
+## Who is seen at the wheel, 0: nobody. Then its lamps are on after dark as well.
+func _who(n: float)->void:
+	visual.body.set_instance_shader_parameter("aboard",n);visual.body.set_instance_shader_parameter("going",1.0 if n>0.0 else 0.0)
 
 func _front() -> Vector3: return -global_basis.z.normalized()
 func _door_pos(h: Human) -> Vector3:
@@ -80,7 +83,8 @@ func can_use(h: Human) -> bool:
 	if h==driver or h==passenger:return absf(speed)<1.5 and not _entry.has(h)
 	if h.state!=Human.WALK or absf(speed)>1.7 or not h.is_on_floor():return false
 	if driver!=null and passenger!=null:return false
-	return h.global_position.distance_to(_door_pos(h))<2.3
+	if h.global_position.distance_to(_door_pos(h))<2.3:return true
+	return driver==null and passenger==null and h.global_position.distance_to(global_transform*Vector3(1.55,0.10,0.18))<2.3		# from the pavement as well, and over to the other seat
 func use_text() -> String: return "Get in as driver" if driver==null else "Ride as passenger"
 func use(h: Human) -> void:
 	if not can_use(h):return
@@ -90,7 +94,8 @@ func use(h: Human) -> void:
 		_begin_exit(h);return
 	ai=false;speed=0.0;velocity=Vector3.ZERO;_idle=0.0
 	h.last_safe=h.global_position
-	_entry[h]={"from":h.global_position,"t":0.0,"side":_seat_for(h),"exit":false}
+	var by:=1 if (global_transform.affine_inverse()*h.global_position).x>0.0 else -1
+	_entry[h]={"from":h.global_position,"t":0.0,"side":_seat_for(h),"door":by,"exit":false}
 	_cool=0.35
 	Save.state.stats.rides=int(Save.state.stats.rides)+1;Save.touch()
 
@@ -103,6 +108,7 @@ func _seat_for(h: Human)->int:
 	var side:int=-1 if driver==null else 1
 	if driver==null:driver=h
 	else:passenger=h
+	set_physics_process(true);_who(100.0+h.player);_parked=place>=0 and global_position.distance_to(home.origin)<0.6;_out=0.0
 	h.tongue.stow();h.city_car=self;h.state=Human.CITY_CAR;h.collision_layer=0;h.collision_mask=0;h.aboard=null
 	return side
 
@@ -115,13 +121,14 @@ func ride_along(h: Human)->bool:
 	return true
 
 func _seat(side: int) -> Vector3:
-	return global_transform*Vector3(side*0.43,0.31,0.05)
+	return global_transform*Vector3(side*0.36,-0.24 if make==MuseCars.OPEN else 0.31,0.20 if make==MuseCars.OPEN else 0.05)		# without a roof one sees them sit
 func _begin_exit(h: Human) -> void:
 	var side:int=-1 if h==driver else 1
 	var at:=_safe_exit(side,h)
 	if at==Vector3.INF:
 		said.emit(h,"No room to get out here. Move the car a little.");return
-	_entry[h]={"from":h.global_position,"to":at,"t":0.0,"side":side,"exit":true}
+	var by:=1 if (global_transform.affine_inverse()*at).x>0.0 else -1
+	_entry[h]={"from":h.global_position,"to":at,"t":0.0,"side":side,"door":by,"exit":true}
 	speed=0.0;velocity=Vector3.ZERO;_cool=0.45
 
 func _safe_exit(side: int,h: Human) -> Vector3:
@@ -142,6 +149,7 @@ func detach(h: Human) -> void:
 		driver=null;_at_rest=false
 		if passenger==null:speed=0.0;velocity.x=0.0;velocity.z=0.0		# with somebody still in it, it brakes by itself
 	if passenger==h:passenger=null
+	if driver==null:_who(0.0);_light(false)
 	if is_instance_valid(h):
 		h.city_car=null;h.rig.visible=true;h.state=Human.WALK;h.collision_layer=2|8;h.collision_mask=1|4|16
 		h.velocity=Vector3.ZERO
@@ -155,14 +163,14 @@ func _carry(h: Human,side: int,dt: float) -> void:
 		var t:=smoothstep(0.0,1.0,e.t)
 		h.rig.visible=true
 		h.global_position=(e.from as Vector3).lerp(e.to if e.exit else seat,t)
-		_door[side].rotation.y=float(side)*sin(e.t*PI)*1.05
+		visual.swing(e.door,float(e.door)*sin(e.t*PI)*1.05)
 		if e.t>=1.0:
-			_door[side].rotation.y=0.0
+			visual.swing(e.door,0.0)
 			if e.exit:
 				detach(h);h.last_safe=h.global_position;h.reset_physics_interpolation();return
-			_entry.erase(h);h.rig.visible=false
+			_entry.erase(h);h.rig.visible=make==MuseCars.OPEN
 	else:
-		h.global_position=seat;h.rig.visible=false
+		h.global_position=seat;h.rig.visible=make==MuseCars.OPEN
 	h.heading=atan2(_front().x,_front().z);h.velocity=velocity;h.pull=Vector3.ZERO
 
 func _drive_input(h: Human) -> Vector2:
@@ -185,8 +193,10 @@ func _physics_process(dt: float) -> void:
 		var brake:=driver.held("flop") or driver.held("jump")
 		if brake or not _entry.is_empty():target=0.0
 		speed=move_toward(speed,target,dt*(17.0 if brake else 7.2 if absf(gas)>0.1 else 4.0))
+		_steer=lerpf(_steer,-input.x*0.52,1.0-exp(-dt*9.0));_lean=lerpf(_lean,input.x*clampf(speed/TOP,-0.3,1.0)*0.052,1.0-exp(-dt*5.0))
 		if absf(speed)>0.25:rotation.y-=input.x*signf(speed)*minf(absf(speed)*0.21,1.9)*dt
-		var forward:=_front();velocity.x=forward.x*speed;velocity.z=forward.z*speed
+		if _parked:_come_out(gas,input.x,dt)
+		var forward:=_front();velocity.x=forward.x*speed-home.basis.x.x*_out;velocity.z=forward.z*speed-home.basis.x.z*_out
 		_fall(dt)
 		_step_kerb(forward*speed*dt)
 		var before:=velocity;var stood:=global_position
@@ -204,26 +214,53 @@ func _physics_process(dt: float) -> void:
 			var roll:=_front();velocity.x=roll.x*speed;velocity.z=roll.z*speed
 			_fall(dt);move_and_slide();speed=Vector3(velocity.x,0,velocity.z).dot(roll);_at_rest=is_on_floor() and absf(speed)<0.05
 			if _swam(dt):return
+		_lean=lerpf(_lean,0.0,1.0-exp(-dt*5.0))
 		if not passenger:
-			_idle+=dt
-			if _idle>HELD_UP and (not route.is_empty() or global_position.distance_to(home.origin)>8.0):_tidy_up()
+			_idle+=dt;var off:=global_position.distance_to(home.origin)
+			if _idle>HELD_UP and (lane or off>8.0 or (place>=0 and off>0.05)):_tidy_up()
+			elif _idle>3.0 and off<0.05 and _at_rest and _entry.is_empty() and not lane:		# at home: nothing more to do until somebody gets in
+				if place>=0:traffic.kerb.back(self)
+				else:set_physics_process(false)
 	if driver:_carry(driver,-1,dt)
 	if passenger:_carry(passenger,1,dt)
-	# Rotate tyres around their own axle, not the entire visual.
-	for w in _wheels:w.rotate_object_local(Vector3.UP,speed*dt/0.34)
+	if absf(speed)>0.01:visual.roll(speed*dt,_steer)
+	if absf(visual.body.rotation.z-_lean)>0.0005:visual.body.rotation.z=_lean
+	if driver and _entry.is_empty():_light(driver.world.mood!=null and driver.world.mood.night)
+
+## Out of the space at the kerb: past the one in front, however little room there is, and straight on in the lane. Whoever steers right or backs out does it alone.
+func _come_out(gas: float,turn: float,dt: float)->void:
+	var l:=home.affine_inverse()*global_position;var wide:=2.65 if absf(home.basis.z.z)>0.5 else 2.1
+	if l.x<-wide or absf(l.z)>6.0 or l.x>1.0:_parked=false;_out=0.0;return
+	if gas<0.1 or turn>0.5 or not _entry.is_empty():_out=move_toward(_out,0.0,dt*9.0);return
+	if l.x>-0.25 and traffic.cars.any(func(c: MuseRoadCar)->bool:
+		if c==self:return false
+		var q:=home.affine_inverse()*c.global_position;return absf(q.y)<2.0 and q.x<-1.2 and q.x>-4.4 and q.z>-6.0 and q.z<5.5+absf(c.speed)*0.9):
+		_waits+=dt;_out=0.0;speed=0.0;if _waits>0.5 and _waits-dt<=0.5:said.emit(driver,"First the others, then you.")
+		return
+	_waits=0.0
+	_out=move_toward(_out,1.9,dt*7.0);speed=minf(speed,0.5 if l.x>-1.6 else 3.5);_steer=lerpf(_steer,0.42 if l.x>-1.2 else -0.2,1.0-exp(-dt*14.0))
+	rotation.y=rotate_toward(rotation.y,home.basis.get_euler().y+0.17*sin(PI*clampf(-l.x/wide,0.0,1.0)),dt*0.6)
+
+## Its lamps shine on the road when it is dark and a player drives.
+func _light(on: bool)->void:
+	if on and _beam==null:
+		_beam=SpotLight3D.new();_beam.position=Vector3(0,0.78,-2.0);_beam.rotation.x=-0.10;_beam.spot_range=30.0;_beam.spot_angle=34.0;_beam.spot_attenuation=0.8;_beam.light_energy=5.0;_beam.light_color=Color(1.0,0.90,0.72);_beam.shadow_enabled=false;_beam.light_volumetric_fog_energy=0.3;add_child(_beam)
+	if _beam and _beam.visible!=on:_beam.visible=on
 
 ## Up a kerb, on to a lot or a road from the quay: a box with four painted wheels would stand still in front of two centimetres.
 func _step_kerb(move: Vector3)->void:
-	if move.length()<0.0005 or not is_on_floor():return
-	var hit:=KinematicCollision3D.new();var probe:=move.normalized()*maxf(move.length(),0.06)
-	if not test_move(global_transform,probe,hit) or not hit.get_collider() is StaticBody3D or hit.get_normal().y>0.6:return
-	if test_move(global_transform,Vector3.UP*KERB):return
-	var up:=global_transform;up.origin.y+=KERB
-	if test_move(up,probe):return
-	up.origin+=probe
-	if not test_move(up,Vector3.DOWN*(KERB+0.05),hit):return
-	var rise:=KERB+hit.get_travel().y
-	if rise>0.004:global_position.y+=rise+0.004
+	_off=0 if is_on_floor() else _off+1
+	if move.length()<0.0005 or _off>12:return		# on a rounded edge it is not on the floor for a moment
+	var hit:=KinematicCollision3D.new();var probe:=move.normalized()*(maxf(move.length(),0.06)+0.02)		# a little further than it goes, or an edge that lies exactly there stops it before it is seen
+	if not test_move(global_transform,probe,hit,0.001,false,4):return
+	if not range(hit.get_collision_count()).any(func(i: int)->bool:return hit.get_collider(i) is StaticBody3D and hit.get_normal(i).y<cos(floor_max_angle)):return		# only the road under it
+	# As little as it takes to get past, and not as high as the ground is behind the edge: at a corner of the pavement the car touches it with a rounded edge of its own, and that lies lower.
+	var up:=global_transform
+	for i in range(1,8):
+		var rise:=KERB*i/7.0;up.origin.y=global_position.y+rise
+		if test_move(up,probe):continue
+		if not test_move(global_transform,Vector3.UP*rise):global_position.y+=rise+0.004;velocity.y=maxf(velocity.y,0.0)
+		return
 
 ## Loose things fly, people tumble, and the car goes on: only walls and other cars stop it. Nobody is ever hurt.
 func _shove(before: Vector3,stuck: bool,dt: float)->void:
@@ -311,7 +348,7 @@ func _swam(dt: float)->bool:
 		var to_sea:=fell-back.origin;to_sea.y=0.0
 		if (-back.basis.z).dot(to_sea.normalized())>0.5:back.basis=back.basis.rotated(Vector3.UP,PI)
 		global_transform=back;reset_physics_interpolation();speed=0.0;velocity=Vector3.ZERO;_pedal_up=1.6;_entry.clear();_trail.assign([back])
-		for side in _door:_door[side].rotation.y=0.0
+		for side:int in [-1,1]:visual.swing(side,0.0)
 		Fx.dust(get_parent(),back.origin)
 		for h in users:
 			_carry(h,-1 if h==driver else 1,0.0);h.reset_physics_interpolation()
@@ -348,6 +385,7 @@ func _seen()->bool:
 ## An empty car away from its place is taken back once everybody has walked off, best while nobody is looking:
 ## soon when the traffic is waiting behind it, else after a while.
 func _tidy_up()->void:
+	if (Engine.get_physics_frames()+get_index())%12!=0:return
 	var waiting:=get_tree().get_nodes_in_group("city_cars").any(func(c:MuseRoadCar)->bool:return c!=self and c.ai and c.speed<0.1 and c.global_position.distance_to(global_position)<9.0)
 	var patience:=HELD_UP if waiting else PARK_WAIT
 	if _idle>patience and not _near_any(10.0 if waiting else 30.0) and (_idle>patience*2.0 or not _seen()):
@@ -355,16 +393,17 @@ func _tidy_up()->void:
 		if global_position.distance_to(stood)>1.0:Fx.dust(get_parent(),stood+Vector3.UP*0.3)
 
 func _ai_tick(dt: float) -> void:
-	var q:=point_at(distance_along+2.0);var near:=point_at(distance_along+0.4)
-	var ahead:=point_at(distance_along+6.0)
-	var direction:=Vector3(q.x-global_position.x,0,q.y-global_position.z).normalized()
-	var turn:=absf(Vector2(near.x-global_position.x,near.y-global_position.z).angle_to(Vector2(ahead.x-q.x,ahead.y-q.y)))
-	var desired:=cruise*lerpf(1.0,0.48,clampf(turn*2.0,0.0,1.0))
-	# Yield to pedestrians and other vehicles with actual physics body collision as hard stop.
-	# With nobody about, every fourth moment is often enough: that is 24 cm of road.
-	if _near_any(40.0) or (Engine.get_physics_frames()+get_index())%4==0:_may=_way_ahead(direction)
-	desired=minf(desired,_may)
+	var here:=Vector2(global_position.x,global_position.z)
+	var near:=point_at(distance_along+0.4);var q:=point_at(distance_along+2.0);var front:=point_at(distance_along+6.0)
+	var direction:=Vector3(q.x-here.x,0,q.y-here.y).normalized()
+	var turn:=(near-here).angle_to(front-q)
+	var desired:=cruise*lerpf(1.0,0.48,clampf(absf(turn)*2.0,0.0,1.0))
+	# Behind the next one in the lane, before people on a crossing, and for everything that has a body as a hard stop.
+	# Every second moment is often enough to look: that is 12 cm of road.
+	if (Engine.get_physics_frames()+get_index())%2==0:_may=_way_ahead(direction)
+	desired=minf(minf(desired,_may),minf(_behind(),_crossing()))
 	speed=move_toward(speed,desired,dt*(8.2 if desired<speed else 2.6))
+	_steer=lerpf(_steer,clampf(-turn*0.9,-0.5,0.5),1.0-exp(-dt*8.0));_lean=lerpf(_lean,clampf(turn*speed*0.007,-0.035,0.035),1.0-exp(-dt*5.0))
 	if speed<0.01:velocity=Vector3.ZERO;return
 	var step:=speed*dt
 	var target:=point_at(distance_along+step)
@@ -383,22 +422,38 @@ func _ai_tick(dt: float) -> void:
 	distance_along=fposmod(distance_along+step,route_total)
 	velocity=(global_position-old)/maxf(dt,0.0001)
 
+func _behind()->float:return maxf(0.0,(ahead-6.2)*0.9)
+
+## Before a crossing with somebody on it.
+func _crossing()->float:
+	var c:=lane.stop_after(distance_along)
+	return INF if c.x>16.0 or not traffic.held(int(c.y)) else sqrt(maxf(0.0,7.0*(c.x-0.3)))
+
 ## How fast it may go for all that is in front of it, over the whole width of the car: not at all, or at a crawl
-## when it is only a chair that somebody has left in the road.
+## when it is only a chair that somebody has left in the road. Who comes the other way does not count: they never cross.
 func _way_ahead(direction: Vector3)->float:
-	if _near_any(3.8):return 0.0
-	for c in get_tree().get_nodes_in_group("city_cars"):
-		if c==self:continue
-		var d:Vector3=c.global_position-global_position
-		if d.length()<maxf(5.5,speed*1.2) and direction.dot(d.normalized())>0.75:return 0.0
+	for h in Human.all:if h.city_car==null and h.helicopter==null and h.global_position.distance_to(global_position)<3.8:return 0.0		# somebody on foot; a player's car is something it sees
 	var space:=get_world_3d().direct_space_state;var across:=direction.cross(Vector3.UP)*0.95;var may:=INF
 	for k:float in [0.0,-1.0,1.0]:
 		var eye:=global_position+Vector3.UP*0.75+across*k
-		var r:=space.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye+direction*maxf(4.6,1.9+speed*0.9),1|2|4,[get_rid()]))
-		if r.is_empty():continue
+		var r:=space.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye+direction*maxf(4.6,1.9+speed*0.9),1|2|4|16,[get_rid()]))
+		if r.is_empty() or (r.collider is MuseRoadCar and r.collider.ai and r.collider.lane!=lane):continue
 		if not r.collider is RigidBody3D or r.collider is Beast or r.collider.freeze:return 0.0
 		may=2.2
 	return may
+
+## Nobody is near enough to see how it does it: along the lane in larger steps, behind the next one, and not through anything.
+static var _look_out:=PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,1|4)
+func glide(dt: float)->void:
+	var front:=point_at(distance_along+6.0);var q:=point_at(distance_along+2.0);var p:=point_at(distance_along)
+	var way:=(q-p).normalized();var want:=minf(cruise*lerpf(1.0,0.48,clampf(absf(way.angle_to(front-q))*2.0,0.0,1.0)),minf(_behind(),_crossing()))
+	_look_out.from=Vector3(p.x,global_position.y+0.75,p.y);_look_out.to=_look_out.from+Vector3(way.x,0,way.y)*maxf(4.6,1.9+speed*0.9);_look_out.exclude=[get_rid()]
+	var r:=get_world_3d().direct_space_state.intersect_ray(_look_out)
+	if r and not (r.collider is RigidBody3D and not r.collider.freeze) and not (r.collider is MuseRoadCar and r.collider.ai and r.collider.lane!=lane):want=0.0
+	speed=move_toward(speed,want,dt*(8.2 if want<speed else 2.6))
+	if speed<0.01:velocity=Vector3.ZERO;return
+	distance_along=fposmod(distance_along+speed*dt,route_total);p=point_at(distance_along);q=point_at(distance_along+0.6);way=(q-p).normalized()
+	transform=Transform3D(Basis(Vector3.UP,atan2(-way.x,-way.y)),Vector3(p.x,position.y,p.y));velocity=Vector3(way.x,0,way.y)*speed
 
 ## To the side of the road with it. What will not budge goes home, if it has one, once nobody is about.
 func _brush_aside(o: RigidBody3D,way: Vector3,dt: float)->void:
@@ -427,5 +482,5 @@ func _recover(force: bool) -> void:
 	for h in _users():
 		var dry:=h.last_safe		# proved dry by _safe_exit() while the car stood on firm ground
 		detach(h);h.put(dry+Vector3.UP*0.12 if force else home.origin+Vector3.UP*0.6)
-	transform=recovered;_at_rest=true;_wet=0.0;reset_physics_interpolation();speed=0.0;velocity=Vector3.ZERO;_idle=0.0
-	if not route.is_empty():ai=true;distance_along=new_s
+	transform=recovered;_at_rest=true;_wet=0.0;reset_physics_interpolation();speed=0.0;velocity=Vector3.ZERO;_idle=0.0;_lean=0.0;visual.body.rotation.z=0.0
+	if lane:distance_along=new_s;ai=true;_who(1.0+float(int(new_s*7.0)%89));set_physics_process(true)

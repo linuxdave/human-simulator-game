@@ -57,7 +57,7 @@ Visually distinct from the 33m Enormouth: an ancient ~85m bioluminescent baleen 
   - `show_scene(stage, seconds, t, info)`: once per physics tick with `"gulp"`, `"spit"`, then `"end"` or `"cancel"`. Show the scene from a quiet place, or cover the picture.
   - `spit_origin(landing, mouth) -> Vector3`: where the player comes flying from (a place near the beach, not the mouth 100m away). `ocean_spit_flight` says during which part of the spit.
   - `may_start(kind) -> bool`: `false` keeps another giant away for now.
-- **In The Human Simulator it is locked** (`GiantsHost.TIDECROWN_CHECKED`) until `tests/world_polish/flash.gd` has passed on the Windows PC. That test never shows the picture: the window stays grey.
+- **In The Human Simulator it is locked** (`GiantsHost.TIDECROWN_CHECKED`) until `res://tests/world_polish/flash.tscn -- --test-save --what tide --wake-tidecrown` has passed on the Windows PC. That test never shows the picture: the window stays grey. It refuses to start unless it is told what to look at, and Tidecrown has to be named twice.
 
 ### 2. Night Forest Guardian — *"Briarstride"* (~17.9m Woodland Spirit)
 A towering gnarled cedar-bark & emerald-moss stag-treant with a carved wooden stag mask, glowing amber lantern eyes, branching antler crown, hanging firefly-lantern hands, drifting golden spores, and foliage disruption leaf bursts.
@@ -202,9 +202,9 @@ Call `ctrl.get_symptoms()` at any time to drive HUD indicators, ambient audio, o
 After generating assets (if using the source-only package), open `project.godot` at the extracted root in Godot 4.8 (Forward+), or run from CLI inside the extracted folder:
 
 ```bash
-# Run the deterministic automated test suite (168 assertions)
+# Run the deterministic automated test suite (168 assertions). Only without a window: it lets every giant do everything
 godot --headless --path . res://expansions/giants/tests/test_giants_suite.tscn
 
-# Run the playable 3D sandbox demo
+# Run the playable 3D sandbox demo. Tidecrown stays asleep in it: from the player's own camera its gulp flashes
 godot --path . res://expansions/giants/demo/giants_demo.tscn
 ```

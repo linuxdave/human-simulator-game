@@ -27,7 +27,7 @@ func _ready() -> void:
 	for i in sk.get_bone_count(): b[sk.get_bone_name(i)] = i; up_of.append(sk.get_bone_parent(i)); rest.append(sk.get_bone_global_rest(i).origin); pose.append(Transform3D(Basis(), rest[i]))
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): parts[String(m.name).trim_prefix("m_")] = m; m.custom_aabb = AABB(Vector3(-2.5, -1.5, -2.5), Vector3(5, 5, 5)); m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	face = ShaderMaterial.new(); face.shader = preload("res://shaders/face.gdshader"); parts.head.material_override = face
-	var skin := StandardMaterial3D.new(); skin.albedo_color = Color(0.055, 0.20, 0.80) if human.player == 0 else Color(0.78, 0.17, 0.03); skin.roughness = 0.44; skin.clearcoat_enabled = true; skin.clearcoat = 0.35; skin.clearcoat_roughness = 0.25; skin.rim_enabled = true; skin.rim = 0.22; skin.rim_tint = 0.6; parts.body.material_override = skin; _skin_material = skin
+	var skin := StandardMaterial3D.new(); skin.albedo_color = Color(0.055, 0.20, 0.80) if human.player == 0 else Color(0.78, 0.17, 0.03); skin.roughness = 0.44; skin.clearcoat_enabled = true; skin.clearcoat = 0.35; skin.clearcoat_roughness = 0.25; skin.rim_enabled = true; skin.rim = 0.22; skin.rim_tint = 0.6; near(skin); parts.body.material_override = skin; _skin_material = skin
 	Bus.outfit_changed.connect(_changed); dress()
 
 
@@ -118,6 +118,26 @@ func dress(outfit: Dictionary = human.outfit()) -> void:
 			g.transform = Transform3D(r.scaled(Vector3.ONE * k), o); a.add_child(g); list.append(a)
 			if w.has("light"): var l := SpotLight3D.new(); l.light_color = Color(1.0, 0.86, 0.62); l.light_energy = w.light[0]; l.spot_range = w.light[1]; l.spot_angle = w.light[2]; l.spot_attenuation = 0.8; l.position = o + Vector3(w.light[3], w.light[4], w.light[5]); l.rotation = Vector3(deg_to_rad(-w.light[6]), PI, 0); a.add_child(l)
 		worn[slot] = list
+	thin(self)
+
+
+## Whatever of a body is right in front of the lens thins out: see shaders/near.gdshaderinc. The materials of the world stay as they are, a body gets its own copies of what it wears.
+const DUMP := preload("res://shaders/dump.gdshader")
+const DUMP_WORN := preload("res://shaders/dump_worn.gdshader")
+static var _thinned := {}
+static func thin(all: Node) -> void:
+	for g: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
+		if g.material_override: g.material_override = _thin(g.material_override)
+		elif g.mesh: for i in g.mesh.get_surface_count(): g.set_surface_override_material(i, _thin(g.get_active_material(i)))
+static func _thin(m: Material) -> Material:
+	var s := m as BaseMaterial3D; var found := m as ShaderMaterial; if found and found.shader != DUMP or s and s.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED or m == null: return m
+	var key := m.get_instance_id()
+	if not _thinned.has(key):
+		var c := m.duplicate() as Material; _thinned[key] = c
+		if s: near(c)
+		else: (c as ShaderMaterial).shader = DUMP_WORN
+	return _thinned[key]
+static func near(m: BaseMaterial3D, gone := 0.5, there := 1.0) -> void: m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER; m.distance_fade_min_distance = gone; m.distance_fade_max_distance = there
 
 
 ## The same hat in other colours, perhaps with a bobble.

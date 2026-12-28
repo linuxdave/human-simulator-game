@@ -19,19 +19,24 @@ static func build(parent: Node3D, spec: Dictionary) -> Dictionary:
     root.position = spec["pos"] as Vector3
     parent.add_child(root)
     var facade: Material = spec["material"] as Material
+    var ring: bool = bool(spec.get("ring", false))        # houses all round it: then it has no shops of its own and no wide base, those are theirs
     match arch:
         "setback_tower": _setback(root, wdt, dep, h, facade)
         "curved_corner": _curved(root, wdt, dep, h, facade)
-        "podium_tower": _podium(root, wdt, dep, h, facade)
+        "podium_tower":
+            if ring: _core(root, wdt, dep, h, facade, false)
+            else: _podium(root, wdt, dep, h, facade)
         "stepped_terrace": _stepped(root, wdt, dep, h, facade)
         "landmark_crown": _landmark(root, wdt, dep, h, facade, bool(spec.get("helipad", false)))
         "courtyard_low": _courtyard(root, wdt, dep, h, facade)
         "glass_wedge": _wedge(root, wdt, dep, h, facade)
         "brick_midrise": _core(root, wdt, dep, h, facade, true)
-        "slim_point": _slim(root, wdt, dep, h, facade)
+        "slim_point":
+            if ring: _core(root, wdt * 0.62, dep * 0.62, h, facade, false)
+            else: _slim(root, wdt, dep, h, facade)
         _: _core(root, wdt, dep, h, facade, false)
     var front: Dictionary = front_of(arch, wdt, dep, bool(spec.get("lift", false)))
-    _storefront(root, front)
+    if not ring: _storefront(root, front)
     _parapet_and_roof(root, wdt, dep, h, spec)
     var result: Dictionary = {"root": root, "front": front, "roof_pos": (spec["pos"] as Vector3) + Vector3(0.0, h, 0.0), "height": h, "archetype": arch}
     if bool(spec.get("helipad", false)):

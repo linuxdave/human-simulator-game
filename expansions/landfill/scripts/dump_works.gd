@@ -32,7 +32,9 @@ func mesh(k: String, coat: Material = null) -> Mesh: var m: Mesh = load("res://a
 
 
 func picture(k: String, far := 0.0) -> MeshInstance3D:
-	var g := MeshInstance3D.new(); g.mesh = mesh(k); g.name = k.to_pascal_case(); g.set_meta("asset", k); var big := g.mesh.get_aabb().size.length(); g.visibility_range_end = far if far > 0.0 else clampf(big * 26.0, 90.0, 900.0); return g
+	var g := MeshInstance3D.new(); g.mesh = mesh(k); g.name = k.to_pascal_case(); g.set_meta("asset", k); var big := g.mesh.get_aabb().size.length(); g.visibility_range_end = far if far > 0.0 else clampf(big * 26.0, 90.0, 900.0)
+	if k == "flume": g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED		# on ultra its thin wall throws blotches of bounced light into its own shade, and they rush past whoever slides
+	return g
 
 
 func fill(b: Node3D, k: String, t := Transform3D.IDENTITY) -> void:

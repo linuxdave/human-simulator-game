@@ -1,5 +1,5 @@
 extends "res://tests/v21_save.gd"
-## A game from 0.21.1 goes on in 0.22.0, on the path the game itself takes: three starts one after the other, in the folder where the saves really are. It refuses to run unless that folder belongs to a test build.
+## A game from 0.21.1 goes on in 0.22.0 and in every version after it, on the path the game itself takes: three starts one after the other, in the folder where the saves really are. It refuses to run unless that folder belongs to a test build.
 ##   --part prepare	puts the games of 0.21.0 and 0.21.1 there, as those versions have written them
 ##   --part play		the first start of this version: everything is there, nothing is written until something happens, and the first job on the landfill makes the new entry
 ##   --part sea		old games that were left anywhere above or in the water where the landfill is now: everybody begins on open, dry ground. --slice 0/4 does every fourth place
@@ -7,6 +7,7 @@ extends "res://tests/v21_save.gd"
 const NOTES := "user://v22-save-qa.json"
 const OLD := ["0.21.0/game.json", "0.21.1/game.json", "0.21.1/game.json.bak"]
 var main: Main
+var mine := str(ProjectSettings.get_setting("application/config/version"))
 
 
 func _ready() -> void:
@@ -39,20 +40,20 @@ func _start() -> void:
 
 
 func part_play() -> void:
-	var mine := str(ProjectSettings.get_setting("application/config/version")); check(mine == "0.22.0" and Save.folder == "user://saves/0.22.0", "this is 0.22.0 and has a folder of its own", Save.folder); var was := _was()
+	check(Save.numbers(mine) >= [0, 22, 0] and Save.folder == "user://saves/" + mine, "this is %s and has a folder of its own" % mine, Save.folder); var was := _was()
 	var gone := _lost(was, Save.state); check(gone.is_empty() and Save.notice == "", "the game goes on from 0.21.1 with everything in it", gone if gone else "%d things" % was.size()); check(not Save.state.has("landfill"), "nothing about the landfill yet"); check(not DirAccess.dir_exists_absolute(Save.folder), "and nothing is written while it loads")
 	await _start(); var h := main.human; var at := Vector3(was.at[0], was.at[1], was.at[2]); check(h.global_position.distance_to(at) < 4.0, "one stands where one left off", "%.1f m away" % h.global_position.distance_to(at)); check(main.pets.has("gnome") and main.pets.has("dog"), "the pets are there"); check(Save.has("hat_from_the_future") and Save.state.items.has("hat_city_rotor") and Save.state.outfit.hat == "hat_cone", "and the clothes, on one's head as well")
 	main.duo.start(); for i in 30: await get_tree().physics_frame
 	var j := main.landfill.jobs; check([0, 1].all(func(who: int) -> bool: return j.count(who, "feed") + j.count(who, "sort") + j.count(who, "plunge") == 0), "both of them begin the landfill at nothing"); j.start(h, "feed"); j.add(h, "feed", 3); j.add(h, "plunge", 1, "gate"); j.add(main.duo.guest, "sort", 2); check(Save.store(), "the first save of this version")
-	var now: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://saves/0.22.0/game.json")); var new: Dictionary = now.get("landfill", {}); check(int(new.get("0", {}).have.feed) == 3 and new["0"].have.plunge == ["gate"] and int(new["1"].have.sort) == 2, "it has the new entry for the landfill, for each of the two", new); var lost := _lost(was, now); check(lost.is_empty() and now.v == was.v, "and everything 0.21.1 knew", lost if lost else "%d things and the landfill" % was.size())
+	var now: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://saves/%s/game.json" % mine)); var new: Dictionary = now.get("landfill", {}); check(int(new.get("0", {}).have.feed) == 3 and new["0"].have.plunge == ["gate"] and int(new["1"].have.sort) == 2, "it has the new entry for the landfill, for each of the two", new); var lost := _lost(was, now); check(lost.is_empty() and now.v == was.v, "and everything 0.21.1 knew", lost if lost else "%d things and the landfill" % was.size())
 	_untouched("after playing")
 
 
 func part_again() -> void:
-	var was := _was(); check(Save.folder == "user://saves/0.22.0" and Save.notice == "" and int(Save.state.get("landfill", {}).get("0", {}).get("have", {}).get("feed", 0)) == 3, "the next start goes on from the file of 0.22.0")
+	var was := _was(); check(Save.folder == "user://saves/" + mine and Save.notice == "" and int(Save.state.get("landfill", {}).get("0", {}).get("have", {}).get("feed", 0)) == 3, "the next start goes on from the file of %s" % mine)
 	await _start(); var h := main.human; var j := main.landfill.jobs; check(j.count(0, "feed") == 3 and j.has(0, "gate") and j.count(1, "sort") == 2, "with what both of them had on the landfill")
 	j.add(h, "feed", 7); for i in 90: await get_tree().physics_frame
-	check(j.won(0, "feed") and Save.has("hat_dookie") and Save.state.missions.dump_feed.done, "seven more poops, and the job is done and the prize is theirs"); check(Save.store(), "it can be saved"); var now: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://saves/0.22.0/game.json")); var lost := _lost(was, now).filter(func(q: Array) -> bool: return q[0] != "/outfit/hat"); check(lost.is_empty() and now.items.has("hat_dookie") and now.items.has("hat_cone") and now.outfit.hat == "hat_dookie", "the prize is in the file and on one's head, as with every prize, and everything from 0.21.1 is still there", lost)
+	check(j.won(0, "feed") and Save.has("hat_dookie") and Save.state.missions.dump_feed.done, "seven more poops, and the job is done and the prize is theirs"); check(Save.store(), "it can be saved"); var now: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://saves/%s/game.json" % mine)); var lost := _lost(was, now).filter(func(q: Array) -> bool: return q[0] != "/outfit/hat"); check(lost.is_empty() and now.items.has("hat_dookie") and now.items.has("hat_cone") and now.outfit.hat == "hat_dookie", "the prize is in the file and on one's head, as with every prize, and everything from 0.21.1 is still there", lost)
 	_untouched("after two starts")
 
 

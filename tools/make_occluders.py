@@ -34,7 +34,7 @@ def rect(mask):         # largest rectangle of ones: (area, y0, y1, x0, x1)
     return best
 out={}
 for n in g['nodes']:
-    if 'mesh' not in n or 'building' not in n['name'] or '_01_' in n['name'] or 'ivy' in n['name']: continue
+    if 'mesh' not in n or 'building' not in n['name'] or '_01_' in n['name'] or 'ivy' in n['name'] or n['name']=='paris_building_6': continue      # number 6 has a yard between its walls, and the box would lie right across it
     t=soup(n); ang=best_angle(t.reshape(-1,3)[:,[0,2]]); c,s=np.cos(np.radians(ang)),np.sin(np.radians(ang)); R=np.array([[c,0,s],[0,1,0],[-s,0,c]]); q=t@R.T     # turned so that its walls run along the axes
     e1=np.linalg.norm(q[:,1]-q[:,0],axis=1); e2=np.linalg.norm(q[:,2]-q[:,0],axis=1); k=np.clip(np.ceil(np.maximum(e1,e2)/(V*0.45)).astype(int),1,90); pts=[]
     for m in np.unique(k):      # points spread over every triangle, closer together than one cell

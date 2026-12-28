@@ -3,6 +3,7 @@ class_name Hunt extends "res://expansions/ocean/scripts/ocean_encounter.gd"
 ## This connects them with the game, and puts a belly in between. Each player has a hunt of their own, with a monster of its own, and neither knows anything of the other's.
 
 const INSIDE := &"inside"
+const HEEL := 8.5				# metres by which the dark shape stays further away than in the module: its nose ends at the swimmer
 var deep: Deep
 var h: Human
 var site := Vector3.ZERO		# where it happened
@@ -41,7 +42,15 @@ func _process(dt: float) -> void:
 	_dt = maxf(dt, 0.001)
 	if inside(): fx.tick(dt); shine.paint(dt); return
 	if is_showing() and _show and not _show._skipping and _swallowed > 0 and _show.total > 1.2 and (h.pressed("jump") or h.pressed("use")): skip()
-	super(dt); shine.paint(dt)
+	super(dt); shine.paint(dt); if _phase in [&"hush", &"rise", &"gulp"]: deep.look_on(self)
+
+
+## The last sign is the dark shape that comes straight at the swimmer. In the module it does not stop before its head is eight metres past them, and here that is right under the camera, which hangs low over the water:
+## the lower half of the picture went dark, light, dark and light again within a second. So it comes as far as the swimmer, and no further.
+func _paint_omen(dt: float) -> void:
+	super(dt); if _presence <= 0.0 or not _omen.has("last") or float(_omen.dread) < 0.775: return
+	var by: Vector3 = _omen.view * (1.0 - pow(1.0 - clampf((float(_omen.dread) - 0.785) / 0.20, 0.0, 1.0), 1.5)) * HEEL * creature_scale; var l: Array = _omen.last; l[0] += by
+	fx.shape(l[0], l[1], l[2], l[3], l[4], (fx._values.shape as Vector4).w); var g: Vector4 = fx._values.glow; fx.glow(Vector3(g.x, 0.0, g.y) + by, g.z, g.w)
 
 
 ## Deep water all round, and nothing floating in it: not the ship, not Mildred, no pier.

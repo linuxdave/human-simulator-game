@@ -23,6 +23,7 @@ func setup(m: Main, gen: MuseCityGenerator) -> void:
 	for x in [-593.0,-557.0,-533.0,-478.0,-418.0]:
 		for z in [-505.5,-455.5]:
 			var q:=Vector3(x,3.36,z)
+			if gen.blocks.any(func(b:MuseBlock)->bool:return absf(q.x-b.position.x)<23.0 and absf(q.z-b.position.z)<19.0):continue		# lamps of its own
 			lamps.append(Transform3D(Basis(Vector3.UP,PI),q))
 			flowers.append(Transform3D(Basis(Vector3.UP,PI),q))
 	_batch("town","paris_streetlight_01b_1",lamps,220.0)
@@ -31,24 +32,14 @@ func setup(m: Main, gen: MuseCityGenerator) -> void:
 	for p: Vector3 in [Vector3(-506,3.50,-454),Vector3(-474,3.50,-454),Vector3(-667.2,3.50,-350),Vector3(-367.2,3.50,-600)]:
 		_prop("bin_b",p,0.0)
 	# Four places to find again, by plot of the generator.
-	for q: Array in [["cafe","-1,0"],["bakery","0,1"],["mail","1,0"],["market","-2,2"]]:_shop(q[0],gen.fronts[q[1]])
+	for b in gen.blocks:if MuseCityPlan.NAMED.has(b.plan.id):_shop(MuseCityPlan.NAMED[b.plan.id],b)
 	# A rideable city scooter speeds the long trip once the bridge has been discovered.
 	var sc:=Scooter.park(Vector3(-298.0,3.45,-304.0),PI,Vector3.UP);sc.name="MuseCityScooter";main.world.props.add_child(sc)
 
-## The name of a shop on the free wall above its awnings, and its picture on an arm for whoever comes along the pavement: in the middle of the front,
-## or on the wider side of the lift that stands before it. A shop floor has no wall above it; there the name has a piece of its own on the edge of the roof.
-func _shop(id:String,plot:Dictionary)->void:
-	var f:Dictionary=plot.front;var base:Vector3=plot.at;var wide:=Signs.size(id).x+0.12;var side:=1.0;var x:=0.0;var y:=5.8;var face:float=f.face
-	if f.lift:
-		if float(f.right)<-float(f.left)-0.01:side=-1.0
-		var rim:float=f.right if side>0.0 else -float(f.left)
-		x=side*minf((rim+2.3)*0.5,rim-wide*0.5-1.0)
-	if f.hall:
-		y=MuseBuildingFactory.HALL+0.35+1.05
-		MuseMeshFactory.solid_box(self,Vector3(wide+2.1,2.1,0.45),base+Vector3(x,y,face-0.225),MuseMaterialFactory.stone(1))
-		MuseMeshFactory.solid_box(self,Vector3(wide+2.3,0.16,0.62),base+Vector3(x,y+1.13,face-0.225),MuseMaterialFactory.concrete(2))
-	Signs.on_wall(self,id,Transform3D(Basis(),base+Vector3(x,y,face)),3)
-	Signs.on_arm(self,id+"_round",Transform3D(Basis(),base+Vector3(x+side*(wide*0.5+0.55),y+0.60,face)),0.42)
+## The four shops that are on the map have a second sign, for whoever looks for them from the end of the street: their picture on an arm high over the pavement.
+func _shop(id:String,b:MuseBlock)->void:
+	var h:Dictionary=b.ring.houses.filter(func(q:Dictionary)->bool:return MuseTrades.ALL[q.trade][MuseTrades.ID]==id and q.side==MuseCityPlan.SOUTH)[0]
+	Signs.on_arm(self,id+"_round",b.transform*MuseCityPlan.stand(h.side,h.x)*Transform3D(Basis(),Vector3((1.0 if h.door>0 else -1.0)*(h.w*0.5-0.32),MuseFronts.HALL+1.35,0.0)),0.42)
 
 func _cafe(c: Vector3) -> void:
 	var tables: Array[Transform3D]=[]

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/paint_shops.gd" id="1"]
+
+[node name="PaintShops" type="Node"]
+script = ExtResource("1")

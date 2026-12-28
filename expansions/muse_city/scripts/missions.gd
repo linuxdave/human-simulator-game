@@ -44,7 +44,7 @@ func start_mission(player: int, mission: String) -> String:
     (progress[player] as Dictionary)[mission] = done_so_far(player, mission)
     var t: Dictionary = _next_target(player, mission)
     current_target[player] = t
-    var text: String = "%s: %s" % [TITLE[mission], String(t.get("label", "Explore Muse City"))]
+    var text: String = "%s: %s" % [TITLE[mission], String(t.get("label", "Explore New Nibbling"))]
     emit_signal("hud_updated", player, text)
     return text
 func done_so_far(player: int, mission: String) -> int: return int((progress.get(player, {}) as Dictionary).get(mission, 0))

@@ -1,5 +1,5 @@
 class_name Landfill extends Node3D
-## Mount Stinkmore and the Number Two Works: the dump and the sewage plant on the coast across the water from Muse City.
+## Mount Stinkmore and the Number Two Works: the dump and the sewage plant on the coast across the water from New Nibbling.
 ## The ground is a land of its own in Terrain (data/terrain/landfill.json, shaped by tools/landfill/land.py); everything that stands on it is put there from here.
 ## The truck road comes over from the city's street at ROAD: that line is all the two have in common.
 

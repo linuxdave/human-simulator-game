@@ -238,7 +238,7 @@ func _burping(dt: float) -> void:
 
 
 func _blow_out(h: Human, way: Vector3) -> void:
-	h.tongue.let_go(); var d := way + Vector3(2.0, 1.0, 0) - h.global_position; h.flung(d.normalized() * clampf(d.length() * 1.6, 14.0, 34.0) + Vector3.UP * 4.0); h.state = Human.FLOP; h.flop_left = 2.0; h.camera.shake(1.0)
+	h.tongue.let_go(); var d := way + Vector3(2.0, 1.0, 0) - h.global_position; h.flung(d.normalized() * clampf(d.length() * 1.6, 14.0, 34.0) + Vector3.UP * 4.0); h.state = Human.FLOP; h.flop_left = 2.0; h.camera.shake(1.0); h.camera.gently()
 
 
 ## The clock, and what is left to do: at the top of this player's own part of the picture.

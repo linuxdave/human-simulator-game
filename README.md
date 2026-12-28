@@ -12,7 +12,7 @@ Authentic v0.22.0 in-engine captures across weather, time of day and islands; st
 
 ## Play the public edition
 
-**Windows x64 · Version 0.22.0 · Early playable preview · Godot 4.8**
+**Windows x64 · Version 0.23.0 · Early playable preview · Godot 4.8**
 
 [Download the Windows installer](https://github.com/linuxdave/human-simulator-game/releases/latest/download/Human-Simulator-Setup.exe)
 
@@ -45,7 +45,13 @@ Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are requ
 | ![Number Two Works](docs/media/sewage-works.webp) | ![Trash heaps on Mount Stinkmore](docs/media/dump-detail.webp) |
 | **The Number Two Works** | **Mount Stinkmore** |
 
-### What's new in v0.22.0
+### What's new in v0.23.0
+
+- **New Nibbling:** rebuilt city blocks, shops, signs and traffic, with the city connected to the landfill and sewage works.
+- Closed cliffs, caves, mounted signage, better camera collision and more reliable save migration.
+- Directional shadow flicker repaired without reducing graphics quality; more controlled Enormouth encounter and flume lighting.
+
+### Also included from v0.22.0
 
 - **Mount Stinkmore and Number Two Works:** a sprawling landfill, recycling hall and sewage plant across a new truck bridge.
 - Three jobs with clothing prizes for both players, the Dookie Meter, the Log Flume, golden plungers, Loohenge, and heaps of silly interactive trash.
@@ -57,7 +63,7 @@ Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, incl
 
 ## Early-preview notes
 
-**Visual safety notice:** This preview includes bright effects and abrupt camera movement. Tidecrown is disabled; additional testing identified brief high-contrast flashes around the older Enormouth ocean encounter in certain close-up split-screen views. Avoid that encounter if sensitive to flashing imagery. A targeted fix is being developed for the next release.
+**Visual safety notice:** This preview includes bright effects and camera movement. The V23 directional-shadow repair and covered Ultra solo/split-screen city tests on RTX 3090 showed no actual light or whole-picture jumps in the tested routes; covered Enormouth and Ultra flume checks passed. This is not comprehensive photosensitivity testing. Fast camera turns can still cause high-contrast transitions; Slow look speed is recommended. Tidecrown remains disabled. Avoid flashing imagery if sensitive to it.
 
 This is a growing playable prototype, not a finished commercial release. V22 passed targeted High-quality RTX 3090 tests and a family playtest; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 

@@ -83,13 +83,14 @@ func _plant(p: Dictionary, body: StaticBody3D) -> void:
 
 
 ## Plain boxes well inside the walls: whatever is wholly behind them is not drawn at all.
+## The tool that measured them turns the other way round than Basis does. Without the minus they stood askew and reached into the yards, and houses and trees were missing there.
 func _hides(d: Dictionary) -> void:
 	var table := Data.read("occluders"); var v := PackedVector3Array(); var n := PackedInt32Array()
 	for it: Dictionary in d.get("items", []):
 		if not table.has(it.pack + "/" + it.asset): continue
 		var x: Array = it.x; var at := Transform3D(Vector3(x[0], x[1], x[2]), Vector3(x[3], x[4], x[5]), Vector3(x[6], x[7], x[8]), Vector3(x[9], x[10], x[11]))
 		for b: Dictionary in table[it.pack + "/" + it.asset]:
-			var t := at * Transform3D(Basis(Vector3.UP, deg_to_rad(b.yaw)), Vector3(b.at[0], b.at[1], b.at[2])); var h := Vector3(b.size[0], b.size[1], b.size[2]) * 0.5; var k := v.size()
+			var t := at * Transform3D(Basis(Vector3.UP, -deg_to_rad(b.yaw)), Vector3(b.at[0], b.at[1], b.at[2])); var h := Vector3(b.size[0], b.size[1], b.size[2]) * 0.5; var k := v.size()
 			for i in 8: v.append(t * (h * Vector3(1 if i & 1 else -1, 1 if i & 2 else -1, 1 if i & 4 else -1)))
 			for q: int in [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5]: n.append(k + q)
 	if v.is_empty(): return

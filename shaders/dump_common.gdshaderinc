@@ -21,6 +21,9 @@ void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; up = normalize(MODE
 #endif
 
 void fragment() {
+#ifdef WORN
+	if (too_near(VERTEX, FRAGCOORD.xy, 0.5, 1.0)) discard;
+#endif
 	vec3 k = vec3(UV, round(UV2.x)); vec4 s = texture(book_surface, k); vec3 c = texture(book_color, k).rgb * COLOR.rgb; float far = smoothstep(20.0, 60.0, -VERTEX.z);
 	float n = mix(sn_noise(at.xz * 2.1 + at.y * 1.7) * 0.6 + sn_noise(at.zx * 7.3 + at.y * 5.0) * 0.4, 0.5, far * 0.7), grime = dirt * smoothstep(0.42, 0.9, n * 0.62 + (1.0 - COLOR.a) * 0.55 + clamp(up.y, 0.0, 1.0) * 0.10);
 	c = mix(c, mud * (0.6 + 0.6 * n), grime * 0.75); float white = snow_on(at, up.y, far); c = mix(c, snow_tone(at), white);

@@ -7,6 +7,8 @@ const BRIDGE := 45.0			# along the bridge to the city it is home waters too, thi
 const SHORE := 45.0				# what the module calls the least distance from the shore: exactly at the edge of home waters
 const ROOM := 55.0				# how much further out one can swim before the sea carries one back
 const FAR := 70.0				# the other player is not left alone further away than this
+const FOAM := 16.0				# as far as the foam flies when it comes up, and a little further
+const CARRY := 3.5				# as fast as the swell carries the others out of it, at most
 var main: Main
 var world: World
 var hunts := {}					# player -> Hunt
@@ -161,12 +163,22 @@ func _mind() -> void:
 
 func _physics_process(dt: float) -> void:
 	_mind(); if main.drains and main.drains.inside: for q: Hunt in hunts.values(): if q.is_showing(): q.below()
-	for q: Hunt in hunts.values(): if q.get_phase() == &"rise": _swell(q, dt)
+	for q: Hunt in hunts.values(): if q.get_phase() in [&"hush", &"rise"]: _swell(q, dt)
 
 
-## So much water has to go somewhere. Whoever else swims there is carried off by it, and nothing else happens to them.
+## So much water has to go somewhere. Whoever else swims there is carried out of the way of the foam by it, and nothing else happens to them.
+## It begins before there is anything to see, and goes on evenly until the foam no longer reaches them. Its ring would run right under their camera,
+## which hangs low over the water, and the open mouth past it: light and dark three and four times in a second. And nobody is carried faster than they have to be, for the crests of the ordinary waves run by under them as well.
 func _swell(q: Hunt, dt: float) -> void:
-	for o in Human.all: if o != q.h and o.state == Human.SWIM and not holds(o.global_position): var d := o.global_position - q.site; d.y = 0.0; if d.length() < 16.0: o.velocity += (d.normalized() if d.length() > 0.3 else Vector3.RIGHT) * 26.0 * (1.0 - d.length() / 18.0) * dt
+	var at := q.h.global_position if q.noticed() else q.site; var left := maxf((1.0 - q.get_dread()) * q.omen_seconds * 0.8 + 1.0 - (q._show.t if q._show else 0.0), 0.35)		# seconds until the foam comes
+	for o in Human.all: if o != q.h and o.state == Human.SWIM and not holds(o.global_position): var d := o.global_position - at; d.y = 0.0; var out := d.normalized() if d.length() > 0.3 else Vector3.RIGHT; var need := minf((FOAM - d.length()) / left, CARRY); if d.length() < FOAM: o.velocity += out * clampf(need - o.velocity.dot(out), 0.0, 30.0 * dt)
+
+
+## And whoever is near looks on. With their back to it, their camera would hang right over the place where it comes up, and the swell, the foam and the open mouth would go through the middle of the picture:
+## dark, light, dark and light again within a second. So shortly before that it turns round, as far as it has to and no further.
+func look_on(q: Hunt) -> void:
+	var at := q.h.global_position if q.noticed() else q.site
+	for o in Human.all: if o != q.h and not holds(o.global_position) and is_instance_valid(o.camera) and Vector2(at.x - o.global_position.x, at.z - o.global_position.z).length() < FOAM + o.camera._arm: o.camera.face(at)
 
 
 func dress() -> void:

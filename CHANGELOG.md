@@ -1,3 +1,18 @@
+# 0.23.0 — New Nibbling, next door to Mount Stinkmore
+
+- **The city has a new name: New Nibbling.** It was called Muse City until now. The road signs, the bus stops, the map and the missions all know.
+- **The city is rebuilt.** Every block is a ring of houses, wall to wall, with the towers rising out of the middle: 767 houses in 57 blocks, in brick, stone, plaster, cast iron and wood. Eight quarters that look like eight quarters, right up to the water, with parks, squares and a promenade.
+- **Shops you can look into.** 64 kinds, each with its own painted board, window, lamps and goods. Awnings, café tables, fire escapes, back yards and service alleys are all real pieces.
+- **Streets with life.** 488 parked cars, and you can get into every one of them, alone or two of you. 56 more drive about, slow down for bends and stop for people. People stroll, sit in the cafés, chat, cross at the zebra and step aside for you. At night the windows, shops and lamps are lit.
+- **One world with the landfill.** The truck bridge leads from the new streets to Mount Stinkmore, and the map shows both.
+- **All of it is still there:** the city's missions, lifts, roofs, landing pads and helicopters, the three jobs of the landfill with their prizes, the Log Flume and the silly corners.
+- **Easier on the eyes.** The camera swings round your head instead of through it. It used to jump in front of posts, trees and awnings all the time. Now it moves in a little earlier and stays there until you are past. Next to the shops it stays low and close, so it no longer bumps into the awnings when you jump. The brightest reds on the houses are softer, and so are the zebra stripes. On ultra, no blotches of light race past you in the Log Flume any more.
+- **A calmer Enormouth.** Its dark shape comes as far as you, and no longer right through under the camera. If your friend is the one it wants, the swell carries you out of the way, and your view turns to watch. The camera no longer races over the waves when it comes and goes, it sets off gently when the big burp throws you out, and it looks ahead to the beach where you will land.
+- **Nothing vanishes in the old town any more.** In some yards and alleys, houses, trees and people were missing for as long as you stood there.
+- **Nothing is forgotten.** Six counters, such as rides on animals and snowballs, began again at nothing every time the game was started. They are kept now.
+- **Your game from 0.22.0 comes along** with the jobs and prizes of both players, and the old file stays as it is. If you had stopped where a house stands now, you start on the pavement next to it.
+- Tidecrown, the giant whale, is still asleep. Music and picture quality are as they were. Windows x64 only. The repaired directional shadows use fixed-width soft edges instead of unstable filtering in tall building shade. For now, a slower look speed is recommended; rapid camera movement can still create high-contrast transitions.
+
 # 0.22.0 — Mount Stinkmore and the Number Two Works
 
 - **A huge, stinky dump.** It lies south of Muse City, across a new truck bridge: two hills of rubbish to climb or drive up, a scale house that knows what you weigh, diggers, lorries, a sorting hall, and fridges, sofas, bags and bins as far as you can see.

@@ -28,7 +28,7 @@ func _ready() -> void:
 		check(Data.missions.has(id) and main.house.plan.gifts.has(id), "%s has independent mission and home gift definition" % id)
 	var journal := main.ui._everything()
 	var journal_names := journal.map(func(row: Array) -> String: return String(row[1]))
-	check(journal_names.any(func(t: String) -> bool: return t.contains("Muse City")) and journal_names.any(func(t: String) -> bool: return t.contains("Neighborhood Hello")), "journal contains city and friend goals")
+	check(journal_names.any(func(t: String) -> bool: return t.contains("New Nibbling")) and journal_names.any(func(t: String) -> bool: return t.contains("Neighborhood Hello")), "journal contains city and friend goals")
 	Save.unlock("hat_city_scout"); Save.wear("hat", "hat_city_scout"); Save.dye("hat_city_scout", "pink")
 	check(main.human.rig.worn.has("hat") and Save.dye_for("hat_city_scout") == "pink", "city reward is wearable and recolorable in new wardrobe")
 	main.house.paint_choice("siding", "mint"); main.house.paint_choice("roof", "blue")

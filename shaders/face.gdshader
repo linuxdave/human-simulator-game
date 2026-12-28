@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/near.gdshaderinc"
 // A round pale face drawn as crisp shapes: two blue dots, a very big blue smile, and a mouth that opens for the tongue.
 uniform vec3 skin : source_color = vec3(0.93, 0.80, 0.71);
 uniform vec3 ink : source_color = vec3(0.05, 0.22, 0.90);
@@ -9,6 +10,7 @@ float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q -
 varying float ahead;		// how far forward on the head this is: nothing is drawn on the back, where the picture meets itself
 void vertex() { ahead = VERTEX.z; }
 void fragment() {
+	if (too_near(VERTEX, FRAGCOORD.xy, 0.5, 1.0)) discard;
 	vec2 p = vec2(UV.x * 6.2832 * 0.250, UV.y - 1.505); float px = fwidth(UV.y) * 1.2 + 0.0004; vec2 e = vec2(abs(p.x) - 0.088, p.y - 0.040) - vec2(look.x * 0.016 * sign(p.x), -look.y * 0.020); e.y /= mix(1.0, 0.10, blink);
 	float eye = 1.0 - smoothstep(-px, px, (length(e / vec2(0.027, 0.036)) - 1.0) * 0.027);
 	vec2 m = p - vec2(0.0, 0.052); float a = atan(m.x, -m.y), r = length(m * vec2(0.96, 1.0)); float arc = max(abs(r - 0.142) - 0.0115, (abs(a) - 1.13) * 0.142); vec2 end = vec2(sin(1.13), -cos(1.13)) * 0.142; arc = min(arc, length(vec2(abs(m.x), m.y) - end) - 0.0165); float smile = 1.0 - smoothstep(-px, px, arc);

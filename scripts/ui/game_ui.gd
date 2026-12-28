@@ -551,7 +551,7 @@ func things_to_do() -> void:
 ## Each line of it: whether it is a heading, what it says, the small print, and whether it is done.
 func _everything() -> Array:
 	var out := []; var under: bool = Save.state.areas.has("drains")
-	for q: Array in [["bay", "In and around town"], ["mooring", "The farm island, in the east"], ["sweltering", "The jungle island, in the north"], ["drains", "Under the town" if under else "Somewhere else"], ["deep", "Out past the buoys"], ["city", "Muse City"], ["landfill", "Mount Stinkmore and the Number Two Works"]]:
+	for q: Array in [["bay", "In and around town"], ["mooring", "The farm island, in the east"], ["sweltering", "The jungle island, in the north"], ["drains", "Under the town" if under else "Somewhere else"], ["deep", "Out past the buoys"], ["city", "New Nibbling"], ["landfill", "Mount Stinkmore and the Number Two Works"]]:
 		out.append([true, q[1], "", false])
 		for id: String in Data.missions:
 			var m: Dictionary = Data.missions[id]; var s: Dictionary = Save.state.missions.get(id, {}); var done: bool = s.get("done", false); if m.get("place", "bay") != q[0] or (q[0] == "drains" and not under and not m.get("always", false)) or (q[0] == "deep" and not Save.state.areas.has("belly") and not m.get("always", false)) or (m.get("winter", false) and not Winter.now.on and not done): continue

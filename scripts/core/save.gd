@@ -130,6 +130,7 @@ func clean(d: Dictionary) -> Dictionary:
 		if d.get(k) is Array: for v in d[k]: if v is String and not s[k].has(v): s[k].append(v)
 	for k in ["outfit", "outfit2", "settings", "stats"]:
 		if d.get(k) is Dictionary: for q in s[k]: if d[k].has(q) and _like(d[k][q], s[k][q]): s[k][q] = d[k][q]
+	if d.get("stats") is Dictionary: for q: Variant in d.stats: if q is String and not s.stats.has(q) and _real(d.stats[q]): s.stats[q] = d.stats[q]		# counters that begin with the first time, such as the snowballs: a game may well be without them, but whoever has them keeps them
 	for o: Dictionary in [s.outfit, s.outfit2]: for slot in o: if o[slot] != "" and not s.items.has(o[slot]): o[slot] = ""
 	if d.get("missions") is Dictionary:
 		for m in d.missions:

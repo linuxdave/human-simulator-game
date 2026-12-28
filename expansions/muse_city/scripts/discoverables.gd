@@ -10,7 +10,7 @@ static func build_lobby(parent: Node3D, at: Vector3, roof_pos: Vector3) -> MuseE
     MuseMeshFactory.solid_box(parent, Vector3(18.0, 0.3, 13.0), at + Vector3(0.0, 5.65, 0.0), wall_mat)
     # The glazed front is solid, with a wide way in. People used to walk through the pane.
     for part in [[Vector3(6.6, 5.5, 0.25), Vector3(-5.7, 2.75, 6.5)], [Vector3(6.6, 5.5, 0.25), Vector3(5.7, 2.75, 6.5)], [Vector3(4.8, 2.4, 0.25), Vector3(0.0, 4.3, 6.5)]]:
-        MuseMeshFactory.solid_box(parent, part[0] as Vector3, at + (part[1] as Vector3), MuseMaterialFactory.skyglass(1))
+        MuseTowers.bare(MuseMeshFactory.solid_box(parent, part[0] as Vector3, at + (part[1] as Vector3), MuseMaterialFactory.skyglass(1)))        # what one sees there is laid by MuseSquare
     MuseMeshFactory.solid_box(parent, Vector3(5.0, 1.1, 1.2), at + Vector3(-3.0, 0.85, -3.0), MuseMaterialFactory.brick(0))
     MuseStreetFurniture.planter(parent, at + Vector3(5.0, 0.3, -4.0))
     MuseStreetFurniture.bench(parent, at + Vector3(4.0, 0.3, 2.0), 0.0)

@@ -13,8 +13,8 @@ func go(p: Human, pts: Array, cap: float, limit: int) -> Dictionary:
 	return {"reached": k, "of": pts.size(), "seconds": snappedf(t / 120.0, 0.1), "at": car.global_position.snapped(Vector3.ONE * 0.1), "sudden_stops": stops.slice(0, 3), "aboard": p.city_car == car}
 func _ready() -> void:
 	await boot("TRIP"); var p := main.human; var c := MuseCityConfig.CENTER; car = parked()[4]; await board_car(p, car); var here := car.global_position
-	# Straight on down the road that ends nearest the bridge, keeping clear of the helicopter that is parked in the junction at (c.x+185, c.z+145).
-	var out := [Vector2(here.x, c.z + 101.0), Vector2(c.x + 120.0, c.z + 100.0), Vector2(c.x + 171.0, c.z + 102.0), Vector2(c.x + 175.0, c.z + 114.0), Vector2(c.x + 175.0, c.z + 136.0), Vector2(c.x + 175.0, c.z + 184.0), Vector2(c.x + 182.0, c.z + 195.5), Vector2(c.x + 204.0, c.z + 196.0), Vector2(c.x + 226.0, c.z + 196.0)]
+	# Straight on down the road that ends nearest the bridge, in the right-hand lane: cars are parked along the kerb.
+	var out := [Vector2(here.x, c.z + 101.0), Vector2(c.x + 120.0, c.z + 100.0), Vector2(c.x + 171.0, c.z + 102.0), Vector2(c.x + 177.7, c.z + 114.0), Vector2(c.x + 177.7, c.z + 136.0), Vector2(c.x + 177.7, c.z + 184.0), Vector2(c.x + 182.0, c.z + 195.5), Vector2(c.x + 204.0, c.z + 196.0), Vector2(c.x + 226.0, c.z + 196.0)]
 	var r := await go(p, out, 8.0, 5400); expect(r.reached == r.of, "bay -> roads -> off the road end -> quay strip", r); if r.reached < r.of: done(); return
 	var br := []; for i in range(MuseBridge.PATH.size() - 2, -1, -1): br.append(Vector2(MuseBridge.PATH[i].x, MuseBridge.PATH[i].z))
 	r = await go(p, br, 12.0, 7200); expect(r.reached == r.of, "over the bridge to the old town", r); if r.reached < r.of: done(); return

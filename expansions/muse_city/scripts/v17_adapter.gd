@@ -4,6 +4,7 @@ var main: Main
 var gen: MuseCityGenerator
 var missions: MuseCityMissions
 var traffic: MuseTraffic
+var people: MuseCrowd
 var host: MuseActorHost
 var helis: Array[MuseHelicopter] = []
 const MISSION_IDS := {"landing_school":"city_landing", "air_mail":"city_mail", "scavenger":"city_scout"}
@@ -15,7 +16,7 @@ var boards: Array[MuseMissionBoard] = []
 var _hint := {}					# player -> seconds until they may be told again where the steps are
 
 static func register_data() -> void:
-	for pair: Array in [["hat_city_rotor","hat_pilot","Rotor Rookie","A pilot's cap for learning to land.","Three marked landings in Muse City.", ["#1d3a56","#ffe493"]], ["hat_city_scout","hat_captain","Skyline Scout","Earned above the rooftops.","Find six golden stars above the city.", ["#214c3e","#ffd16b"]], ["top_city_mail","top_sailor","Air Mail Jacket","Letters arrive with a rotor breeze.","Five marked air-mail deliveries.", []]]:
+	for pair: Array in [["hat_city_rotor","hat_pilot","Rotor Rookie","A pilot's cap for learning to land.","Three marked landings in New Nibbling.", ["#1d3a56","#ffe493"]], ["hat_city_scout","hat_captain","Skyline Scout","Earned above the rooftops.","Find six golden stars above the city.", ["#214c3e","#ffd16b"]], ["top_city_mail","top_sailor","Air Mail Jacket","Letters arrive with a rotor breeze.","Five marked air-mail deliveries.", []]]:
 		if Data.items.has(pair[0]): continue
 		var d: Dictionary = Data.items[pair[1]].duplicate(true); d.id = pair[0]; d.name = pair[2]; d.joke = pair[3]; d.hint = pair[4]
 		if d.slot == "hat": d.wear.paint = pair[5]
@@ -23,15 +24,15 @@ static func register_data() -> void:
 		Data.items[d.id] = d; Data.item_order.append(d.id)
 	for p: Array in [["landing_school","Landing School","Take off and land at three marked helipads.","hat_city_rotor",3],["air_mail","Skyline Air Mail","Deliver five letters to roof pads.","top_city_mail",5],["scavenger","Skyline Scavenger Hunt","Find six golden stars on the roofs.","hat_city_scout",6]]:
 		var id: String = MISSION_IDS[p[0]]
-		Data.missions[id] = {"id":id,"name":p[1],"ask":p[2],"done":"You did it!","count":p[4],"reward":p[3],"kind":"city","place":"city","where":"Start at the boards by the plaza in Muse City." if p[0]!="landing_school" else "Start at a board: by the plaza in Muse City, or at the landing pad where the city bridge begins."}
+		Data.missions[id] = {"id":id,"name":p[1],"ask":p[2],"done":"You did it!","count":p[4],"reward":p[3],"kind":"city","place":"city","where":"Start at the boards by the plaza in New Nibbling." if p[0]!="landing_school" else "Start at a board: by the plaza in New Nibbling, or at the landing pad where the city bridge begins."}
 	if not Data.areas.any(func(a: Dictionary) -> bool: return a.id == "muse_city"):
 		# The bridge from where the seafront ends (on the left, where the seafront does not reach, from where the roadway begins), and the city with its roofs, the air above them and the pier in the east.
 		var left: Array = []; var right: Array = []
 		for i in MuseBridge.PATH.size(): for side: float in [-1.0, 1.0]: var e := MuseBridge.edge(i, side); (left if side < 0.0 else right).append([e.x, e.z])
 		right[0] = [lerpf(right[0][0], right[1][0], 0.17), lerpf(right[0][1], right[1][1], 0.17)]
 		right.reverse()
-		Data.areas.push_front({"id":"city_bridge","name":"City Bridge","shape":"poly","at":left + right})
-		Data.areas.push_front({"id":"muse_city","name":"Muse City","shape":"box","at":[-760.0,-690.0,-262.0,-290.0],"top":260.0})
+		Data.areas.push_front({"id":"city_bridge","name":"New Nibbling Bridge","shape":"poly","at":left + right})
+		Data.areas.push_front({"id":"muse_city","name":"New Nibbling","shape":"box","at":[-760.0,-690.0,-262.0,-290.0],"top":260.0})
 
 func setup(m: Main) -> void:
 	main = m
@@ -40,6 +41,7 @@ func setup(m: Main) -> void:
 	var batching: Dictionary = MuseCityVisualBatch.optimize(gen); gen.stats["material_batches"]=batching.batches;gen.stats["merged_visuals"]=batching.removed
 	traffic = MuseTraffic.new(); traffic.name="CityTraffic";add_child(traffic)
 	for car in traffic.cars: car.said.connect(say)
+	people = MuseCrowd.new(); people.name = "CityCrowd"; add_child(people); people.setup_city(main,gen,traffic)
 	for lift in gen.elevators: lift.said.connect(say)
 	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen)
 	# A starter helipad beside the old promenade, reachable by a wide platform from the new bridge.
@@ -83,7 +85,7 @@ static func outside(p: Vector3) -> float:
 	var d := Vector2(absf(p.x - MuseCityConfig.CENTER.x), absf(p.z - MuseCityConfig.CENTER.z)) - MuseCityConfig.SIZE * 0.5
 	return maxf(d.x, d.y) if d.x < 0.0 or d.y < 0.0 else d.length()
 
-## Where a saved game goes on: at the saved spot, but never over the water, in a lift shaft, or inside something that has been built there since.
+## Where a saved game goes on: at the saved spot, but never over the water, in a lift shaft, or inside something that has been built there since: whole rows of houses stand where there were empty forecourts before 0.22.
 func safe_start(p: Vector3) -> Vector3:
 	for e in gen.elevators:
 		if absf(p.x - e.lobby_pos.x) < 2.0 and absf(p.z - e.lobby_pos.z) < 1.9: return e._street_exit
@@ -91,14 +93,41 @@ func safe_start(p: Vector3) -> Vector3:
 	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.7, p + Vector3.DOWN * 3.0, 1))
 	if not r.is_empty() and r.position.y > MuseCityConfig.SEA_LEVEL - 0.4:
 		var at := Vector3(p.x, maxf(p.y, r.position.y), p.z)
-		if far > 0.0 or _room(at): return at
+		if far > 0.0: return at
+		for q: Vector3 in [at, r.position]: if _room(q) and not _walled_in(q): return q
+		var l := _in_block(p); var next := _pavement(p) if absf(l.x) < MuseCityPlan.HALF.x and absf(l.z) < MuseCityPlan.HALF.y else Vector3.INF; if next != Vector3.INF: return next
 		for ring: float in [1.5, 3.0, 5.0, 8.0]:
 			for i in 12:
 				var q := at + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * ring
 				var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 0.7, q + Vector3.DOWN * 1.2, 1))
 				if not g.is_empty() and g.normal.y > 0.8 and outside(g.position) < -1.0 and _room(g.position): return g.position
 	elif far > 60.0: return p if main.world.bed(p) > MuseCityConfig.SEA_LEVEL - 1.0 else main._on_ground(Main.START_AT.x, Main.START_AT.z)
-	return Quay.nearest(p).top
+	var below := _pavement(p) if far < -6.0 and p.y > 0.0 else Vector3.INF		# up in the air, where there was a roof or a ledge
+	return below if below != Vector3.INF else Quay.nearest(p).top
+
+static func _block_at(p: Vector3) -> Vector2i: var c := MuseCityConfig.CENTER; return Vector2i(clampi(floori((p.x - c.x) / 60.0), MuseCityPlan.LOW, 3), clampi(floori((p.z - c.z) / 50.0), MuseCityPlan.LOW, 3))
+static func _in_block(p: Vector3) -> Vector3: return p - MuseCrowd.middle_of(_block_at(p))
+
+## The nearest free spot on the pavements round that block.
+func _pavement(p: Vector3) -> Vector3:
+	var b := _block_at(p); var l := _in_block(p); var space := get_world_3d().direct_space_state; var best := Vector3.INF; var near := INF
+	for side in 4:
+		var long := MuseCrowd.half(side); var x := clampf((MuseCityPlan.stand(side, 0.0).affine_inverse() * l).x, -long, long)
+		for step: float in [0.0, 1.5, -1.5, 3.0, -3.0, 5.0, -5.0, 8.0, -8.0]:
+			if absf(x + step) > long + 1.0: continue
+			var q := MuseCrowd.spot(b, side, x + step, 2.0); var g := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP, q + Vector3.DOWN, 1)); if g.is_empty() or not _room(g.position): continue
+			var d := Vector2(q.x - p.x, q.z - p.z).length(); if d < near: near = d; best = g.position
+			break
+	return best
+
+## Down between the houses of a block, with no straight way out to one of its pavements?
+func _walled_in(p: Vector3) -> bool:
+	var l := _in_block(p); if absf(l.x) > MuseCityPlan.LINE.x or absf(l.z) > MuseCityPlan.LINE.y or p.y > MuseBlock.STREET + 2.2: return false
+	if MuseCityPlan.bare(_block_at(p)): return false
+	var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.4; q.shape = c; q.collision_mask = 1; q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
+	for side in 4:
+		var at := MuseCityPlan.stand(side, 0.0).affine_inverse() * l; q.motion = MuseCityPlan.turned(side) * Vector3(0, 0, 1.4 - at.z); if get_world_3d().direct_space_state.cast_motion(q)[0] > 0.97: return false
+	return true
 
 func _room(p: Vector3) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.5; q.shape = c; q.transform = Transform3D(Basis(), p + Vector3.UP * 0.86); q.collision_mask = 1
