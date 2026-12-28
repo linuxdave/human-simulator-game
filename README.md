@@ -6,9 +6,9 @@ Be a Human. Lick traffic cones. Fly a helicopter. Dress up your character, paint
 
 ![The Human Simulator — native gameplay](docs/media/gameplay.webp)
 
-[Watch the 17-second cinematic gameplay montage](docs/media/gameplay.mp4) · [Visual credits](docs/media/VISUAL-CREDITS.md)
+[Watch the 21-second cinematic gallery](docs/media/gameplay.mp4) · [Visual credits](docs/media/VISUAL-CREDITS.md)
 
-Authentic v0.22.0 in-engine captures across weather, time of day and islands; staged camera paths, not performance measurements.
+Authentic in-engine imagery: v0.24.0 city photographs and v0.22.0 moving gameplay footage of other districts, across weather, time of day and islands. The city stills have gentle editorial camera moves; these are not performance measurements.
 
 ## Play the public edition
 
@@ -34,16 +34,20 @@ Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are requ
 
 ### See the world
 
-| Golden-hour skyline | Old Nibbling after dark |
+| New Nibbling market at night | Old Nibbling after dark |
 |---|---|
-| ![Skyscrapers at blue hour](docs/media/city-blue-hour.webp) | ![A snowy town square at night](docs/media/snow-village.webp) |
-| **City lights at sunset** | **Winter in the village** |
+| ![New Nibbling market lane at night](docs/media/new-nibbling-night.webp) | ![A snowy town square at night](docs/media/snow-village.webp) |
+| **New Nibbling market lane — v0.24** | **Winter in the village** |
 | ![A snowy home and its companion](docs/media/snow-home.webp) | ![Sunny Farm Island](docs/media/farm-clear.webp) |
 | **Snowy morning at home** | **Clear skies on Farm Island** |
-| ![Golden light at the jungle lagoon](docs/media/jungle-dusk.webp) | ![Night-time downtown](docs/media/night-street.webp) |
-| **Jungle at golden hour** | **Night across the city** |
+| ![Golden light at the jungle lagoon](docs/media/jungle-dusk.webp) | ![Central Snack park at night](docs/media/central-snack-night.webp) |
+| **Jungle at golden hour** | **Central Snack at night — v0.24** |
 | ![Number Two Works](docs/media/sewage-works.webp) | ![Trash heaps on Mount Stinkmore](docs/media/dump-detail.webp) |
 | **The Number Two Works** | **Mount Stinkmore** |
+| ![Central Snack in the snow](docs/media/central-snack-snow.webp) | ![The candy shop](docs/media/city-candy-shop.webp) |
+| **Winter in Central Snack — v0.24** | **Candy shop — v0.24** |
+| ![Winter market lane](docs/media/city-winter-market.webp) | ![Walk-in arcade](docs/media/city-arcade.webp) |
+| **Snowy market — v0.24** | **Arcade — v0.24** |
 
 ### What's new in v0.24.0
 

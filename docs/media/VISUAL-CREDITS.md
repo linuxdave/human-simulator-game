@@ -21,4 +21,8 @@ The source assets' existing CC BY/CC BY-SA/MIT notices and applicable terms rema
 
 ## V0.22.0 cinematic gallery (December 27, 2026)
 
-The current 17.2-second silent montage and eight featured images are genuine native Godot 4.8 captures of released V0.22.0, using a staged camera in an isolated fictional profile. Daylight, golden-hour, night, snow and clear-weather settings are the game's own. No generated concept art or new music; no whale encounter, private save data or actual likeness. Older V20 images remain in the media history. Licensed models and textures are documented in the repository's ATTRIBUTION.md and licenses/; the additional landfill assets are Poly Haven CC0.
+The previous 17.2-second silent montage and eight featured images are genuine native Godot 4.8 captures of released V0.22.0, using a staged camera in an isolated fictional profile. Daylight, golden-hour, night, snow and clear-weather settings are the game's own. No generated concept art or new music; no whale encounter, private save data or actual likeness. Older V20 images remain in the media history. Licensed models and textures are documented in the repository's ATTRIBUTION.md and licenses/; the additional landfill assets are Poly Haven CC0.
+
+## V0.24.0 city gallery (December 28, 2026)
+
+The 20.8-second silent gallery combines four gently animated crops of genuine V0.24.0 native in-engine city stills (night market, snowy Central Snack, candy shop and night park) with twelve seconds of the existing V0.22.0 moving footage of the jungle, farm, home, snowy village, sewage works and landfill. Six new screenshots are individual crops of actual V0.24.0 city and shop captures. No AI-generated imagery or new music. Original city architecture, signs and shop designs are game-specific; Poly Haven CC0 vegetation and other upstream assets are credited in ATTRIBUTION.md and licenses/.
