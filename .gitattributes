@@ -1,0 +1,2 @@
+# Preserve raw signed 16-bit terrain heightmaps byte-for-byte on all platforms.
+*.i16 binary

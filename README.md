@@ -12,7 +12,7 @@ Authentic in-engine imagery: v0.24.0 city photographs and v0.22.0 moving gamepla
 
 ## Play the public edition
 
-**Windows x64 · Version 0.24.0 · Early playable preview · Godot 4.8**
+**Windows x64 · Version 0.25.0 · Early playable preview · Godot 4.8**
 
 [Download the Windows installer](https://github.com/linuxdave/human-simulator-game/releases/latest/download/Human-Simulator-Setup.exe)
 
@@ -20,9 +20,21 @@ Authentic in-engine imagery: v0.24.0 city photographs and v0.22.0 moving gamepla
 
 1. Download the public edition installer.
 2. Run it and follow the installation wizard. This edition uses a separate install folder and compatible save namespace.
-3. Launch **The Human Simulator Public Edition** from the Start menu.
+3. Launch **Human Simulator** in the **Human Simulator Public** Start menu folder. Existing public installs keep a **Previous Version** shortcut when available.
 
 Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are required. A dedicated gaming GPU is recommended. No service account or internet connection is required to play after installation. Use Settings to choose graphics quality. This is an unsigned community preview; verify it came from the official release and compare the supplied SHA-256 before running it.
+
+## New in v0.25.0: The Unplace
+
+Something very strange is hiding in the woods. Find a door into an entirely separate, surreal world of towering inhabitants, bizarre jobs, original analog-synth music, and things that seem to belong in a lost television program. The path is yours to discover.
+
+The drive to New Nibbling also has seven custom billboards, painted road signs, a working drawbridge with traffic that waits, and a boat that can sail through the open span. If you time it right, jump across in a car. Both players can explore independently, including one in The Unplace while the other stays on the mainland.
+
+| The Unplace | The drawbridge |
+|---|---|
+| ![Actual gameplay in The Unplace](docs/media/v25-unplace.jpg) | ![Actual gameplay on the city drawbridge](docs/media/v25-drawbridge.jpg) |
+
+*Actual V25 in-engine images. The existing motion gallery below shows earlier chapters of the game.*
 
 ## A world built for discovery
 
@@ -76,7 +88,7 @@ Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, incl
 
 **Visual safety notice:** This preview includes bright effects and camera movement. V24's original abrupt camera cuts were repaired and targeted covered RTX tests passed. Some passing contrast, a brief object pop, and rare camera jumps remain possible; the flume may produce rapid transitions on Ultra. This is not exhaustive photosensitivity testing. Slow look speed is recommended; Tidecrown remains disabled. Avoid flashing imagery if sensitive to it.
 
-This is a growing playable prototype, not a finished commercial release. V24 passed targeted High-quality RTX 3090 tests; Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
+This is a growing playable prototype, not a finished commercial release. The matching V25 family runtime passed targeted High-quality RTX 3090 tests, including both worlds and the drawbridge; the separate public installer was audited offline. There is a small reference-release warning at shutdown. Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 
 ## Controls
 

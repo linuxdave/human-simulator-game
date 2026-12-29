@@ -678,6 +678,36 @@
    "That little hat looks warm.",
    "What a cheerful hat!"
   ],
+  "hat_jump": [
+   "Do those work?",
+   "Flap harder!",
+   "You have got a pigeon on each ear. No? Oh."
+  ],
+  "hat_horn": [
+   "Is somebody calling?",
+   "Does it do requests?",
+   "I heard you before I saw you."
+  ],
+  "hat_stool": [
+   "May I put my feet up?",
+   "Your hat has got legs. Four.",
+   "Did it just moo?"
+  ],
+  "hat_cosy": [
+   "Is your head still hot?",
+   "One lump or two?",
+   "My gran has a teapot that looks like you."
+  ],
+  "hat_moon": [
+   "Is it that late already?",
+   "Shh. It is asleep.",
+   "The tide came in when you came round the corner."
+  ],
+  "hat_tuesday": [
+   "What day have you got in there?",
+   "But today is not Tuesday. Is it?",
+   "Do not open that. I have only just got through one."
+  ],
   "hat_city_rotor": [
    "Are you the helicopter pilot? Mind the rooftops.",
    "That cap looks ready for lift-off."

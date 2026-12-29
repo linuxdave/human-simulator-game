@@ -65,7 +65,7 @@ func part_map() -> void:
 # ---- the bridge --------------------------------------------------------------------------------------------------------------
 func part_road() -> void:
 	await arrive(); var c := MuseCityConfig.CENTER; var n := MuseBridge.PATH.size(); await stand(h, (MuseBridge.edge(5, -1.0) + MuseBridge.edge(5, 1.0)) * 0.5 + Vector3.UP * 0.3); await secs(7.2); check(area(h.global_position) == "city_bridge" and h.is_on_floor() and like("city_bridge"), "on foot in the middle of the bridge: " + now())
-	var car: MuseRoadCar = city.car_at(MuseBridge.PATH[-1]); await city.sit(h, car); await city.set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); await secs(7.2); check(h.city_car == car and like("seafront"), "at the wheel, where the promenade ends: " + now())
+	await city.quiet_bridge(); var car: MuseRoadCar = city.car_at(MuseBridge.PATH[-1]); await city.sit(h, car); await city.set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); await secs(7.2); check(h.city_car == car and like("seafront"), "at the wheel, where the promenade ends: " + now())
 	var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n - 1: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
 	out.append_array(Town.into_town(60.0)); begin_trail(); var r := await city.drive(h, car, out); await secs(5.0); check(r.there and like("muse_city"), "drives over into the city: " + now())
 	check(trail == ([mix("seafront"), mix("city_bridge"), mix("muse_city")] as Array[float]), "one step on the bridge and one in the city, nothing in between %s" % str(trail)); smooth("driving over the bridge")

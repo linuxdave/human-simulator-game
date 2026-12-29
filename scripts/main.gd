@@ -39,6 +39,7 @@ var muse_city: MuseCityAdapter
 var landfill: Landfill
 var giants: GiantsHost
 var deep: Deep					# what lives out where the bay gets deep, and what it is like inside
+var unplace: Unplace			# what is behind the door in the woods
 var conductor: Conductor		# how the music is played, wherever everybody is
 var _save_in := 5.0
 const START_AT := Vector3(96.8, 0, 50.6)
@@ -52,7 +53,7 @@ func _ready() -> void:
 
 
 func build(gently := true) -> void:
-	MuseCityAdapter.register_data(); NibbleFun.register_data(); Landfill.register_data()
+	MuseCityAdapter.register_data(); NibbleFun.register_data(); Landfill.register_data(); Unplace.register_data()
 	world = World.new(); world.name = "World"; add_child(world); world.setup(false); Quality.world = world; var n := 0
 	for d: Dictionary in world.index:
 		ui.loading("Building %s" % d.name, float(n) / world.index.size()); n += 1
@@ -68,6 +69,7 @@ func build(gently := true) -> void:
 	winter = Winter.new(); winter.name = "Winter"; world.add_child(winter); winter.setup(self)
 	if world.districts.has("seafront"): post = MissionPost.new(); post.name = "Post"; world.add_child(post); post.setup(self); post.finished.connect(_mission_done)
 	deep = Deep.new(); deep.name = "Deep"; world.add_child(deep); deep.setup(self)
+	unplace = Unplace.new(); unplace.name = "Unplace"; world.add_child(unplace); unplace.setup(self)
 	giants = GiantsHost.new(); giants.name = "Giants"; world.add_child(giants); world.giants = giants; giants.setup(self)
 	snow = MissionSnow.new(); snow.name = "Snow"; world.add_child(snow); snow.setup(self); snow.finished.connect(_mission_done)
 	if world.districts.has("headland"): house = House.new(); house.name = "House"; world.add_child(house); house.setup(self); house.finished.connect(_mission_done); glow = MissionGlow.new(); glow.name = "Glow"; world.add_child(glow); glow.setup(world, _floor); glow.finished.connect(_mission_done)
@@ -231,7 +233,7 @@ func play() -> void:
 func _process(dt: float) -> void:
 	if not playing: return
 	_find_use(); _find_area(dt); _save_in -= dt
-	if _save_in <= 0.0: _save_in = 5.0; var p := deep.shore_for(human) if deep.away(human) else human.last_safe if drains == null or not drains.inside else drains._beside(); Save.state.at = [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(human.heading, 0.01)]; Save.state.hour = snappedf(world.mood.hour, 0.01); Save.touch()
+	if _save_in <= 0.0: _save_in = 5.0; var p := deep.shore_for(human) if deep.away(human) else unplace.doorstep() if unplace.inside(human) else human.last_safe if drains == null or not drains.inside else drains._beside(); Save.state.at = [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(human.heading, 0.01)]; Save.state.hour = snappedf(world.mood.hour, 0.01); Save.touch()
 	for h: Human in Human.all.duplicate():
 		if h.asleep or not h.puppet.is_empty() or h.state == Human.PREY: continue
 		if Input.is_action_just_pressed(h.act("use")): use(h)
@@ -319,7 +321,7 @@ func use(h: Human = null) -> void:
 
 func area_at(p: Vector3) -> Dictionary:
 	if drains and drains.holds(p): return { "id": "drains", "name": "Lower Nibbling" }
-	if deep and deep.holds(p): return {}			# whoever is in there is told in their own part of the picture
+	if deep and deep.holds(p) or Unplace.holds(p): return {}			# whoever is in there is told in their own part of the picture
 	for a: Dictionary in Data.areas:
 		var d: Array = a.at
 		match a.shape:

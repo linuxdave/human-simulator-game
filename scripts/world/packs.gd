@@ -19,6 +19,7 @@ func need(pack: String) -> void:
 	if _loaded.has(pack): return
 	_loaded[pack] = true
 	if pack == "rocks": _caves(); return
+	if pack == "unplace": UnKit.pack(_mesh); return
 	var path := "res://assets/%s/%s.gltf" % [pack, pack]
 	if not ResourceLoader.exists(path): push_error("missing asset pack: " + path); return
 	var root := (load(path) as PackedScene).instantiate()

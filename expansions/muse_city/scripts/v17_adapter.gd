@@ -6,6 +6,7 @@ var gen: MuseCityGenerator
 var missions: MuseCityMissions
 var traffic: MuseTraffic
 var people: MuseCrowd
+var drive: NibbleDrive			# the bridge as one sees it, and what stands along the way
 var host: MuseActorHost
 var helis: Array[MuseHelicopter] = []
 const BOARDS := Vector2(-486.0, -431.6)		# the first of the three on Fountain Square: at its lower end, beside the way that the people take from the crossing
@@ -18,6 +19,7 @@ var boards: Array[MuseMissionBoard] = []
 var _hint := {}					# player -> seconds until they may be told again where the steps are
 
 static func register_data() -> void:
+	NibbleDrive.register_data()
 	for pair: Array in [["hat_city_rotor","hat_pilot","Rotor Rookie","A pilot's cap for learning to land.","Three marked landings in New Nibbling.", ["#1d3a56","#ffe493"]], ["hat_city_scout","hat_captain","Skyline Scout","Earned above the rooftops.","Find six golden stars above the city.", ["#214c3e","#ffd16b"]], ["top_city_mail","top_sailor","Air Mail Jacket","Letters arrive with a rotor breeze.","Five marked air-mail deliveries.", []]]:
 		if Data.items.has(pair[0]): continue
 		var d: Dictionary = Data.items[pair[1]].duplicate(true); d.id = pair[0]; d.name = pair[2]; d.joke = pair[3]; d.hint = pair[4]
@@ -63,6 +65,7 @@ func setup(m: Main) -> void:
 	var batching: Dictionary = MuseCityVisualBatch.optimize(gen); gen.stats["material_batches"]=batching.batches;gen.stats["merged_visuals"]=batching.removed
 	traffic = MuseTraffic.new(); traffic.name="CityTraffic";add_child(traffic)
 	for car in traffic.cars: car.said.connect(say)
+	drive = NibbleDrive.new(); drive.name = "Drive"; add_child(drive); drive.setup(main, self)
 	people = MuseCrowd.new(); people.name = "CityCrowd"; add_child(people); people.setup_city(main,gen,traffic)
 	for lift in gen.elevators: lift.said.connect(say)
 	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen);fun=detail.fun

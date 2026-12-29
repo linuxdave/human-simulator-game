@@ -1,3 +1,16 @@
+# 0.25.0 — The drive to New Nibbling, and a door
+
+- **The drive to New Nibbling is not dull any more.** Big billboards stand beside the bridge, with posters on them that have seen some weather, and with lamps at night. They advertise shops that are really there, and a holiday in a place called the Unplace. And on one of them the creator is watching. Always.
+- **Road signs** say how fast, how far, and what to look out for: a bridge that opens, gulls, flying cars, dads. And of course: are we there yet?
+- **The bridge opens.** Halfway there is a drawbridge now. Pull the lever (**E**): a slow bell, two lamps that take turns, gates, and then two halves of the road go up. Half open they make a very good ramp. **Jump over the gap**, by car, by scooter or on foot. Three jumps earn something to wear, for each player, and a present for your house. Whoever falls in is back on the road a moment later.
+- **Ships first.** The bridge opens by itself when the pirate ship comes along, and for a small boat whose passenger has a very long neck. Cars stop at the line and wait, one behind the other. If nobody is at the wheel of the ship any more, the current takes it along, and the road is free again.
+- **There is traffic on the bridge.** Cars from the city drive out to the old town and back again.
+- **Somewhere there is a door.** It is not on the map, and nobody will tell you where it stands. Look out for things that do not belong where they lie. Behind it is another world: large, strange, friendly, and quite sure that you are the audience. There are five things to do in there, with something to wear and a present for your house for each of them, and there are more doors. Go alone or together, or let one of you stay outside. Over every way out there is a board that says so.
+- **That place has music of its own:** "Beginners, Please", nearly three minutes of old synthesizers, a little out of tune. The song by David and Otto is as it was. It waits while somebody is in there, and goes on from the same note when the last of you has come out.
+- **Calm for the eyes.** The door, the world behind it and the drawbridge were measured picture by picture. The light never jumps, and the warning lamps take turns slowly.
+- **Your game from 0.24.0 comes along**, and the old file stays as it is. If you stop playing behind the door, you start beside it the next time, with everything you have done.
+- Tidecrown, the giant whale, is still asleep. Picture quality is as it was. Windows x64 only.
+
 # 0.24.0 — New Nibbling
 
 - **The city has a new shape.** The chessboard is gone. There are long blocks and short ones, avenues that bend, lanes only for feet, crooked alleys, a harbour, bays, a beach and gardens along the water.

@@ -29,7 +29,7 @@ func start() -> void:
 	if guest or main.human == null: return
 	Controls.share(true)
 	if _kept == null:
-		rig = CameraRig.new(); rig.name = "Camera2"; rig.second = true; main.add_child(rig); guest = Human.new(); guest.name = "Guest"; guest.player = 1; guest.world = main.world; guest.camera = rig; main.add_child(guest); rig.target = guest; _kept = guest
+		rig = CameraRig.new(); rig.name = "Camera2"; rig.second = true; main.add_child(rig); Unplace.blind(rig); guest = Human.new(); guest.name = "Guest"; guest.player = 1; guest.world = main.world; guest.camera = rig; main.add_child(guest); rig.target = guest; _kept = guest
 	else:
 		guest = _kept; rig = _kept.camera; Human.all.append(guest); guest.visible = true; guest.collision_layer = 2 | 8; for n: Node in [guest, rig]: n.process_mode = Node.PROCESS_MODE_INHERIT
 	guest.asleep = main.human.asleep; guest.puppet = {}; stay = false
@@ -93,7 +93,7 @@ func _physics_process(dt: float) -> void:
 	if apart and far < 55.0 or far > 2.0 * LEASH: apart = false
 	if far < 55.0: stay = false
 	var apart_city := MuseCityConfig.is_safe_land(h.global_position.x,h.global_position.z) or MuseCityConfig.is_safe_land(guest.global_position.x,guest.global_position.z)
-	_late = _late + dt if far > LEASH and not h.asleep and not apart and not stay and not apart_city and guest.city_car == null and h.helicopter == null and guest.helicopter == null and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
+	_late = _late + dt if far > LEASH and not h.asleep and not apart and not stay and not apart_city and not main.unplace.inside(h) and not main.unplace.inside(guest) and guest.city_car == null and h.helicopter == null and guest.helicopter == null and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
 	if _late > 1.2: beside(); Fx.dust(main.world, guest.global_position + Vector3.UP * 0.4); Bus.toast.emit("Wait for me!", ""); return
 	if far < 1.3 and absf(d.y) < 1.2: _bump(h, guest, d, dt)
 
@@ -135,7 +135,7 @@ func _process(_dt: float) -> void: if row: _follow()
 func _follow() -> void:
 	var k := float(get_window().size.y) / maxf(get_viewport().get_visible_rect().size.y, 1.0); var both := _half(0).visible and _half(1).visible
 	for i in 2:
-		var c := camera(i).cam; var e := eyes[i]; e.global_transform = c.global_transform; e.near = c.near; e.far = c.far; e.attributes = c.attributes; e.environment = c.environment; e.h_offset = c.h_offset; e.v_offset = c.v_offset; e.fov = minf(c.fov * (1.12 if both else 1.0), 110.0)
+		var c := camera(i).cam; var e := eyes[i]; e.global_transform = c.global_transform; e.near = c.near; e.far = c.far; e.attributes = c.attributes; e.environment = c.environment; e.cull_mask = c.cull_mask; e.h_offset = c.h_offset; e.v_offset = c.v_offset; e.fov = minf(c.fov * (1.12 if both else 1.0), 110.0)
 		var px := Vector2i((_half(i).size * k).round()); if px.x > 8 and px.y > 8 and views[i].size != px: views[i].size = px; Quality._scale()
 
 

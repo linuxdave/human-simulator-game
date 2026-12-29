@@ -51,7 +51,7 @@ func _stop() -> void:
 
 
 ## Below ground and in the whale other rules hold, and there are other ways out.
-func _elsewhere(p: Vector3) -> bool: var w := h.world; return w.drains != null and w.drains.holds(p) or w.deep != null and w.deep.holds(p)
+func _elsewhere(p: Vector3) -> bool: var w := h.world; return w.drains != null and w.drains.holds(p) or w.deep != null and w.deep.holds(p) or Unplace.holds(p)
 func minds() -> bool: return h.state in [Human.WALK, Human.FLOP, Human.SWIM, Human.DRIVE] and h.playing() and h.aboard == null and not h.giant_locked and not h.tongue.swinging() and not _elsewhere(h.global_position)
 
 

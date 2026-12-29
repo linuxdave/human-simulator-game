@@ -1,5 +1,5 @@
 class_name MuseTraffic extends Node3D
-## One lane goes round every block, and one the other way round outside them all (tools/city_dress/survey.py): they drive on the right, and no lane ever crosses another.
+## One lane goes round every block, and one the other way round outside them all (tools/city_dress/survey.py): they drive on the right, and no lane ever crosses another. That last one goes over the bridge to the old town and back as well (OverTheBridge).
 ## Whoever is near a player is a car with a body that looks and brakes for itself; the others only glide along their lane. How many there are does not change.
 var cars: Array[MuseRoadCar]=[]
 var lanes: Array[Lane]=[]
@@ -25,6 +25,11 @@ class Lane extends RefCounted:
 	var cars: Array[MuseRoadCar]=[]
 	var going: Array[MuseRoadCar]=[]		# those of them that nobody has taken, one behind the other
 	var changed := true
+	# Only the one that goes over the bridge:
+	var high := PackedFloat32Array()		# how high the road is at each point,
+	var pace := PackedFloat32Array()		# how much faster than in town one drives there,
+	var gates: Array[Vector2]=[]			# where one waits for the drawbridge, there and back: at the line, and right before the leaves,
+	var away := Vector2.ZERO				# and from where to where it is out of town
 	func _init(p:PackedVector2Array,waits:Array=[])->void:
 		points=p
 		for i in p.size():total+=p[i].distance_to(p[(i+1)%p.size()]);sums.append(total)
@@ -32,6 +37,15 @@ class Lane extends RefCounted:
 	func at(d:float)->Vector2:
 		d=fposmod(d,total);var i:=mini(sums.bsearch(d),points.size()-1);var from:=sums[i-1] if i>0 else 0.0
 		return points[i].lerp(points[(i+1)%points.size()],(d-from)/maxf(sums[i]-from,0.001))
+	func road(d:float)->Vector2:		# how high the road is there, and how fast one may go
+		if high.is_empty():return Vector2(ROAD_Y,1.0)
+		d=fposmod(d,total);var i:=mini(sums.bsearch(d),points.size()-1);var j:=(i+1)%points.size();var from:=sums[i-1] if i>0 else 0.0;var t:=(d-from)/maxf(sums[i]-from,0.001)
+		return Vector2(lerpf(high[i],high[j],t),lerpf(pace[i],pace[j],t))
+	func outside(d:float)->bool:return d>away.x and d<away.y
+	func on_leaves(d:float)->bool:return gates.any(func(g:Vector2)->bool:return d>g.x-6.0 and d<g.y+40.0)
+	func nearest(p:Vector3,d:float)->float:		# where along it that is, close to where it has been
+		var best:=d;var least:=INF;for k in range(-80,81):var m:=at(d+k*0.5).distance_squared_to(Vector2(p.x,p.z));if m<least:least=m;best=d+k*0.5
+		return fposmod(best,total)
 	func stop_after(d:float)->Vector2:		# how far it is to the next crossing, and which one that is
 		if stops.is_empty():return Vector2(INF,-1)
 		var i:=stops.bsearch(d)
@@ -43,8 +57,8 @@ class Lane extends RefCounted:
 		for i in n:going[i].ahead=INF if n<2 else fposmod(going[(i+1)%n].distance_along-going[i].distance_along,total)
 
 
-## On the asphalt, and so far from its kerb.
-static func on_road(p:Vector3,margin:=0.0)->bool:return MuseCityConfig.kerb(p)<=-margin and MuseCityConfig.in_bounds(p,margin)
+## On the asphalt, and so far from its kerb. The bridge is a road as well.
+static func on_road(p:Vector3,margin:=0.0)->bool:return MuseCityConfig.kerb(p)<=-margin and MuseCityConfig.in_bounds(p,margin) or MuseBridge.distance_to_path(p)<=MuseBridge.WIDTH*0.5-margin
 
 
 ## Which crossing this is, or -1: the stripes that are painted on the road (shaders/city_ground.gdshader), as they are numbered on the plan.
@@ -67,8 +81,9 @@ func _ready()->void:
 	for q:Dictionary in ways:
 		var p:=PackedVector2Array();for v:Array in q.line:p.append(Vector2(v[0],v[1]))
 		var lane:=Lane.new(p,q.stops);made.append(lane);all+=lane.total
-	for lane in made:
-		lanes.append(lane);var some:=maxi(1,roundi(MANY*lane.total/all)) if lane.total>NOBODY else 1
+	for way in made:
+		var some:=maxi(1,roundi(MANY*way.total/all)) if way.total>NOBODY else 1;var lane:=OverTheBridge.lay(way);if lane!=way:some+=OverTheBridge.MORE
+		lanes.append(lane)
 		for j in some:
 			var car:=MuseRoadCar.new();car.cruise=7.0+float(j%3)*0.35;car.traffic=self
 			car.setup(Vector3(0,ROAD_Y,0),0.0,MuseCars.pick(n+100,false),lane,float(j)/some+fposmod(n*0.37,0.4)/some);n+=1

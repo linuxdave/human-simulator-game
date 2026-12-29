@@ -1,6 +1,7 @@
 extends Node
 ## Paints every sign in Signs.ALL into assets/signs: what it looks like (<id>.webp), its relief (<id>_n.webp), and the words that come and go (words.png, words.json).
 ## The letters are the outlines of the game's own font, made to fit between the margins, so they are part of the board and not something in front of it.
+## Boards beside a road (look "paper") are printed: a picture from tools/signs_art, lettering in the hands of tools/city_dress/fonts, and then some years of wind and weather.
 ## godot --headless --path . res://tools/paint_signs.tscn [-- --only a,b]     Then import once (godot --headless --import).
 
 const OUT := "res://assets/signs/"
@@ -8,7 +9,11 @@ const WOOD := "res://assets/town/textures/wood_planks_01_diff.webp"
 const DOTS := 340.0				# to the metre, unless the sign asks for more
 const VERSION := 2				# of the painting itself: one more whenever it changes
 const DONE := "res://tools/signs_painted.json"
+const ART := "res://tools/signs_art/"
+const HANDS: Dictionary = preload("res://tools/city_dress/paint_prints.gd").FONTS
 var font: FontVariation
+var own: Font					# the game's own letters
+var hands := {}
 var ts: TextServer
 var planks: Image
 var lock := Mutex.new()
@@ -50,6 +55,9 @@ const ICONS := {
 	"slice": "<path d='M9 24C33 9 67 9 91 24L50 95Z' fill='#ffc53d'/><path d='M9 24C33 9 67 9 91 24L86 34C62 21 38 21 14 34Z' fill='#e08a2a'/><circle cx='40' cy='45' r='8.5' fill='#c93a34'/><circle cx='62' cy='49' r='7.5' fill='#c93a34'/><circle cx='50' cy='69' r='6.5' fill='#c93a34'/>",
 	"hat": "<path d='M27 14H73L71 70H29Z' fill='{ink}'/><path d='M28.4 52H71.6L71 68H29Z' fill='#e0533f'/><rect x='6' y='68' width='88' height='13' rx='6.5' fill='{ink}'/>",
 	"up": "<path d='M50 6L92 54H66V94H34V54H8Z' fill='{ink}'/>",
+	"bascule": "<path d='M0 58H20L49 16L59 23L31 64V80H0Z' fill='{ink}'/><path d='M100 58H84L69 36L59 43L73 64V80H100Z' fill='{ink}'/><path d='M2 93C10 86 18 86 26 93C34 100 42 86 50 93C58 100 66 86 74 93C82 100 90 86 98 93' fill='none' stroke='{ink}' stroke-width='6' stroke-linecap='round'/>",
+	"gull": "<path d='M0 40C14 20 36 20 47 40C49 34 55 34 57 40C66 18 88 14 100 32C86 26 72 34 63 52C60 60 54 64 48 62L38 70L41 58C32 38 16 32 0 40Z' fill='{ink}'/><path d='M52 74C46 84 46 94 53 95C60 94 59 84 52 74Z' fill='{ink}'/>",
+	"hop": "<path d='M0 96V72L30 60V96Z M100 96V72L72 60V96Z' fill='{ink}'/><g transform='rotate(-15 52 30)'><path d='M10 40C9 31 13 28 24 27L35 13C37 10 40 9 44 9H62C67 9 71 11 74 16L80 27C90 28 95 31 95 41H10Z' fill='{ink}'/><path d='M33 26L40 16H52V26Z M56 16H63C66 16 67 17 69 20L72 26H56Z' fill='{ground}'/><circle cx='29' cy='42' r='9.5' fill='{ink}'/><circle cx='29' cy='42' r='4' fill='{ground}'/><circle cx='76' cy='42' r='9.5' fill='{ink}'/><circle cx='76' cy='42' r='4' fill='{ground}'/></g>",
 	"down": "<path d='M50 94L92 46H66V6H34V46H8Z' fill='{ink}'/>",
 	"left": "<path d='M6 50L54 92V66H94V34H54V8Z' fill='{ink}'/>",
 	"right": "<path d='M94 50L46 92V66H6V34H46V8Z' fill='{ink}'/>",
@@ -61,8 +69,15 @@ const SKYLINE := "<path d='M0 110V84H30V58H58V84H76V40H104V26L118 14L132 26V84H1
 
 
 ## Enough to ask _draw where everything goes; the tests do that.
-func begin() -> void: ts = TextServerManager.get_primary_interface(); font = FontVariation.new(); font.base_font = load("res://assets/ui/fredoka.woff2"); font.variation_opentype = { ts.name_to_tag("wght"): 700 }
+func begin() -> void: ts = TextServerManager.get_primary_interface(); font = FontVariation.new(); font.base_font = load("res://assets/ui/fredoka.woff2"); font.variation_opentype = { ts.name_to_tag("wght"): 700 }; own = font.base_font
+## The hand the next line is written in; "" is the game's own.
+func _hand(k := "") -> void:
+	if k != "" and not hands.has(k): var f := FontFile.new(); if f.load_dynamic_font(ProjectSettings.globalize_path("res://tools/city_dress/fonts/" + HANDS[k])) != OK: push_error("no such hand: " + k)
+	else: hands[k] = f
+	font.base_font = own if k == "" else hands[k]; font.variation_opentype = { ts.name_to_tag("wght"): 700 } if k == "" else {}; font.spacing_glyph = 0 if k == "" else int({ "bebas": 9, "limelight": 8 }.get(k, 0))
 ## What a picture was painted from. If the table says something else by now, it has to be painted again.
+## What stands along the way to New Nibbling is seen from a car. It may take less room: its relief is half as large as its picture, and both are packed in the smaller way (_how).
+static func lean(id: String) -> bool: return ["board_", "road_", "yet_"].any(func(q: String) -> bool: return id.begins_with(q))
 static func mark(id: String) -> String: return ("%d %s" % [VERSION, JSON.stringify(Signs.ALL[id])]).md5_text()
 
 
@@ -117,7 +132,7 @@ func _fit(text: String, r: Rect2, colour: String, left := false, cap := 0.0) -> 
 	var o := _outline(text); var b: Rect2 = o[1]; var tall := 256.0 * 0.70; if -b.position.y > tall * 1.1: tall = -b.position.y		# with an accent on top it needs its room as well
 	var k := minf(r.size.x / b.size.x, (cap if cap > 0.0 else r.size.y) / tall); var wide := b.size.x * k
 	var x := r.position.x + (0.0 if left else (r.size.x - wide) * 0.5) - b.position.x * k; var y := r.position.y + r.size.y * 0.5 + tall * k * 0.5
-	return ["<path transform='translate(%.2f %.2f) scale(%.5f)' d='%s' fill='%s'/>" % [x, y, k, o[0], colour], Rect2(x + b.position.x * k, y + b.position.y * k, wide, b.size.y * k), tall * k]
+	return ["<path transform='translate(%.2f %.2f) scale(%.5f)' d='%s' fill='%s'/>" % [x, y, k, o[0], colour], Rect2(x + b.position.x * k, y + b.position.y * k, wide, b.size.y * k), tall * k, k]
 
 
 func _icon(kind: String, r: Rect2, ink: String, ground: String) -> String:
@@ -132,6 +147,8 @@ func _draw(id: String, s: Dictionary) -> Array:
 	var under := ""; var over := ""; var letters: Array[String] = []; var words: Array[Rect2] = []; var high: Array[float] = []; var small := minf(w, h); var edge: float = small * float(s.get("margin", 0.10)); var r := Rect2(edge, edge, w - edge * 2.0, h - edge * 2.0)
 	var write := func(text: String, box: Rect2, colour := "", left := false, cap := 0.0) -> Rect2:
 		var f := _fit(text, box, colour if colour != "" else ink, left, cap); letters.append(f[0]); words.append(f[1]); high.append(f[2]); return f[1]		# what is caught in here is a copy, but not a list
+	if look == "paper": return _bill(s, w, h)
+	if s.has("plate"): return _plate(s, w, h, ink, ground)
 	match look:
 		"shop":
 			var trim: String = s.trim; var t := h * 0.045
@@ -141,7 +158,7 @@ func _draw(id: String, s: Dictionary) -> Array:
 				under += "<rect x='%f' y='%f' width='%f' height='%f' rx='%f' fill='%s'/>" % [t * 2.0, t * 2.0, w - t * 4.0, h - t * 4.0, t * 1.6, ground]
 			else: over += "<rect x='%f' y='%f' width='%f' height='%f' rx='%f' fill='none' stroke='#%s' stroke-width='%f'/><rect x='%f' y='%f' width='%f' height='%f' rx='%f' fill='none' stroke='#%s' stroke-width='%f' stroke-opacity='0.6'/>" % [t * 1.2, t * 1.2, w - t * 2.4, h - t * 2.4, t * 1.8, trim, t * 0.55, t * 2.2, t * 2.2, w - t * 4.4, h - t * 4.4, t * 1.2, trim, t * 0.18]
 			edge = maxf(h * 0.17, 16.0); r = Rect2(edge, h * 0.17, w - edge * 2.0, h - h * 0.34)
-		"enamel": over += "<rect x='%f' y='%f' width='%f' height='%f' rx='%f' fill='none' stroke='%s' stroke-width='%f'/>" % [h * 0.055, h * 0.055, w - h * 0.11, h - h * 0.11, h * 0.07, ink, h * 0.028]; edge = h * 0.15; r = Rect2(edge, edge, w - edge * 2.0, h - edge * 2.0)
+		"enamel", "plate": over += "<rect x='%f' y='%f' width='%f' height='%f' rx='%f' fill='none' stroke='%s' stroke-width='%f'/>" % [h * 0.055, h * 0.055, w - h * 0.11, h - h * 0.11, h * 0.07, ink, h * 0.028]; edge = h * 0.15; r = Rect2(edge, edge, w - edge * 2.0, h - edge * 2.0)
 		"round", "coin":
 			var gold: String = "#" + String(s.get("trim", "ffdf7a")); over += "<circle cx='%f' cy='%f' r='%f' fill='none' stroke='%s' stroke-width='%f'/>" % [w * 0.5, h * 0.5, w * 0.435, gold, w * 0.045]; r = Rect2(w * 0.22, h * 0.22, w * 0.56, h * 0.56)
 			if look == "coin": over += "<circle cx='%f' cy='%f' r='%f' fill='none' stroke='#b9741a' stroke-width='%f'/>" % [w * 0.5, h * 0.5, w * 0.375, w * 0.012]; r = Rect2(w * 0.2, h * 0.19, w * 0.6, h * 0.6)
@@ -188,6 +205,35 @@ func _draw(id: String, s: Dictionary) -> Array:
 	return [under, over + "".join(letters), words, high]
 
 
+## A road sign with a red edge, as everywhere: a ring that forbids, or a triangle that warns.
+func _plate(s: Dictionary, w: float, h: float, ink: String, ground: String) -> Array:
+	const RED := "#c4161c"; var under := ""; var over := ""; var words: Array[Rect2] = []; var high: Array[float] = []
+	if s.plate == "disc":
+		for q: Array in [[0.5, ground], [0.478, RED], [0.378, ground]]: under += "<circle cx='%f' cy='%f' r='%f' fill='%s'/>" % [w * 0.5, h * 0.5, w * float(q[0]), q[1]]
+		if s.has("pinch"): for y: float in [0.155, 0.845]: var to := 0.115 if y < 0.5 else -0.115; over += "<path d='M%f %fH%fL%f %fZ' fill='%s'/>" % [w * 0.41, h * y, w * 0.59, w * 0.5, h * (y + to), ink]
+		var f := _fit(s.lines[0][0], Rect2(w * 0.20, h * 0.29, w * 0.60, h * 0.42), ink); return [under, over + f[0], [f[1]] as Array[Rect2], [f[2]] as Array[float]]
+	var path := func(d: float, r: float, fill: String) -> String:
+		var p := Signs.tri(w, h, d + r); return "<path d='M%f %fL%f %fL%f %fZ' fill='%s' stroke='%s' stroke-width='%f' stroke-linejoin='round'/>" % [w * 0.5 + p[0].x, h * 0.5 - p[0].y, w * 0.5 + p[1].x, h * 0.5 - p[1].y, w * 0.5 + p[2].x, h * 0.5 - p[2].y, fill, fill, r * 2.0]
+	under = "<rect x='0' y='0' width='%f' height='%f' fill='%s'/>" % [w, h, ground] + path.call(w * 0.016, w * 0.055, RED) + path.call(w * 0.108, w * 0.018, ground)
+	return [under, _icon(s.icon, Rect2(w * 0.335, h * 0.485, w * 0.33, h * 0.345), ink, ground), words, high]
+
+
+## A poster: fields of colour over its picture, and each line where it was put, in a hand of its own.
+func _bill(s: Dictionary, w: float, h: float) -> Array:
+	var under := ""; var over := ""; var words: Array[Rect2] = []; var high: Array[float] = []
+	for q: Array in s.get("fields", []):
+		if q[0] == "rect": under += "<rect x='%f' y='%f' width='%f' height='%f' fill='#%s'/>" % [q[1] * 100.0, q[2] * 100.0, q[3] * 100.0, q[4] * 100.0, q[5]]; continue
+		var pts := PackedStringArray(); var n: int = int(q[5]) * 2; for i in n: var a := TAU * i / n; var r: float = q[3] * 100.0 * (1.0 if i % 2 == 0 else float(q[6])); pts.append("%.2f %.2f" % [q[1] * 100.0 + sin(a) * r, q[2] * 100.0 - cos(a) * r])
+		under += "<path d='M%sZ' fill='#%s'/>" % ["L".join(pts), q[4]]
+	for l: Array in s.text:
+		var how: Dictionary = l[7] if l.size() > 7 else {}; var box := Rect2(l[1] * 100.0, l[2] * 100.0, l[3] * 100.0, l[4] * 100.0); _hand(l[6]); var f := _fit(l[0], box, "#" + String(l[5]), how.get("left", false)); var line := ""; var fill := "fill='#%s'" % l[5]
+		if how.has("rim"): var c: String = how.rim[0]; line += String(f[0]).replace(fill, "fill='#%s' stroke='#%s' stroke-width='%f' stroke-linejoin='round'" % [c, c, float(how.rim[1]) * f[2] / f[3]])
+		if how.has("shade"): var to: float = how.shade[1] * f[2]; line = "<g transform='translate(%f %f)'>%s</g>" % [to, to, line if line != "" else String(f[0]).replace(fill, "fill='#%s'" % how.shade[0])] + line
+		line += f[0]; if how.has("turn"): var c: Vector2 = (f[1] as Rect2).get_center(); line = "<g transform='rotate(%f %f %f)'>%s</g>" % [how.turn, c.x, c.y, line]
+		over += line; words.append(f[1]); high.append(f[2])
+	_hand(); return [under, over, words, high]
+
+
 # ---- paint ---------------------------------------------------------------------------------------------------------------
 func _svg(body: String, w: float, h: float, k: float) -> Image:
 	var im := Image.new(); var e := im.load_svg_from_string("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %f %f' width='%f' height='%f'>%s</svg>" % [w, h, w, h, body], k); if e != OK: push_error("not a picture: " + body.left(80))
@@ -195,7 +241,8 @@ func _svg(body: String, w: float, h: float, k: float) -> Image:
 
 
 func _paint(id: String, s: Dictionary, d: Array) -> void:
-	var w: float = s.size[0] * 100.0; var h: float = s.size[1] * 100.0; var dots: float = s.get("dots", DOTS) / 100.0; var look: String = s.look; var W := roundi(w * dots / 4.0) * 4; var H := roundi(h * dots / 4.0) * 4
+	if s.look == "paper": _print(id, s, d); return
+	var w: float = s.size[0] * 100.0; var h: float = s.size[1] * 100.0; var dots: float = s.get("dots", DOTS) / 100.0; var look: String = s.look; var by := 8 if lean(id) else 4; var W := roundi(w * dots / by) * by; var H := roundi(h * dots / by) * by
 	var ground := Color(String(s.get("ground", { "enamel": "144a86", "board": "0f3644", "screen": "27343a", "coin": "f0ab2c" }.get(look, "4a3626")))) if String(s.get("ground", "x")) != "" else Color("6b4d35")
 	var under := _svg(d[0], w, h, dots); var over := _svg(d[1], w, h, dots); for im: Image in [under, over]: if im.get_width() != W or im.get_height() != H: im.resize(W, H, Image.INTERPOLATE_CUBIC)
 	var n := FastNoiseLite.new(); n.seed = hash(id); n.frequency = 0.012; n.fractal_octaves = 4; var fine := FastNoiseLite.new(); fine.seed = hash(id) + 7; fine.frequency = 0.35; fine.noise_type = FastNoiseLite.TYPE_VALUE
@@ -222,11 +269,83 @@ func _paint(id: String, s: Dictionary, d: Array) -> void:
 		for x in W:
 			var l := tall[y * W + maxi(x - 1, 0)]; var r := tall[y * W + mini(x + 1, W - 1)]; var u := tall[maxi(y - 1, 0) * W + x]; var v := tall[mini(y + 1, H - 1) * W + x]; var q := Vector3(l - r, v - u, 1.0).normalized(); var o := (y * W + x) * 3
 			normal[o] = int(q.x * 127.0 + 128.0); normal[o + 1] = int(q.y * 127.0 + 128.0); normal[o + 2] = int(q.z * 127.0 + 128.0)
-	var one := Image.create_from_data(W, H, false, Image.FORMAT_RGB8, out); var two := Image.create_from_data(W, H, false, Image.FORMAT_RGB8, normal); one.save_webp(OUT + id + ".webp", true, 0.95); two.save_webp(OUT + id + "_n.webp", true, 0.95)
+	var one := Image.create_from_data(W, H, false, Image.FORMAT_RGB8, out); var two := Image.create_from_data(W, H, false, Image.FORMAT_RGB8, normal); if lean(id): two.shrink_x2()
+	one.save_webp(OUT + id + ".webp", true, 0.95); two.save_webp(OUT + id + "_n.webp", true, 0.95)
 	for f: String in [id + ".webp", id + "_n.webp"]: _how(f, f.ends_with("_n.webp"))
+	_told(id, W, H, w, h, d)
+func _told(id: String, W: int, H: int, w: float, h: float, d: Array) -> void:
 	var side := 1e9; var low := 1e9; for q: Rect2 in d[2]: side = minf(side, minf(minf(q.position.x, w - q.end.x), minf(q.position.y, h - q.end.y)))
 	for v: float in d[3]: low = minf(low, v)
 	lock.lock(); told.append("%-13s %4d x %4d dots, %.2f x %.2f m, smallest letters %.1f cm, nearest to the edge %.1f cm" % [id, W, H, w / 100.0, h / 100.0, low if d[3].size() else 0.0, side if d[2].size() else 0.0]); lock.unlock()
+
+
+## A poster: the picture, what is printed over it, and what became of it. It was pasted up in sheets, six across and two down, by somebody on a ladder on a windy day:
+## each sheet sits a hair beside the next, has a tone of its own and an edge that casts a shadow; here and there the glue has let go, the paste has left creases, the rain its streaks,
+## and in a corner the paper is torn, and one sees what hung there before. A picture fills its `spot` whatever its shape: what is too much is cut off, `from` says how much of that at the top,
+## `print` how strongly it is printed (brightness, contrast, colour). Whatever is `clean` (x, y, wide, high) the weather has been kind to: a face, for example.
+func _print(id: String, s: Dictionary, d: Array) -> void:
+	var w: float = s.size[0] * 100.0; var h: float = s.size[1] * 100.0; var dots: float = s.get("dots", DOTS) / 100.0; var by := 8 if lean(id) else 4; var W := roundi(w * dots / by) * by; var H := roundi(h * dots / by) * by; var all := Image.create_empty(W, H, false, Image.FORMAT_RGBA8); all.fill(Color(String(s.ground)))
+	if s.has("art"):
+		var im := Image.load_from_file(ProjectSettings.globalize_path(ART + String(s.art))); im.convert(Image.FORMAT_RGBA8); var q: Array = s.spot; var box := Rect2i(roundi(q[0] * 100.0 * dots), roundi(q[1] * 100.0 * dots), roundi(q[2] * 100.0 * dots), roundi(q[3] * 100.0 * dots))
+		var k := maxf(float(box.size.x) / im.get_width(), float(box.size.y) / im.get_height()); var cut := Vector2i(mini(im.get_width(), roundi(box.size.x / k)), mini(im.get_height(), roundi(box.size.y / k))); im = im.get_region(Rect2i(Vector2i((im.get_width() - cut.x) / 2, roundi((im.get_height() - cut.y) * float(s.get("from", 0.5)))), cut)); if s.has("print"): im.adjust_bcs(s.print[0], s.print[1], s.print[2])
+		im.resize(box.size.x, box.size.y, Image.INTERPOLATE_LANCZOS)
+		if s.has("melt"):		# its own ground runs into that of the board
+			var far := float(s.melt) * 100.0 * dots; var pix := im.get_data()
+			for y in box.size.y: for x in box.size.x: var e := minf(minf(x, box.size.x - 1 - x), minf(y, box.size.y - 1 - y)); if e < far: pix[(y * box.size.x + x) * 4 + 3] = int(255.0 * smoothstep(0.0, far, e))
+			im.set_data(box.size.x, box.size.y, false, Image.FORMAT_RGBA8, pix)
+		all.blend_rect(im, Rect2i(Vector2i.ZERO, box.size), box.position)
+	for i in 2:
+		if d[i] == "": continue
+		var one := _svg(d[i], w, h, dots)
+		if one.get_width() != W or one.get_height() != H: one.resize(W, H, Image.INTERPOLATE_CUBIC)
+		all.blend_rect(one, Rect2i(0, 0, W, H), Vector2i.ZERO)
+	var noise := func(more: int, often: float, octaves := 1, kind := FastNoiseLite.TYPE_SIMPLEX_SMOOTH) -> FastNoiseLite: var n := FastNoiseLite.new(); n.seed = hash(id) + more; n.frequency = often; n.noise_type = kind; n.fractal_type = FastNoiseLite.FRACTAL_FBM if octaves > 1 else FastNoiseLite.FRACTAL_NONE; n.fractal_octaves = octaves; return n
+	var broad: FastNoiseLite = noise.call(1, 0.0022, 3); var fine: FastNoiseLite = noise.call(2, 0.45, 1, FastNoiseLite.TYPE_VALUE); var fold: FastNoiseLite = noise.call(3, 0.0050, 2); var rain: FastNoiseLite = noise.call(4, 0.030, 2); var scuff: FastNoiseLite = noise.call(5, 0.060, 3); var edge: FastNoiseLite = noise.call(6, 0.020, 3)
+	const DOWN := 2; var ACROSS: int = s.get("across", 6); var sx := float(W) / ACROSS; var rows: Array[float] = [0.0, float(s.get("seam", s.size[1] * 0.5)) / s.size[1] * H, float(H)]; var r := RandomNumberGenerator.new(); r.seed = hash(id); var tone := PackedFloat32Array(); var aside: Array[Vector2i] = []
+	for i in ACROSS * DOWN: tone.append(r.randf_range(-0.022, 0.018)); aside.append(Vector2i(r.randi_range(-1, 1), r.randi_range(-1, 1)))
+	# where each edge runs, and how far it has come off there
+	var vx := PackedFloat32Array(); var vl := PackedFloat32Array(); var hy := PackedFloat32Array(); var hl := PackedFloat32Array()
+	for j in ACROSS + 1: for y in H: vx.append(j * sx + edge.get_noise_2d(y * 0.12, j * 900.0) * 7.0); vl.append(smoothstep(0.10, 0.42, edge.get_noise_2d(y * 0.22, j * 900.0 + 300.0)))
+	for j in DOWN + 1: for x in W: hy.append(rows[j] + edge.get_noise_2d(x * 0.12, j * 700.0 + 5000.0) * 7.0); hl.append(smoothstep(0.10, 0.42, edge.get_noise_2d(x * 0.22, j * 700.0 + 5300.0)))
+	var c: Array = s.get("clean", [0.0, 0.0, 0.0, 0.0]); var kind := Rect2(c[0], c[1], c[2], c[3]); kind = Rect2(kind.position * 100.0 * dots, kind.size * 100.0 * dots); var worn: Array = s.get("worn", []); var a := all.get_data(); var out := PackedByteArray(); out.resize(W * H * 3); var tall := PackedFloat32Array(); tall.resize(W * H); var per := 100.0 * dots; var ripped := PackedFloat32Array(); ripped.resize(W * H)
+	for y in H:
+		var down := float(y) / H
+		for x in W:
+			var j := clampi(roundi(x / sx), 0, ACROSS); var dv := x - vx[j * H + y]; var i := 0 if y < rows[1] * 0.5 else 1 if y < (rows[1] + H) * 0.5 else 2; var dh := y - hy[i * W + x]; var cx := clampi(j if dv >= 0.0 else j - 1, 0, ACROSS - 1); var cy := clampi(i if dh >= 0.0 else i - 1, 0, DOWN - 1); var which := cy * ACROSS + cx
+			var e := (clampi(y + aside[which].y, 0, H - 1) * W + clampi(x + aside[which].x, 0, W - 1)) * 4; var cr := a[e] / 255.0; var cg := a[e + 1] / 255.0; var cb := a[e + 2] / 255.0
+			var wide := broad.get_noise_2d(x, y); var f := fine.get_noise_2d(x, y); var up := 0.0; var pale := 0.045 + 0.05 * maxf(wide, 0.0) + 0.05 * (1.0 - down); var grey := cr * 0.35 + cg * 0.5 + cb * 0.15; var light := 1.0 + tone[which] + f * 0.018 + wide * 0.035
+			cr += (0.55 + grey * 0.40 - cr) * pale; cg += (0.54 + grey * 0.40 - cg) * pale; cb += (0.51 + grey * 0.38 - cb) * pale		# the sun has had some of the ink
+			var harsh := 1.0
+			if kind.size.x > 0.0: harsh = smoothstep(0.0, 24.0, maxf(maxf(kind.position.x - x, x - kind.end.x), maxf(kind.position.y - y, y - kind.end.y)))
+			var fl := 1.0 - absf(fold.get_noise_2d(x * 1.7 + y * 0.5, y * 0.55)) * 24.0; if fl > 0.0: var k := fl * smoothstep(-0.05, 0.35, wide) * harsh; light += k * 0.055; up += k * 0.9		# creases of the paste
+			if j > 0 and j < ACROSS:		# the right one lies on the left one
+				var off := vl[j * H + y]
+				if dv >= 0.0: up += 0.7 + off * 3.4 * exp(-dv / 9.0); light += 0.05 * off * exp(-dv / 7.0) + (0.10 if dv < 1.6 else 0.0)
+				else: light -= (0.16 + 0.30 * off) * exp(dv / (1.8 + 7.0 * off))
+			if i > 0 and i < DOWN:			# and the upper one on the lower one, so that the rain runs off
+				var off := hl[i * W + x]
+				if dh < 0.0: up += 0.7 + off * 3.4 * exp(dh / 9.0); light += 0.04 * off * exp(dh / 7.0)
+				else: light -= (0.20 + 0.34 * off) * exp(-dh / (1.8 + 8.0 * off))
+			var st := rain.get_noise_2d(x, y * 0.018); if st > 0.16: light -= (st - 0.16) * 0.24 * (0.2 + 0.8 * down) * harsh
+			light -= 0.16 * smoothstep(0.90, 1.0, down + wide * 0.05) + 0.10 * smoothstep(0.985, 1.0, 1.0 - down)
+			var sc := scuff.get_noise_2d(x, y) + f * 0.10 + minf(wide, 0.30) * 0.55 - 0.13; if sc > 0.435: var k := smoothstep(0.435, 0.56, sc) * 0.46 * harsh; cr += (0.93 - cr) * k; cg += (0.90 - cg) * k; cb += (0.83 - cb) * k
+			for q: Array in worn:
+				var dx := x - float(q[0]) * per; var dy := y - float(q[1]) * per; var far := float(q[2]) * per; if absf(dx) > far * 1.5 or absf(dy) > far * 1.5: continue
+				var m := 1.0 - sqrt(dx * dx + dy * dy) / far + edge.get_noise_2d(x, y) * 0.55 + f * 0.02
+				if m > 0.52:		# what hung there before: something with stripes
+					var strip := posmod(x + y, 170) < 85; var old := scuff.get_noise_2d(x * 1.3 + 700.0, y * 1.3) * 0.09; cr = (0.36 if strip else 0.76) + old; cg = (0.50 if strip else 0.70) + old; cb = (0.49 if strip else 0.56) + old; up = -1.6; light = 1.0 + f * 0.03 - 0.42 * smoothstep(0.66, 0.52, m); break
+				elif m > 0.45: cr = 0.90; cg = 0.87; cb = 0.80; light = 1.0 + f * 0.07; up += 0.6
+				elif m > 0.0: light -= 0.07 * m; up += maxf(0.0, 1.0 - absf(fold.get_noise_2d(x * 3.0, y * 3.0)) * 16.0) * m * 1.6
+			var o := (y * W + x) * 3; out[o] = clampi(int(cr * light * 255.0 + 0.5), 0, 255); out[o + 1] = clampi(int(cg * light * 255.0 + 0.5), 0, 255); out[o + 2] = clampi(int(cb * light * 255.0 + 0.5), 0, 255); tall[y * W + x] = up + f * 0.05
+	var normal := PackedByteArray(); normal.resize(W * H * 3)
+	for y in H:
+		var y0 := maxi(y - 1, 0) * W; var y1 := mini(y + 1, H - 1) * W; var yy := y * W
+		for x in W:
+			var p := tall[yy + maxi(x - 1, 0)] - tall[yy + mini(x + 1, W - 1)]; var q := tall[y1 + x] - tall[y0 + x]; var k := 1.0 / sqrt(p * p + q * q + 1.0); var o := (yy + x) * 3
+			normal[o] = int(p * k * 127.0 + 128.0); normal[o + 1] = int(q * k * 127.0 + 128.0); normal[o + 2] = int(k * 127.0 + 128.0)
+	Image.create_from_data(W, H, false, Image.FORMAT_RGB8, out).save_webp(OUT + id + ".webp", true, 0.93); var two := Image.create_from_data(W, H, false, Image.FORMAT_RGB8, normal); two.shrink_x2(); two.save_webp(OUT + id + "_n.webp", true, 0.92)
+	for f: String in [id + ".webp", id + "_n.webp"]: _how(f, f.ends_with("_n.webp"))
+	_told(id, W, H, w, h, d)
 
 
 ## The letters, a little blurred: how high they stand out of the board.
@@ -252,7 +371,8 @@ func _words() -> void:
 	var f := FileAccess.open(OUT + "words.json", FileAccess.WRITE); f.store_string(JSON.stringify(where)); f.close(); told.append("words         %d in one picture of %d x %d" % [where.size(), im.get_width(), im.get_height()])
 
 
-## How the engine is to take a picture in: packed for the graphics card in the better of its two ways, with smaller copies for the distance.
+## How the engine is to take a picture in: packed for the graphics card in the better of its two ways, with smaller copies for the distance. Or, where room is dear, in a way that takes half of it on the disk and is unpacked for the card when it is needed.
 func _how(file: String, relief: bool, packed := 2) -> void:
 	var at := OUT + file + ".import"; if FileAccess.file_exists(at): return
-	var f := FileAccess.open(at, FileAccess.WRITE); f.store_string("[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[deps]\n\nsource_file=\"%s\"\n\n[params]\n\ncompress/mode=%d\ncompress/high_quality=%s\ncompress/normal_map=%d\nmipmaps/generate=true\nmipmaps/limit=-1\nprocess/fix_alpha_border=false\ndetect_3d/compress_to=0\n" % [OUT + file, packed, "false" if relief else "true", 1 if relief else 2]); f.close()
+	var small := lean(file); if small: packed = 4
+	var f := FileAccess.open(at, FileAccess.WRITE); f.store_string("[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[deps]\n\nsource_file=\"%s\"\n\n[params]\n\ncompress/mode=%d\ncompress/high_quality=%s\ncompress/uastc_level=%d\ncompress/rdo_quality_loss=%s\ncompress/normal_map=%d\nmipmaps/generate=true\nmipmaps/limit=-1\nprocess/fix_alpha_border=false\ndetect_3d/compress_to=0\n" % [OUT + file, packed, "false" if relief or small else "true", 2 if small else 0, "1.5" if small else "0.0", 1 if relief else 2]); f.close()

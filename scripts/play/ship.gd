@@ -11,6 +11,7 @@ const SINK := 0.4				# how much lower it lies than the model does
 const DEEP := 2.6				# metres of water it likes to have under it
 const CALLED := 75.0			# this near to a berth it can be told to moor
 const EDGE := 760.0				# how far out it will go, measured from the middle of the bay
+const DOZES := 45.0				# seconds without a push at the stick, and whoever is at the wheel counts as asleep
 static var spec := {}
 var world: World
 var human: Human
@@ -22,6 +23,7 @@ var at := Vector2.ZERO
 var yaw := 0.0
 var speed := 0.0
 var rudder := 0.0				# -1 right .. 1 left
+var idle := 0.0					# seconds since somebody last steered it
 var visited := {}
 var wheel: MeshInstance3D
 var lamp: OmniLight3D
@@ -34,6 +36,7 @@ var _hop_to := Vector3.ZERO
 var _hop_off := false
 var _cool := 0.0
 var _bump := 0.0
+var _drift := Vector2.ZERO		# where the current takes it, metres a second (Drawbridge.current)
 var _trail: Array = []			# where the stern has been: Vector4(x, z, seconds ago, how fast)
 var _trail_in := 0.0
 var _hull: PackedVector2Array
@@ -79,6 +82,8 @@ func _pole(a: Vector3, b: Vector3, r: float) -> void:
 
 ## Is this spot on board? The air above the decks counts, so that a jump at sea comes down where it began.
 func holds(p: Vector3) -> bool: var q := global_transform.affine_inverse() * p; return absf(q.x) < 2.9 and q.z > -10.6 and q.z < 13.5 and q.y > 1.1 and q.y < 24.0
+## Is somebody taking it somewhere? One that has been left alone, or whose helmsman is asleep, only lies there.
+func under_way() -> bool: return state == SAIL and (absf(speed) > 1.0 or helmsman != null and idle < DOZES)
 func berth_for(place: int) -> Vector3: return global_transform * (_v(spec.helm) + [Vector3(0.85, 0.0, 0.25), Vector3(-0.9, 0.0, 0.3), Vector3(0.1, 0.0, 1.2)][place % 3])
 
 
@@ -150,7 +155,7 @@ func carry(h: Human, dt: float) -> void:
 
 
 func _home(b: int) -> void:
-	var out := Vector2(sin(_turn(b)), cos(_turn(b))); var front := _spot(b) + out * 34.0; var far := at.distance_to(front); state = HOME; berth = b; _t = 0.0
+	var out := Vector2(sin(_turn(b)), cos(_turn(b))); var front := _spot(b) + out * 34.0; var far := at.distance_to(front); state = HOME; berth = b; _t = 0.0; idle = 0.0; _drift = Vector2.ZERO
 	_path = [at, yaw, Vector2(sin(yaw), cos(yaw)) * clampf(speed, 0.0, 13.0), front, _spot(b), _turn(b), clampf(far / 9.0, 0.8, 6.5), 4.6]
 
 
@@ -181,7 +186,10 @@ func _sail(dt: float) -> void:
 	if gas > 0.05: speed = move_toward(speed, top * gas, dt * (2.8 if speed < top * gas else 1.6))
 	elif gas < -0.05: speed = move_toward(speed, BACK * gas, dt * (4.5 if speed > 0.0 else 1.6))
 	else: speed = move_toward(speed, 0.0, dt * (0.9 if helmsman else 2.6))
-	var rate := rudder * lerpf(0.16, 0.42, clampf(absf(speed) / 7.0, 0.0, 1.0)) * (1.0 if speed > -0.2 else -1.0); yaw = wrapf(yaw + rate * dt, -PI, PI); at += Vector2(sin(yaw), cos(yaw)) * speed * dt; _shallows(dt)
+	if Drawbridge.now: speed = minf(speed, maxf(Drawbridge.now.patience(at, way()), speed - dt * 6.0))		# it waits for the leaves to go up
+	idle = 0.0 if absf(speed) > 1.0 or (helmsman and (_hop >= 0.0 or helmsman.wish.length() > 0.12)) else idle + dt; _drift = _drift.move_toward(Drawbridge.now.current(self) if Drawbridge.now else Vector2.ZERO, dt * 0.6)		# nobody steers: below a bridge it does not lie for ever
+	if _drift.length() > 0.3: var off := wrapf(atan2(_drift.x, _drift.y) - yaw, -PI, PI); yaw += clampf(off if absf(off) < PI * 0.5 else off - PI * signf(off), -0.3, 0.3) * 0.3 * dt		# bow or stern first, as it comes
+	var rate := rudder * lerpf(0.16, 0.42, clampf(absf(speed) / 7.0, 0.0, 1.0)) * (1.0 if speed > -0.2 else -1.0); yaw = wrapf(yaw + rate * dt, -PI, PI); at += (Vector2(sin(yaw), cos(yaw)) * speed + _drift) * dt; _shallows(dt)
 
 
 ## It does not run aground: shallow water, piers and other people's islands push it gently away.
@@ -190,6 +198,8 @@ func _shallows(dt: float) -> void:
 	for p in _hull:
 		var w := at + Vector2(p.x * c + p.y * s, -p.x * s + p.y * c); var shallow := clampf((DEEP - (sea - world.terrain.height_at(w.x, w.y))) / 1.2, 0.0, 1.5); var push := (at - w).normalized() * shallow
 		for b in berths.size(): var o := _off_pier(w, b); if o != Vector2.ZERO: push += o; shallow = maxf(shallow, o.length())
+		if Drawbridge.now: var o := Drawbridge.now.fend(w, at); if o != Vector2.ZERO: push += o; shallow = maxf(shallow, o.length())		# the bridge to the city: only through the open leaves
+		var on_land := MuseCityConfig.shore(Vector3(w.x, 0, w.y)) + 3.0; if on_land > 0.0: var o := MuseCityConfig.uphill(MuseCityConfig.SHORE, Vector3(w.x, 0, w.y)) * -clampf(on_land * 0.5 + 0.2, 0.0, 1.5); push += Vector2(o.x, o.z); shallow = maxf(shallow, o.length())		# nor into the quay of the city
 		if shallow <= 0.0: continue
 		shove += push; twist += (w - at).cross(push) * -0.02; worst = maxf(worst, shallow)
 	if worst <= 0.0: _bump = maxf(_bump - dt, 0.0); return

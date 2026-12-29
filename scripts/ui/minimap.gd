@@ -206,7 +206,7 @@ func _draw() -> void:
 	if not h or not visible or not atlas: return
 	var w := size.x
 	grid_rect = Rect2(6,29,w-12,size.y-88)
-	var interior: bool = (ui.main.deep and ui.main.deep.holds(h.global_position)) or (ui.main.drains and ui.main.drains.holds(h.global_position))
+	var interior: bool = (ui.main.deep and ui.main.deep.holds(h.global_position)) or (ui.main.drains and ui.main.drains.holds(h.global_position)) or Unplace.holds(h.global_position)
 	_hidden_interior=interior
 	var pos := _p(h.global_position)
 	var range_x: float = RANGE[mode]
@@ -217,8 +217,11 @@ func _draw() -> void:
 	draw_style_box(GameUI.box(PANEL,13,0,BORDER.darkened(0.35)),Rect2(Vector2.ZERO,size))
 	draw_rect(grid_rect,Color("#202a34"))
 	if interior:
-		_text("INDOORS · surface map paused",Vector2(15,50),13)
-		_text("Explore. Find your way back.",Vector2(15,71),13)
+		var odd := Unplace.holds(h.global_position)		# whoever draws a map of that has to start again as soon as it is done
+		if odd: draw_multiline_string(get_theme_default_font(),Vector2(15,50),"YOU ARE HERE · more or less\nThis place is not on any map.",HORIZONTAL_ALIGNMENT_LEFT,grid_rect.size.x-18,13,-1,TEXT)
+		else:
+			_text("INDOORS · surface map paused",Vector2(15,50),13)
+			_text("Explore. Find your way back.",Vector2(15,71),13)
 	else:
 		var overlap := map_world.intersection(Rect2(ORIGIN,EXTENT))
 		if overlap.has_area():
@@ -316,7 +319,7 @@ func _draw_markers(h: Human) -> void:
 		_marker_count+=1
 	for other in Human.all:
 		if other == h or not is_instance_valid(other): continue
-		if (ui.main.drains and ui.main.drains.holds(other.global_position)) or (ui.main.deep and ui.main.deep.holds(other.global_position)): continue
+		if (ui.main.drains and ui.main.drains.holds(other.global_position)) or (ui.main.deep and ui.main.deep.holds(other.global_position)) or Unplace.holds(other.global_position): continue
 		var p := _map_to_screen(_p(other.global_position))
 		var out := not _visible_position(p)
 		var q := _clamp_marker(p)

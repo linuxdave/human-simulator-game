@@ -29,6 +29,20 @@
   "areas": { "headland": 0.15, "hills": 0.2, "seafront": 0.3, "mooring": 0.3, "farmyard": 0.3, "windmill": 0.3, "old_town": 0.35, "sea": 0.35, "cafe": 0.45, "sweltering": 0.45, "puddle": 0.45, "dry": 0.45, "cake": 0.45, "camp": 0.45, "city_bridge": 0.4, "muse_city": 0.5 },
   "through": { "drains": { "hz": 650, "db": -4.0 }, "belly": { "hz": 450, "db": -5.0 } }
  },
+ "worlds": {
+  "about": "Another world can have music of its own. While anybody at this screen is in there, it plays for everybody, and everything above stands still and goes on from where it was when the last of them has come out. Going there and coming back both take 'seconds'. The Unplace's was written and played for this game by tools/unplace/score.py: see licenses/unplace-score.md.",
+  "seconds": 4.5,
+  "unplace": {
+   "slot": "MUS-10",
+   "file": "res://assets/music/unplace/beginners_please.wav",
+   "title": "Beginners, Please",
+   "credit": "Written as a program by Claude, for The Human Simulator",
+   "licence": "Made for The Human Simulator. No samples, recordings, music services or quotations: licenses/unplace-score.md",
+   "rate": 48000,
+   "loop_begin": 0,
+   "loop_end": 8232000
+  }
+ },
  "zones": {
   "headland": [
    {

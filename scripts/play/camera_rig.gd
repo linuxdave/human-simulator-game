@@ -185,9 +185,10 @@ func _process(dt: float) -> void:
 		_lid = minf(_above(way, dt), _reach(way) / way.length())		# under a ledge it goes up less, but stays as far away: any closer it would be in the head
 		way = dir * _arm + Vector3.UP * OVER * up * _lid; at = _focus + way.limit_length(_reach(way))
 		b = Basis.from_euler(Vector3(clampf(tilt - 0.78 * _over, -1.35, 0.72), yaw, 0))
-	var bow := at.y; var ground := target.world.terrain.height_at(at.x, at.z) + 0.25; at.y = maxf(at.y, ground); if target.global_position.y > Belly.LOW: at.y = maxf(at.y, target.world.surface(at) + 0.35)		# in there, even when somebody goes right under
+	var bow := at.y; var ground := target.world.terrain.height_at(at.x, at.z) + 0.25; at.y = maxf(at.y, ground); if Unplace.holds(target.global_position): at.y = maxf(at.y, target.world.bed(at) + 0.25)
+	if target.global_position.y > Belly.LOW: at.y = maxf(at.y, target.world.surface(at) + 0.35)		# in there, even when somebody goes right under
 	_shake = maxf(_shake - dt * 1.9, 0.0); var w := Time.get_ticks_msec() * 0.001; var j := Vector3(sin(w * 47.0), sin(w * 53.0 + 1.0), 0) * _shake * _shake * 0.05
-	var now := Transform3D(b, at + b * j); if at.y > bow + 0.01 and _over < 0.3 and target.global_position.y < Belly.LOW: now.basis = now.looking_at(_focus, Vector3.UP).basis.slerp(b, _over / 0.3)
+	var now := Transform3D(b, at + b * j); if at.y > bow + 0.01 and _over < 0.3 and (target.global_position.y < Belly.LOW or Unplace.holds(target.global_position)): now.basis = now.looking_at(_focus, Vector3.UP).basis.slerp(b, _over / 0.3)
 	var fov: float = s.fov + smoothstep(6.0, 17.0, v.length()) * 11.0
 	if target.state == Human.SLIDE and target.slide: now = target.slide.eye(); fov = s.fov + 16.0; yaw = target.heading + PI; pitch = -0.16; _focus = want
 	if not shot.is_empty(): now = Transform3D(Basis(), shot.from).looking_at(shot.to, Vector3.UP); fov = shot.fov

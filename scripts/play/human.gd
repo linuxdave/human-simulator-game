@@ -134,7 +134,7 @@ func _physics_process(dt: float) -> void:
 	if state != WALK: hung = 0.0
 	way_out.tick(dt)
 	for k in puppet: if puppet[k] is int and puppet[k] == 2: puppet[k] = 1
-	if state != PREY and (global_position.y < world.terrain.sea - 12.0 or not global_position.is_finite() or (world.drains and world.drains.astray(global_position)) or (world.deep and world.deep.astray(global_position))): rescue()
+	if state != PREY and (global_position.y < world.terrain.sea - 12.0 or not global_position.is_finite() or (world.drains and world.drains.astray(global_position)) or (world.deep and world.deep.astray(global_position)) or (world.unplace and world.unplace.astray(global_position))): rescue()
 
 
 ## Up behind the other one, who is riding something.
@@ -239,7 +239,7 @@ func _walk(dt: float) -> void:
 		if velocity.y < -5.0: Fx.splash(get_parent(), Vector3(global_position.x, top_, global_position.z)); Fx.splash(get_parent(), Vector3(global_position.x, top_ + 0.3, global_position.z))
 	elif on and flat.length() > 1.5 and global_position.y < top_ - 0.04:		# wading
 		_paddle -= dt
-		if _paddle <= 0.0: _paddle = 1.1 / flat.length(); var goo := DumpGoo.drops(global_position); Fx.burst(get_parent(), Vector3(global_position.x, top_ + 0.03, global_position.z) + flat.normalized() * 0.25, 7, 0.45, Vector2(0.05, 0.05), 1.9, 45.0, goo if goo.size() else [Color(0.80, 0.94, 0.95), Color(1, 1, 1)], -9.0, true)
+		if _paddle <= 0.0: _paddle = 1.1 / flat.length(); var goo := DumpGoo.drops(global_position); Fx.burst(get_parent(), Vector3(global_position.x, top_ + 0.03, global_position.z) + flat.normalized() * 0.25, 7, 0.45, Vector2(0.05, 0.05), 1.9, 45.0, goo if goo.size() else Unplace.DROPS if Unplace.holds(global_position) else [Color(0.80, 0.94, 0.95), Color(1, 1, 1)], -9.0, true)
 
 
 ## Hit by a snowball: a small hat of snow, and a step back.
@@ -342,7 +342,7 @@ func put(at: Vector3, turn := heading) -> void:
 	if mount: mount.throw_off()
 	if slide: slide.stop()
 	if ship: ship._leave_helm(false)
-	aboard = null; global_position = at; velocity = Vector3.ZERO; heading = turn; state = WALK; tongue.let_go(); last_safe = at; reset_physics_interpolation()
+	aboard = null; global_position = at; velocity = Vector3.ZERO; heading = turn; state = WALK; tongue.let_go(); last_safe = at; reset_physics_interpolation(); if world.unplace: world.unplace.moved(self)
 	if camera: camera.snap()
 
 

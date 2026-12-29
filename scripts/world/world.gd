@@ -14,10 +14,11 @@ var flutter: Flutter
 var drains: Drains
 var giants: GiantsHost
 var deep: Deep
+var unplace: Unplace
 var goo: DumpGoo			# the tanks of the sewage works
 
 
-func _exit_tree() -> void: Signs.forget(); MuseBlock.forget(); MuseSquare.forget(); MuseCars.forget(); MuseCrowd.forget(); MuseSkin.forget(); DressGround.forget(); DressPark.forget(); DressGreens.forget(); DressCells.forget(); NibbleShops.forget(); MuseCityPlan.forget()
+func _exit_tree() -> void: Signs.forget(); MuseBlock.forget(); MuseSquare.forget(); MuseCars.forget(); MuseCrowd.forget(); MuseSkin.forget(); DressGround.forget(); DressPark.forget(); DressGreens.forget(); DressCells.forget(); NibbleShops.forget(); MuseCityPlan.forget(); NibbleDrive.forget()
 
 
 func setup(all_at_once := true) -> void:
@@ -72,11 +73,13 @@ func here(x: float, z: float) -> bool: return districts.has("mooring") if x > 44
 func surface(p: Vector3) -> float:
 	if drains and drains.holds(p): return drains.surface(p)
 	if deep and deep.holds(p): return deep.surface(p)
+	if unplace and unplace.holds(p): return unplace.surface(p)
 	if goo and goo.bounds.has_point(p): return goo.top(p)
 	return float(DressPark.plan().water) if DressPark.water(p.x, p.z) > 0.0 else terrain.sea
 func bed(p: Vector3) -> float:
 	if drains and drains.holds(p): return drains.bed(p)
 	if deep and deep.holds(p): return deep.bed(p)
+	if unplace and unplace.holds(p): return unplace.bed(p)
 	if DressPark.inside(p.x, p.z) > 0.45: return DressPark.height(p.x, p.z)
 	if MuseCityConfig.is_city_solid(p.x,p.z): var lawn := MuseCityConfig.ground(p.x,p.z); return lawn if lawn > MuseCityConfig.WALK_Y + 0.02 else MuseCityConfig.foundation_height_at(p.x,p.z)
 	if goo and goo.bounds.has_point(p): return goo.bed(p)
@@ -91,7 +94,7 @@ func loose(kind: String, x: float, z: float, yaw := 0.0, above := 0.05) -> Prop:
 
 func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d(); if c == null: return
-	var e := c.global_position; var o := second_eye(e); var dark := deep.holds(e) if deep else false; var dark_too := deep.holds(o) if deep else false
+	var e := c.global_position; var o := second_eye(e); var dark := e.y > Belly.LOW; var dark_too := o.y > Belly.LOW
 	if dark and not dark_too: e = o			# whoever is inside something has no use for the ground outside
 	elif dark_too and not dark: o = e
 	terrain.follow(e, o); flutter.follow(e if e.distance_to(o) > 24.0 else (e + o) * 0.5, mood.lamp_power > 0.0)

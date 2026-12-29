@@ -1,7 +1,7 @@
 extends "res://tests/v20_review/base.gd"
 ## Does the picture flash while something enormous has hold of somebody? It must never be necessary to look at it to find out:
 ## the window shows nothing but a grey cover from the first frame to the last, what the players would see is drawn out of sight, and every single frame of that is measured.
-##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | stand_pool (the same at night beside the Pea Soup) | toys (what one plays with in New Nibbling, each as wild as it gets; --toy round,geyser: only these) | indoors (in each of its twelve shops, looking at the counter and at the window) | proof (does the measuring itself work?)
+##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | bridge, bridge_night (over the bridge to New Nibbling, and over the gap in it) | stand_pool (the same at night beside the Pea Soup) | warp, unplace, opening (the door in the woods, a run about behind it, and the evening there) | toys (what one plays with in New Nibbling, each as wild as it gets; --toy round,geyser: only these) | indoors (in each of its twelve shops, looking at the counter and at the window) | proof (does the measuring itself work?)
 ##   --what tide --wake-tidecrown: Tidecrown, asleep in the game until this is calm on the computer it is played on. Without its name and that word it is not woken, and without any name, or with one that does not exist, nothing is started at all.
 ##   --turn 0..359: which way the camera looks, 0 is towards the giant   --two [--beside 60,0]: a second player, so many metres out towards the giant and to the side   --quality high|ultra   --snow: it lies and falls   --out <folder>: numbers of every frame and a sheet of small stills
 ##   for the Enormouth also: --player 2: it comes for the second one   --beside 0,6: how far to the east and to the south of there the other one swims   --see 180: which way they look, 0 is towards it and 180 away from it   --stare: and they keep the stick like that until it is over   --again: the short version, which comes from the second time on   --mood night
@@ -36,6 +36,7 @@ const WHY := ["the camera moved past it", "it has only just come into view", "a 
 var eyes: Array[Camera3D] = []
 var rooms: Array[SubViewport] = []
 var veils: Array[ColorRect] = []
+var fades: Array[ColorRect] = []
 var rows: Array = []				# one for every player: [stage, PackedFloat32Array] for every frame
 var stills: Array = []
 var stage := ""
@@ -64,7 +65,7 @@ func _ready() -> void:
 	Save.state.settings.quality = arg("--quality", "high"); Quality.apply(); if flag("--two"): main.duo.start(); await ticks(10)
 	_rooms(); for i in 20: await get_tree().process_frame
 	if not await _grey(): print("FLASH | FAIL | the window is not grey, so nothing is started | "); get_tree().quit(3); return
-	tell = what.get_slice("_", 0) in ["run", "city", "drive", "stand", "toys", "indoors", "proof"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
+	tell = what.get_slice("_", 0) in ["run", "city", "drive", "bridge", "stand", "toys", "indoors", "proof", "warp", "unplace", "opening"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
 
 
 ## What is to be measured has to be said, and said right. Otherwise nothing is started: nobody may meet the whale because they left out a word.
@@ -108,13 +109,18 @@ func _rooms() -> void:
 		rooms.append(v); eyes.append(e); Quality.views.assign([v]); Quality.apply()
 	for who in rooms.size():		# and the curtain belongs to the picture as well
 		var l := CanvasLayer.new(); rooms[who].add_child(l); var c := ColorRect.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.material = main.ui.curtain(who); c.visible = false; l.add_child(c); veils.append(c); rows.append([]); stills.append([])
+		var f := ColorRect.new(); f.set_anchors_preset(Control.PRESET_FULL_RECT); f.color = Color(0, 0, 0, 0); l.add_child(f); fades.append(f)
 
 
 func _process(_dt: float) -> void:
 	if not measuring: return
 	get_tree().root.disable_3d = true
-	if eyes.size(): var c := main.camera.cam; var e := eyes[0]; e.global_transform = c.global_transform; e.near = c.near; e.far = c.far; e.attributes = c.attributes; e.environment = c.environment; e.h_offset = c.h_offset; e.v_offset = c.v_offset; e.fov = c.fov
+	if eyes.size(): var c := main.camera.cam; var e := eyes[0]; e.global_transform = c.global_transform; e.near = c.near; e.far = c.far; e.attributes = c.attributes; e.environment = c.environment; e.cull_mask = c.cull_mask; e.h_offset = c.h_offset; e.v_offset = c.v_offset; e.fov = c.fov
 	for who in veils.size(): var its: ColorRect = main.ui._curtains[who]; veils[who].visible = its.visible
+	for who in fades.size():		# and so does the dark that somebody goes through from one place to another (GameUI.cut)
+		var part: Vector2 = main.ui.part(who); var now := Color(0, 0, 0, 0)
+		for c in main.ui.get_children(): if c is ColorRect and c.anchor_left <= part.x + 0.001 and c.anchor_right >= part.y - 0.001 and c.color.a > now.a: now = c.color
+		fades[who].color = now
 
 
 ## As small as that, and every spot of it the average of what was there. Godot only takes the average if the picture has its smaller copies already: without them it looks at four single dots for each spot, whatever one asks for.
@@ -271,6 +277,28 @@ func _drive() -> void:		# down a street in a car, with the camera where it follo
 	var o := arg("--from", "-609.9,-685.7,175.2").split_floats(","); var start := Vector3(o[0], 3.36, o[1]); car.global_position = start; car.rotation.y = deg_to_rad(o[2]); var ahead := -car.global_basis.z; car._parked = false; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2(0, -1)}; await ticks(60); measuring = true; stage = "driving"
 	for i in 600: p.puppet = {"drive": Vector2(0, clampf((car.speed - 12.0) * 0.8, -1.0, 1.0))}; await _frame()
 	expect((car.global_position - start).dot(ahead) > 70.0, "and gets on", car.global_position.snappedf(0.1))		# 70 m at least: it is no empty street, and now and then somebody turns in ahead of it
+func _bridge_night() -> void: main.world.mood.apply("night"); await _bridge()
+func _bridge() -> void:		# to New Nibbling: along the boards and signs, then at the gates while the leaves go up, where two lamps take turns and a bell swings, and at last over the gap
+	var b := Drawbridge.now; main.muse_city.drive.boat._pause = 9999.0; var p := main.human; await place(p, b.transform * Vector3(-5.6, 0.2, 60.0)); var car := Town.from_kerb(main.muse_city.traffic.kerb, p.global_position); if not await board_car(p, car): expect(false, "somebody drives"); return
+	car._parked = false; var over := []; b.jumped.connect(func(_h: Human, metres: float) -> void: over.append(metres)); var eyes_ := b.find_children("*", "MeshInstance3D", true, false).filter(func(e: MeshInstance3D) -> bool: return b._eyes.has(e.material_override) and (b.inv * e.global_position).z > 0.0); var seen := 0; var frames := 0; var steep := 0.0
+	for q: Array in [["along the first boards", 42.0, 420], ["towards the creator", 180.0, 420], ["at the gates", 290.0, 1080], ["over the gap", 268.0, 480]]:
+		var t := Wayside.beside(q[1], 1.0, 3.0); var turn := t.basis.get_euler().y; var stands: bool = q[0] == "at the gates"; measuring = false; car.global_transform = Transform3D(t.basis, t.origin + Vector3.UP * 0.05); car.speed = 0.0; car.velocity = Vector3.ZERO; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2.ZERO}
+		for i in 150: main.camera.yaw = turn; await ticks(1)		# until the camera has come up as well
+		if stands: b._rest = 0.0; b.ask("lever")
+		elif q[0] == "over the gap": await until(func() -> bool: main.camera.yaw = turn; return b.state == Drawbridge.HOLD, 6000)
+		measuring = true; stage = q[0]; if not stands: car.speed = 12.0
+		for i in int(q[2]):
+			p.puppet = {"drive": Vector2.ZERO if stands else Vector2(_right(car), -1.0)}
+			if stands: main.camera.yaw = turn; main.camera._idle = 0.0; frames += 1; seen += int(eyes_.size() == 2 and eyes_.all(func(e: Node3D) -> bool: return main.camera.cam.is_position_in_frustum(e.global_position))); steep = maxf(steep, rad_to_deg(b.tilt))
+			await _frame()
+	expect(seen == frames and steep > 19.9, "both lamps of the gate are in the picture while the leaves go up", "in %d of %d frames, up to %.0f degrees" % [seen, frames, steep]); expect(over.size() == 1, "and it has jumped over the gap", over)
+## How to turn the wheel to stay in the right-hand lane of the bridge.
+func _right(car: MuseRoadCar) -> float:
+	var q := MuseBridge.PATH; var at := Vector2(car.global_position.x, car.global_position.z); var best := INF; var d := 0.0; var sum := 0.0
+	for i in q.size() - 1:
+		var a := Vector2(q[i].x, q[i].z); var e := Vector2(q[i + 1].x, q[i + 1].z); var n := Geometry2D.get_closest_point_to_segment(at, a, e); if n.distance_to(at) < best: best = n.distance_to(at); d = sum + a.distance_to(n)
+		sum += a.distance_to(e)
+	var to := Wayside.beside(d + 9.0, 1.0, 3.0).origin - car.global_position; return clampf(-wrapf(atan2(-to.x, -to.z) - car.rotation.y, -PI, PI) * 2.2, -1.0, 1.0)
 func _stand_night() -> void: main.world.mood.apply("night"); await _stand()
 func _stand() -> void:		# at the fountain, at a crossing with the cars going by, before a row of shops, over the pond of the park, and at the open door of the arcade
 	for q: Array in [[Vector3(-503, 0, -453), -0.83], [Vector3(-487.5, 0, -431.5), 1.69], [Vector3(-346.1, 0, -365.8), -0.92], [Vector3(-484, 0, -514), -0.76], [Vector3(-659.8, 0, -655.2), -1.82]]:
@@ -371,6 +399,36 @@ func _about(way: Array) -> void:
 		var d: Vector3 = way[to] - main.human.global_position; d.y = 0.0; if d.length() < 2.0: to = (to + 1) % way.size()
 		for h: Human in Human.all: h.puppet = {"move": d.normalized(), "run": 1, "jump": 2 if (i + late) % 90 == 0 else 1 if (i + late) % 90 < 30 else 0}
 		main.camera.yaw += float(arg("--spin", "0.02")); main.camera._idle = 0.0; stage = "running"; await _frame()
+
+
+
+## Through the door in the woods, a look round, and back again, as anybody would do it.
+func _warp() -> void:
+	var u := main.unplace; var h := main.human
+	for d: UnDoor in [u.woods.door, u.life.doors.foyer]:
+		measuring = false; var z := d.global_basis.z; h.put(d.global_position + z * 3.2 + Vector3.UP * 0.15, atan2(-z.x, -z.z)); still(h); main.camera.yaw = atan2(z.x, z.z); await ticks(120); measuring = true; for i in 30: await get_tree().process_frame
+		stage = "the door opens (%s)" % d.id; d.use(h); for i in 110: main.camera._idle = 0.0; await _frame()
+		stage = "through it (%s)" % d.id; h.puppet = { "move": -z }; var was := u.inside(h); var left := 480
+		while left > 0 and u.inside(h) == was: left -= 1; await _frame()
+		expect(left > 0, "they are through it", d.id); still(h); for i in 150: main.camera.yaw += 0.01; main.camera._idle = 0.0; await _frame()
+## A run along the carpet, past the queue and over the pasture, with the camera going round.
+func _unplace() -> void:
+	var u := main.unplace; var h := main.human; var way := [Vector2(0, 116), Vector2(5, 97), Vector2(-5, 70), Vector2(-40, 49), Vector2(-63, 28), Vector2(-98, 6), Vector2(-63, 28)]; var at := func(p: Vector2) -> Vector3: return Unplace.AT + u.scenery.land.at(p.x, p.y, 0.1)
+	for q: Array in [["on the carpet", 0], ["on the pasture", 4]]:
+		measuring = false; h.put(at.call(way[q[1]])); still(h); await ticks(120); measuring = true; for i in 30: await get_tree().process_frame
+		stage = q[0]; var to: int = q[1] + 1
+		for i in 540:
+			var d: Vector3 = at.call(way[to]) - h.global_position; d.y = 0.0; if d.length() < 2.0: to = mini(to + 1, way.size() - 1)
+			h.puppet = { "move": d.normalized(), "run": 1, "jump": 2 if i % 90 == 0 else 1 if i % 90 < 30 else 0 }; main.camera.yaw += float(arg("--spin", "0.02")); main.camera._idle = 0.0; await _frame()
+## Three pulls at the rope: the moon gets up and it becomes evening.
+func _opening() -> void:
+	var u := main.unplace; var h := main.human; for q: Array in [["un_cue", ["doh", "ray", "me", "far", "gladys"]], ["un_calves", ["pip", "button", "toffee"]], ["un_tea", ["lump0", "lump1", "lump2"]]]: for w: String in q[1]: UnStory.add(q[0], w, h)
+	h.put(Unplace.AT + u.scenery.land.at(-19.6, 27.0, 0.1), PI); still(h); await ticks(200); main.camera.yaw = 0.0; measuring = true; for i in 30: await get_tree().process_frame
+	stage = "the opening"
+	for i in 2100:
+		if i in [10, 110, 210]: u.life.moon.pull(h)
+		main.camera._idle = 0.0; main.camera.yaw = 0.35 * sin(i * 0.004); await _frame()
+	expect(u.life.moon.high > 0.95, "the moon is up", u.life.moon.high)
 
 
 ## The Enormouth comes by the rules of the game, from the last of its signs until whoever it swallowed stands on dry land again. With --two the other one swims there as well and looks on.

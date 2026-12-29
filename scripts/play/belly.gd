@@ -165,7 +165,7 @@ func let_out(q: Hunt) -> Array:
 	var h := q.h; var c := h.camera; c.cam.environment = null; c.cam.far = 3000.0; c.cam.attributes.auto_exposure_max_sensitivity = 170.0; Quality.look_again_only(c.cam.attributes); main.ui.note(h.player, ""); var list: Array = deep.friends(h); for p: Variant in brought.get(h.player, []): if is_instance_valid(p) and holds(p.global_position): list.append(p)
 	brought.erase(h.player); if players().all(func(o: Human) -> bool: return o == h): _open(false)
 	return list
-func holds(p: Vector3) -> bool: return p.y > LOW
+func holds(p: Vector3) -> bool: return p.y > LOW and p.y < Unplace.LOW
 
 
 # ---- what happens ------------------------------------------------------------------------------------------------------------

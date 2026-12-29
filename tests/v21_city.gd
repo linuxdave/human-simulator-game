@@ -52,6 +52,9 @@ func tidy() -> void:
 func set_down(car: MuseRoadCar, at: Vector3, yaw: float) -> void:
 	if car.driver: car.driver.puppet = {"drive": Vector2.ZERO}
 	car.global_position = at; car.rotation.y = yaw; car.speed = 0.0; car.velocity = Vector3.ZERO; car.reset_physics_interpolation(); await ticks(20)
+## The bridge to the old town as it was before 0.25, for whoever has something else to look at there: no traffic, and nobody with a long neck for whom it opens. tests/v25/drive.gd is about those.
+func quiet_bridge() -> void:
+	var d := main.muse_city.drive; Town.hush(main.muse_city.traffic); d.boat._pause = 9999.0; await until(func() -> bool: d.draw.close(); return not d.boat.sails and d.draw.state == Drawbridge.SHUT, 15000); d.boat._pause = 9999.0
 ## Along a row of points as a person does it: looks a little ahead and lifts off for a bend. Whether it got there, and every jolt on the way.
 func drive(h: Human, car: MuseRoadCar, pts: Array[Vector2], cap := 14.0) -> Dictionary:
 	var k := 0; var t := 0; var was := 0.0; var jolts := []; var stuck := 0; var there := false; var low := INF
@@ -70,7 +73,11 @@ func drive(h: Human, car: MuseRoadCar, pts: Array[Vector2], cap := 14.0) -> Dict
 		if was - car.speed > 1.5: jolts.append("%.1f to %.1f m/s at %s" % [was, car.speed, car.global_position.snapped(Vector3.ONE * 0.1)])
 		was = car.speed; stuck = stuck + 1 if absf(car.speed) < 0.2 and t > 120 else 0
 	h.puppet = {"drive": Vector2.ZERO}; return {"there": there, "seconds": snappedf(t / 120.0, 0.1), "jolts": jolts, "at": car.global_position.snapped(Vector3.ONE * 0.1), "low": low}
-func ground(p: Vector3) -> Dictionary: return main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 5.0, p + Vector3.DOWN * 5.0, 1))
+## The ground itself. Since 0.25 the traffic goes over the bridge as well, and a car on the deck is no hump in it.
+func ground(p: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 5.0, p + Vector3.DOWN * 5.0, 1); var r := main.get_world_3d().direct_space_state.intersect_ray(q)
+	while r and r.collider is MuseRoadCar: q.exclude = q.exclude + ([r.rid] as Array[RID]); r = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return r
 func dry(h: Human) -> bool: return h.is_on_floor() and h.global_position.y > MuseCityConfig.SEA_LEVEL + 0.5
 
 
@@ -284,11 +291,11 @@ func part_cars() -> void:
 	var lanes := traffic.cars.filter(func(q: MuseRoadCar) -> bool: return q.ai); var nearest := INF; var boards := MuseCityAdapter.BOARDS + Vector2(4.0, 0.0); for lane in traffic.lanes: for s in range(0, int(lane.total), 2): nearest = minf(nearest, lane.at(s).distance_to(boards))
 	check(lanes.size() >= MuseTraffic.MANY - 8 and lanes.size() <= MuseTraffic.MANY + 8 and traffic.lanes.all(func(l: MuseTraffic.Lane) -> bool: return l.going.size() > 0) and nearest < 30.0, "cars go round in every lane, and some of them past the plaza with the mission boards", "%d cars in %d lanes, %.1f m" % [lanes.size(), traffic.lanes.size(), nearest])
 	# one with nobody ahead of it for a while, or it would only draw up behind that one, and no crossing or bend on the next stretch
-	var open := func(q: MuseRoadCar) -> bool: return q.speed > 6.5 and q.ahead > 40.0 and q.lane.stop_after(q.distance_along).x > 44.0 and q.point_at(q.distance_along + 40.0).distance_to(q.point_at(q.distance_along)) > 39.0
+	var open := func(q: MuseRoadCar) -> bool: return not q.lane.outside(q.distance_along) and not q.lane.outside(q.distance_along + 60.0) and q.speed > 6.5 and q.ahead > 40.0 and q.lane.stop_after(q.distance_along).x > 44.0 and q.point_at(q.distance_along + 40.0).distance_to(q.point_at(q.distance_along)) > 39.0
 	await until(func() -> bool: return lanes.any(open), 7200); var first: Array = lanes.filter(open); var ai: MuseRoadCar = first[0] if first else lanes[8]; check(first.size() > 0, "one of them has a clear road before it"); var way := ai.point_at(ai.distance_along + 26.0); var dir := (ai.point_at(ai.distance_along + 27.0) - way).normalized(); var aside := way + Vector2(-dir.y, dir.x) * 1.0
 	await place(p, Vector3(aside.x, 3.6, aside.y)); var gap := INF; var hard := false; var was := ai.speed; var up := 0.0
 	for i in 900:
-		for q: MuseRoadCar in lanes: up = maxf(up, absf(q.global_position.y - MuseTraffic.ROAD_Y))
+		for q: MuseRoadCar in lanes: up = maxf(up, absf(q.global_position.y - q.lane.road(q.distance_along).x))
 		await get_tree().physics_frame; var d := ai.global_transform.affine_inverse() * p.global_position; gap = minf(gap, Vector2(maxf(absf(d.x) - 0.925, 0.0), maxf(absf(d.z) - 2.16, 0.0)).length() - 0.28); hard = hard or was > 1.0 and ai.speed == 0.0; was = ai.speed
 	check(gap > 0.4 and gap < 6.0 and not hard, "a traffic car stops for somebody one metre beside the middle of its lane", "%.1f m away" % gap); check(up < 0.02, "and the traffic keeps to the asphalt, past the plaza as well", "%.3f m" % up)
 	# from the pavement, some metres off, where the car still has a body for them
@@ -371,7 +378,7 @@ func part_bridge() -> void:
 	await set_down(car, Vector3((path[8].x + path[9].x) * 0.5, 4.5, -290.0), 0.0); p.puppet = {"drive": Vector2(0, -1)}; await ticks(240); check(absf(car.global_position.z + 290.0) < 4.5 and car.global_position.y < 4.4, "nor over the yellow kerb at a pier", car.global_position)
 func part_trip() -> void:
 	# there and back at full speed, keeping right, from the promenade over the bridge, round the roundabout and down the widest street of the city, and home again
-	var p := main.human; var n := MuseBridge.PATH.size(); Town.hush(main.muse_city.traffic); var car := car_at(MuseBridge.PATH[-1]); await sit(p, car); var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n - 1: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
+	var p := main.human; var n := MuseBridge.PATH.size(); await quiet_bridge(); var car := car_at(MuseBridge.PATH[-1]); await sit(p, car); var out: Array[Vector2] = [Vector2(28.4, -57.0)]; for i in n - 1: var e := MuseBridge.edge(i, 1.0, 3.0); out.append(Vector2(e.x, e.z))
 	out.append_array(Town.into_town(120.0)); await set_down(car, Vector3(28.4, 0.5, -57.0), 0.0); var r := await drive(p, car, out)
 	check(r.there and r.jolts.is_empty() and r.at.y > 3.25, "a car drives from the old town over the bridge into the city without a jolt", r)
 	var home: Array[Vector2] = Town.out_of_town(120.0); for i in range(n - 2, -1, -1): var e := MuseBridge.edge(i, -1.0, 3.0); home.append(Vector2(e.x, e.z))

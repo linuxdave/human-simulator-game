@@ -10,6 +10,8 @@ var long := []				# [seconds, which lane, where, what was before it]
 var over := []				# [metres over the kerb, which lane, where]
 var into := []				# two cars in one another
 var longest := 0.0			# how long one of them stood at the most
+var longest_open := 0.0		# and how long the drawbridge kept the road, at the most
+var _open := 0.0
 
 
 func _init() -> void: tag = "CITY_LANES"
@@ -21,17 +23,19 @@ func _half(car: MuseRoadCar) -> Vector2:
 	return _size[car.make]
 
 
+## How far over the edge of the road a place is. The lane round the island goes over the bridge as well.
+func _off(p: Vector3) -> float: return minf(MuseCityConfig.kerb(p) if MuseCityConfig.shore(p) > 0.0 else INF, MuseBridge.distance_to_path(p) - MuseBridge.WIDTH * 0.5)
 func _begin() -> void:
-	_stood.clear(); _was.clear(); gone.clear(); long.clear(); over.clear(); into.clear(); longest = 0.0
+	_stood.clear(); _was.clear(); gone.clear(); long.clear(); over.clear(); into.clear(); longest = 0.0; _open = 0.0; longest_open = 0.0
 	for car: MuseRoadCar in main.muse_city.traffic.cars: if car.lane: _stood[car] = 0.0; _was[car] = car.distance_along; gone[car] = 0.0
 ## One look at all of them.
 func _look(limit: float) -> void:
-	var t := main.muse_city.traffic; var by := {}
+	var t := main.muse_city.traffic; var by := {}; var up := Drawbridge.now != null and Drawbridge.now.stops(); _open = _open + EVERY / 120.0 if up else 0.0; longest_open = maxf(longest_open, _open)		# whoever waits for a ship on the bridge waits for good reason; how long it may keep the road is looked at by itself
 	for car: MuseRoadCar in _stood:
 		var d := fposmod(car.distance_along - _was[car], car.lane.total); _was[car] = car.distance_along; if d < car.lane.total * 0.5: gone[car] += d
-		_stood[car] = _stood[car] + EVERY / 120.0 if d < 0.02 else 0.0; longest = maxf(longest, _stood[car]); var id := t.lanes.find(car.lane)
+		_stood[car] = _stood[car] + EVERY / 120.0 if d < 0.02 and not (up and car.lane.outside(car.distance_along)) else 0.0; longest = maxf(longest, _stood[car]); var id := t.lanes.find(car.lane)
 		if _stood[car] > limit and _stood[car] - EVERY / 120.0 <= limit: long.append(["%.0f s" % limit, id, Town.round_(car.global_position), "next one %.1f m on" % car.ahead, "crossing %d %s" % [int(car.lane.stop_after(car.distance_along).y), "held" if t.held(int(car.lane.stop_after(car.distance_along).y)) else "free"], "gliding" if car.far else "driving"])
-		var h := _half(car); var worst := -INF; for c: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]: worst = maxf(worst, MuseCityConfig.kerb(car.global_transform * Vector3(c.x * h.x, 0, c.y * h.y)))
+		var h := _half(car); var worst := -INF; for c: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]: worst = maxf(worst, _off(car.global_transform * Vector3(c.x * h.x, 0, c.y * h.y)))
 		if worst > 0.0: over.append([snappedf(worst, 0.01), id, Town.round_(car.global_position)])
 		var cell := Vector2i((Vector2(car.global_position.x, car.global_position.z) / 6.0).floor()); (by.get_or_add(cell, []) as Array).append(car)
 	for cell: Vector2i in by:
@@ -45,7 +49,7 @@ func _look(limit: float) -> void:
 
 func _verdict(what: String, patient: float, tolerance: float) -> void:
 	var t := main.muse_city.traffic; over.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0]); var bad_ := over.filter(func(o: Array) -> bool: return o[0] > tolerance); var where := {}; for o: Array in bad_: if not where.has(o[1]): where[o[1]] = o
-	check(long.is_empty(), "%s: no car stands longer than %.0f s" % [what, patient], long.slice(0, 12) if long else "the longest %.1f s" % longest); check(bad_.is_empty(), "%s: all four corners of every car stay on the asphalt" % what, "at most %.2f m over the kerb %s" % [over[0][0] if over else 0.0, where.values().slice(0, 12)])
+	check(long.is_empty(), "%s: no car stands longer than %.0f s" % [what, patient], long.slice(0, 12) if long else "the longest %.1f s" % longest); check(longest_open < 120.0, "%s: and the drawbridge lets them go on within two minutes" % what, "the longest %.1f s" % longest_open); check(bad_.is_empty(), "%s: all four corners of every car stay on the asphalt" % what, "at most %.2f m over the kerb %s" % [over[0][0] if over else 0.0, where.values().slice(0, 12)])
 	check(into.is_empty(), "%s: no two cars are ever in one another" % what, into.slice(0, 12)); var rows := []
 	for i in t.lanes.size(): var g := t.lanes[i].cars.filter(func(c: MuseRoadCar) -> bool: return gone.has(c)).map(func(c: MuseRoadCar) -> float: return gone[c]); rows.append([i, roundi(t.lanes[i].total), g.size(), roundi(g.min()), roundi(g.max())])
 	print("%s lanes, each [number, metres round, cars, the least and the most one of them has driven]: %s" % [tag, rows])
@@ -57,7 +61,7 @@ func part_clear() -> void:
 	for i in t.lanes.size():
 		var lane := t.lanes[i]; metres += lane.total; var d := 0.0
 		while d < lane.total:
-			var a := lane.at(d); var b := lane.at(fposmod(d + 0.6, lane.total)); var v := b - a; q.transform = Transform3D(Basis(Vector3.UP, atan2(-v.x, -v.y)), Vector3(a.x, Town.STREET + 0.95, a.y)); d += 0.6
+			var a := lane.at(d); var b := lane.at(fposmod(d + 0.6, lane.total)); var v := b - a; q.transform = Transform3D(Basis(Vector3.UP, atan2(-v.x, -v.y)), Vector3(a.x, lane.road(d).x + 0.94, a.y)); d += 0.6
 			for h: Dictionary in space.intersect_shape(q, 8): if not h.collider is MuseRoadCar: var w := "%s" % Town.what(gen, h, q.transform.origin); if not bad_.has(w): bad_[w] = [i, Town.round_(q.transform.origin)]
 	check(bad_.is_empty(), "clear: nothing stands in the way of the cars", bad_ if bad_ else "%d lanes, %.0f m" % [t.lanes.size(), metres])
 	# And beside the lanes: whoever steers a car by hand uses the whole road.
@@ -88,6 +92,7 @@ func _kerbs() -> Array[Vector3]:
 	for lane in t.lanes:
 		var s := 10.0
 		while s < lane.total:
+			if lane.outside(s): s += 6.0; continue		# nobody stands at a kerb out there
 			var a := lane.at(s); var b := lane.at(s + 0.6); var right := Vector2(-(b - a).y, (b - a).x).normalized(); var found := Vector3.INF
 			for d: float in [4.6, 5.2, 4.0, 6.0, 3.4, 7.0]:
 				var q := Town.up(a + right * d, Town.WALK); if found == Vector3.INF and MuseCityConfig.kerb(q) > 0.7 and MuseCityConfig.wall(q) < -0.2 and Town.fits(space, q, 0.3): found = q

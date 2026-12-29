@@ -46,8 +46,8 @@ func _met(t: Turtle) -> void:
 	elif t.d.get("job", "") == "flush": rings.start()
 
 
-## Whoever is about up here or down here. Somebody who has been swallowed is neither.
-func crew() -> Array: return Human.all.filter(func(h: Human) -> bool: return world.deep == null or not world.deep.away(h))
+## Whoever is about up here or down here. Somebody who has been swallowed, or is in the Unplace, is neither.
+func crew() -> Array: return Human.all.filter(func(h: Human) -> bool: return (world.deep == null or not world.deep.away(h)) and not Unplace.holds(h.global_position))
 func holds(p: Vector3) -> bool: return p.y > HIGH and p.y < Belly.LOW
 func astray(p: Vector3) -> bool: return holds(p) and p.y < float(plan.at[1]) - 7.0 and not Human.all.any(func(h: Human) -> bool: return h.state == Human.SLIDE)
 func surface(p: Vector3) -> float: return float(plan.water) + (level if _in_basin(p, 0.5) else 0.0)
@@ -137,7 +137,7 @@ func _see(on: bool) -> void:
 	inside = on; world.mood.we.environment = env if on else world.mood.env; world.mood.sun.visible = not on
 	if on:
 		_shown.clear(); Quality._dress(env)
-		for c: Node in world.get_children(): if c is Node3D and c.visible and not (c == place or c == self or c == world.props or c == world.mood or c is Pet or c is Deep): _shown.append(c); c.visible = false
+		for c: Node in world.get_children(): if c is Node3D and c.visible and not (c == place or c == self or c == world.props or c == world.mood or c is Pet or c is Deep or c is Unplace): _shown.append(c); c.visible = false
 	else: for c in _shown: if is_instance_valid(c): c.visible = true
 	place.visible = on; visible = on; for n: Node in [main.crowd, main.farm, main.jungle, main.goats, main.birds]: if n: n.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 

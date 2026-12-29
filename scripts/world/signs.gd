@@ -99,16 +99,56 @@ const ALL := {
 	"lost": { "size": [3.40, 0.60], "look": "gilt", "lines": [["LOST PROPERTY", 1.0]], "ground": "2c1a10", "ink": "ffd873" },
 	"captain": { "size": [2.50, 0.70], "look": "wood", "margin": 0.17, "lines": [["NOT THIS WAY.", 0.60], ["Trust me.  Capt. Crumb", 0.34]], "ground": "", "ink": "fff0cf" },
 	"star": { "size": [1.10, 1.10], "look": "coin", "icon": "star" },
+	# The road to New Nibbling: the boards one reads from the car (look "paper": a picture from tools/signs_art pasted up in sheets, and lines of text: what, x, y, wide, high in metres
+	# from the top left corner, colour, hand, and how) and the signs one had better read (look "plate").
+	"board_creator": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "fef3e5", "art": "creator-computer.webp", "spot": [6.24, 0.16, 5.08, 4.8], "melt": 0.05, "across": 5, "seam": 3.52, "clean": [7.2, 0.9, 2.4, 2.45], "worn": [[0.5, 4.9, 0.5]],
+		"text": [["THE CREATOR", 0.72, 0.62, 5.5, 0.80, "1e1e22", "alfa"], ["IS ALWAYS", 0.72, 1.62, 5.5, 0.84, "1e1e22", "alfa"], ["WATCHING", 0.72, 2.68, 5.5, 0.92, "e8380f", "alfa"], ["Hello! Nice driving.", 0.72, 3.98, 5.5, 0.40, "8a5a3a", "marker"], ["linuxdave.com", 9.79, 1.05, 1.30, 0.24, "fff6ea", "titan", { "turn": -8.0 }]] },
+	"board_unplace": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f6ecd8", "art": "unplace_poster.webp", "spot": [0.24, 0.24, 11.52, 3.80], "from": 0.0, "print": [1.0, 1.06, 1.22], "worn": [[11.4, 4.9, 0.55]],
+		"fields": [["rect", 0.24, 4.00, 11.52, 0.76, "5b3566"], ["burst", 1.66, 3.62, 1.02, "5b3566", 20, 0.86], ["burst", 1.63, 3.58, 1.00, "ffd98f", 20, 0.86]],
+		"text": [["THE UNPLACE", 0.72, 0.52, 8.2, 1.16, "43194f", "shrikhand", { "left": true, "rim": ["fff6dc", 0.12] }], ["LEAVE YOUR SENSE OF DIRECTION AT HOME.", 2.86, 4.11, 5.6, 0.36, "fff0c8", "bebas"], ["Departures: somewhere in the woods.", 8.72, 4.17, 2.72, 0.26, "f0c3c6", "bebas"], ["0 DAYS", 1.09, 2.92, 1.08, 0.30, "c9202e", "bebas"], ["0 NIGHTS", 1.03, 3.32, 1.20, 0.30, "c9202e", "bebas"], ["ALL INCLUSIVE", 1.01, 3.76, 1.24, 0.26, "5b3566", "bebas"]] },
+	"board_sofa": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f6ecd8", "art": "ad_sofa.webp", "spot": [0.24, 0.24, 11.52, 4.52], "worn": [[0.5, 0.5, 0.5]],
+		"text": [["YOUR BOTTOM CALLED.", 0.78, 0.62, 10.4, 1.00, "fdf0d5", "titan", { "shade": ["7a2f12", 0.06] }], ["IT WANTS", 0.78, 1.86, 3.5, 0.62, "ffd98f", "titan", { "left": true, "shade": ["7a2f12", 0.06] }], ["A SOFA.", 0.78, 2.62, 3.5, 0.62, "ffd98f", "titan", { "left": true, "shade": ["7a2f12", 0.06] }], ["THE BIG SIT", 0.90, 3.66, 3.2, 0.42, "8f3a16", "titan"], ["Chairs for all behinds. New Nibbling.", 0.90, 4.19, 3.2, 0.22, "3a1c0e", "bebas"]],
+		"fields": [["rect", 0.66, 3.50, 3.68, 1.06, "fdf0d5"]] },
+	"board_fish": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f6ecd8", "art": "ad_fish.webp", "spot": [0.24, 0.24, 11.52, 4.52], "worn": [[11.5, 4.85, 0.6]],
+		"text": [["100% FISH.", 0.78, 0.66, 5.9, 1.04, "173a5e", "titan", { "left": true }], ["0% SUSPICIOUS.", 0.78, 2.02, 5.9, 0.78, "c62f2a", "titan", { "left": true }], ["SOMETHING FISHY", 0.78, 3.42, 5.6, 0.50, "173a5e", "titan", { "left": true }], ["It really is just fish. New Nibbling.", 0.78, 4.14, 5.6, 0.28, "173a5e", "bebas", { "left": true }]] },
+	"board_sock": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f6ecd8", "art": "ad_sock.webp", "spot": [0.24, 0.24, 11.52, 4.52], "worn": [[0.6, 4.8, 0.6]],
+		"text": [["WE FOUND", 0.78, 1.18, 6.2, 0.96, "ffe07a", "luckiest", { "left": true, "shade": ["2c1548", 0.06] }], ["ONE.", 0.78, 2.32, 6.2, 0.96, "ffe07a", "luckiest", { "left": true, "shade": ["2c1548", 0.06] }], ["LOST SOCKS", 0.78, 3.58, 4.4, 0.46, "ff8fb8", "luckiest", { "left": true }], ["Wash. Dry. Wonder. New Nibbling.", 0.78, 4.18, 5.4, 0.28, "fff6ea", "bebas", { "left": true }]] },
+	"board_goat": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f6ecd8", "art": "ad_goat.webp", "spot": [0.24, 0.24, 11.52, 4.52], "worn": [[11.5, 0.5, 0.5]],
+		"text": [["SO DID", 0.78, 0.98, 5.6, 0.96, "ffe07a", "luckiest", { "left": true, "shade": ["2c1548", 0.06] }], ["KEITH.", 0.78, 2.12, 5.6, 0.96, "ffe07a", "luckiest", { "left": true, "shade": ["2c1548", 0.06] }], ["LOST SOCKS", 0.78, 3.58, 4.4, 0.46, "ff8fb8", "luckiest", { "left": true }], ["Wash. Dry. Wonder. New Nibbling.", 0.78, 4.18, 5.4, 0.28, "fff6ea", "bebas", { "left": true }]] },
+	"board_shhh": { "size": [12.0, 5.0], "look": "paper", "dots": 192, "ground": "f4f2ec", "worn": [[11.4, 4.8, 0.6]],
+		"fields": [["rect", 0.0, 3.24, 12.0, 1.76, "d33a2c"]],
+		"text": [["SHHH!", 0.8, 0.58, 10.4, 2.24, "1e1e22", "alfa"], ["SORRY FOR SHOUTING.", 0.8, 3.60, 5.0, 0.44, "fff6ea", "alfa", { "left": true }], ["The loudest little bookshop.", 6.5, 3.60, 4.7, 0.36, "fff6ea", "alfa", { "left": true }], ["New Nibbling. Please read quietly.", 6.5, 4.16, 4.7, 0.30, "ffd9c8", "bebas", { "left": true }]] },
+	"road_50": { "size": [0.96, 0.96], "look": "plate", "plate": "disc", "lines": [["50", 1.0]], "ground": "f7f6f0", "ink": "141416", "dots": 420 },
+	"road_open": { "size": [1.20, 1.06], "look": "plate", "plate": "tri", "icon": "bascule", "ground": "f7f6f0", "ink": "141416", "dots": 400 },
+	"road_300": { "size": [1.00, 0.36], "look": "plate", "lines": [["300 m", 1.0]], "ground": "f7f6f0", "ink": "141416", "dots": 480 },
+	"road_gull": { "size": [1.20, 1.06], "look": "plate", "plate": "tri", "icon": "gull", "ground": "f7f6f0", "ink": "141416", "dots": 400 },
+	"road_gulls": { "size": [1.10, 0.50], "look": "plate", "lines": [["LOW-FLYING", 0.5], ["GULLS", 0.5]], "ground": "f7f6f0", "ink": "141416", "dots": 480 },
+	"road_heli": { "size": [1.20, 1.06], "look": "plate", "plate": "tri", "icon": "heli", "ground": "f7f6f0", "ink": "141416", "dots": 400 },
+	"road_dads": { "size": [1.10, 0.50], "look": "plate", "lines": [["LOW-FLYING", 0.5], ["DADS", 0.5]], "ground": "f7f6f0", "ink": "141416", "dots": 480 },
+	"road_hop": { "size": [1.20, 1.06], "look": "plate", "plate": "tri", "icon": "hop", "ground": "f7f6f0", "ink": "141416", "dots": 400 },
+	"road_hops": { "size": [1.10, 0.50], "look": "plate", "lines": [["FLYING CARS", 0.55], ["USE THE MIDDLE", 0.45]], "ground": "f7f6f0", "ink": "141416", "dots": 480 },
+	"road_city": { "size": [4.40, 1.30], "look": "plate", "lines": [["NEW NIBBLING", 0.55], ["500 m", 0.45]], "icon": "up", "ground": "1c5a9c", "dots": 300 },
+	"road_town": { "size": [4.40, 1.30], "look": "plate", "lines": [["OLD TOWN", 0.55], ["500 m", 0.45]], "icon": "up", "ground": "1c5a9c", "dots": 300 },
+	"road_bye": { "size": [3.20, 1.30], "look": "plate", "lines": [["GOODBYE!", 1.0]], "small": "You forgot your other sock.", "ground": "2b7a4f", "dots": 300 },
+	"road_turn": { "size": [1.50, 0.62], "look": "plate", "lines": [["CARS TURN HERE", 0.55], ["FEET MAY GO ON", 0.45]], "ground": "1c5a9c", "dots": 440 },
+	"road_red": { "size": [1.30, 0.62], "look": "plate", "lines": [["WHEN RED:", 0.5], ["SHIPS FIRST", 0.5]], "ground": "1c5a9c", "dots": 440 },
+	"road_low": { "size": [1.50, 1.50], "look": "plate", "plate": "disc", "lines": [["5.7 m", 1.0]], "pinch": true, "ground": "f7f6f0", "ink": "141416", "dots": 300 },
+	"road_lever": { "size": [1.10, 0.56], "look": "plate", "lines": [["FOR SHIPS", 0.55], ["(AND SHOW-OFFS)", 0.45]], "ground": "1c5a9c", "dots": 440 },
+	"road_keeper": { "size": [0.86, 0.44], "look": "enamel", "lines": [["KEEPER ONLY", 0.55], ["(AND GULLS)", 0.45]], "ground": "1f4d46", "ink": "f6e7c1", "dots": 512 },
+	"yet_ask": { "size": [2.10, 0.86], "look": "plate", "lines": [["ARE WE", 0.5], ["THERE YET?", 0.5]], "ground": "f2b51d", "ink": "1b1b1f", "dots": 340 },
+	"yet_no": { "size": [2.10, 0.86], "look": "plate", "lines": [["NO.", 0.86]], "ground": "f2b51d", "ink": "1b1b1f", "dots": 340 },
+	"yet_now": { "size": [2.10, 0.86], "look": "plate", "lines": [["NOW?", 0.86]], "ground": "f2b51d", "ink": "1b1b1f", "dots": 340 },
+	"yet_yes": { "size": [2.10, 0.86], "look": "plate", "lines": [["YES!", 0.86]], "ground": "2f9a4c", "ink": "ffffff", "dots": 340 },
 }
 ## Words, numbers and little pictures that come and go on a strip. They are painted beforehand as well, all in one picture; words.json says where each is.
 const WORDS := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", ":", "m", "s", "P1", "P2", "BEST", "LIFT", "ROOF", "STREET", "HERE", "COMING", "GONE UP", "GONE DOWN", "Press the button to start", "Done! Play it again?",
 	"It takes two. Press 2.", "Stand in the ring, both of you.", "BLUE WINS!", "ORANGE WINS!", "BLUE", "ORANGE", "SHOVE!", "Go through the ring!", "Take the parcels!"]
 const PIECES := ["up", "down", "star_on", "star_off"]
 
-const SHOWN := { "dial": 340.0, "shop": 320.0, "enamel": 260.0, "round": 150.0, "board": 150.0, "wood": 150.0, "gilt": 80.0, "screen": 130.0, "coin": 420.0 }		# metres
+const SHOWN := { "dial": 340.0, "shop": 320.0, "enamel": 260.0, "round": 150.0, "board": 150.0, "wood": 150.0, "gilt": 80.0, "screen": 130.0, "coin": 420.0, "paper": 1100.0, "plate": 300.0 }		# metres
 const STUFF := { "iron": [Color(0.075, 0.08, 0.09), 0.82, 0.0], "steel": [Color(0.50, 0.53, 0.56), 0.42, 0.70], "brass": [Color(0.78, 0.58, 0.26), 0.34, 0.85], "timber": [Color(0.34, 0.24, 0.16), 0.85, 0.0], "gold": [Color(1.0, 0.72, 0.20), 0.28, 0.75] }
-const EDGE := { "dial": "iron", "shop": "iron", "enamel": "steel", "round": "brass", "board": "iron", "wood": "timber", "gilt": "timber", "screen": "iron", "coin": "gold" }
-const ROUGH := { "dial": 0.42, "shop": 0.46, "enamel": 0.26, "round": 0.40, "board": 0.52, "wood": 0.80, "gilt": 0.50, "screen": 0.34, "coin": 0.30 }
+const EDGE := { "dial": "iron", "shop": "iron", "enamel": "steel", "round": "brass", "board": "iron", "wood": "timber", "gilt": "timber", "screen": "iron", "coin": "gold", "paper": "steel", "plate": "steel" }
+const ROUGH := { "dial": 0.42, "shop": 0.46, "enamel": 0.26, "round": 0.40, "board": 0.52, "wood": 0.80, "gilt": 0.50, "screen": 0.34, "coin": 0.30, "paper": 0.88, "plate": 0.38 }
 static var _stuff := {}
 static var _coat := {}
 static var _mesh := {}
@@ -131,6 +171,7 @@ static func stuff(kind: String) -> StandardMaterial3D:
 static func coat(id: String, alone := false) -> ShaderMaterial:
 	if _coat.has(id) and not alone: return _coat[id]
 	var look: String = ALL[id].look; var m := ShaderMaterial.new(); m.shader = preload("res://shaders/sign.gdshader"); m.resource_name = "sign_" + id; m.set_shader_parameter("face", load(AT + id + ".webp")); m.set_shader_parameter("relief", load(AT + id + "_n.webp")); m.set_shader_parameter("rough", ROUGH[look])
+	if look == "paper": m.shader = preload("res://shaders/billboard.gdshader")
 	if look == "coin": m.set_shader_parameter("metal", 0.55); m.set_shader_parameter("shine", 1.1); m.set_shader_parameter("lamp", 0.5)
 	if look == "screen": m.set_shader_parameter("shine", 0.55); m.set_shader_parameter("lamp", 0.10)
 	if ALL[id].has("strip"): m.set_shader_parameter("words", load(AT + "words.png"))
@@ -138,16 +179,24 @@ static func coat(id: String, alone := false) -> ShaderMaterial:
 	return m
 
 
+## The corners of an upright triangle that is `d` smaller all round: top, right, left.
+static func tri(w: float, h: float, d := 0.0) -> PackedVector2Array: var a := atan2(w * 0.5, h); var b := atan2(h, w * 0.5) * 0.5; return PackedVector2Array([Vector2(0, h * 0.5 - d / sin(a)), Vector2(w * 0.5 - d / tan(b), -h * 0.5 + d), Vector2(-w * 0.5 + d / tan(b), -h * 0.5 + d)])
+
+
 ## The edge of a board, seen from the front, clockwise from the top left. Every one of them is convex.
 static func outline(id: String) -> PackedVector2Array:
 	var s: Dictionary = ALL[id]; var w: float = s.size[0] * 0.5; var h: float = s.size[1] * 0.5; var p := PackedVector2Array()
-	if s.look in ["round", "coin", "dial"]:
+	if s.get("plate", "") == "tri":
+		var r: float = s.size[0] * 0.071; var c := tri(s.size[0], s.size[1], r); var lean := atan2(w, s.size[1])
+		for q: Array in [[c[0], PI - lean, lean], [c[1], lean, -PI * 0.5], [c[2], -PI * 0.5, -PI - lean]]: for i in 9: p.append(q[0] + Vector2.from_angle(lerpf(q[1], q[2], i / 8.0)) * r)
+		return p
+	if s.look in ["round", "coin", "dial"] or s.get("plate", "") == "disc":
 		for i in 56: var a := TAU * i / 56.0; p.append(Vector2(-cos(a) * w, sin(a) * h))
 		return p
 	match String(s.get("shape", "")):
 		"right": return PackedVector2Array([Vector2(-w, h), Vector2(w - h * 0.95, h), Vector2(w, 0), Vector2(w - h * 0.95, -h), Vector2(-w, -h)])
 		"left": return PackedVector2Array([Vector2(-w + h * 0.95, h), Vector2(w, h), Vector2(w, -h), Vector2(-w + h * 0.95, -h), Vector2(-w, 0)])
-	var r: float = { "enamel": 0.20, "shop": 0.16, "screen": 0.12, "board": 0.08 }.get(s.look, 0.04) * minf(w, h)
+	var r: float = { "enamel": 0.20, "shop": 0.16, "screen": 0.12, "board": 0.08, "plate": 0.14 }.get(s.look, 0.04) * minf(w, h)
 	for q: Array in [[-w + r, h - r, PI], [w - r, h - r, PI * 0.5], [w - r, -h + r, 0.0], [-w + r, -h + r, -PI * 0.5]]:
 		for i in 7: var a: float = q[2] - PI * 0.5 * i / 6.0; p.append(Vector2(q[0] + cos(a) * r, q[1] + sin(a) * r))
 	return p
@@ -163,6 +212,7 @@ static func board(id: String, both := false, deep := 0.05) -> MeshInstance3D:
 
 
 static func _board(id: String, both: bool, deep: float) -> ArrayMesh:
+	if ALL[id].look == "paper": return _sheet(id)
 	var p := outline(id); var n := p.size(); var full := size(id); var cut := minf(0.02, minf(full.x, full.y) * 0.04); var small := Vector2(1.0 - cut * 2.0 / full.x, 1.0 - cut * 2.0 / full.y); var v := PackedVector3Array(); var nn := PackedVector3Array(); var uv := PackedVector2Array(); var tan_ := PackedFloat32Array(); var idx := PackedInt32Array()
 	for side: float in ([1.0, -1.0] if both else [1.0]):
 		var base := v.size()
@@ -181,6 +231,18 @@ static func _board(id: String, both: bool, deep: float) -> ArrayMesh:
 		if not both: t.set_normal(Vector3.BACK * -1.0); t.add_vertex(Vector3(0, 0, -z)); t.add_vertex(_at(p[j] * small, -z)); t.add_vertex(_at(p[i] * small, -z))
 	t.index(); t.commit(m); m.surface_set_material(1, stuff(EDGE[ALL[id].look])); return m
 static func _at(q: Vector2, z: float) -> Vector3: return Vector3(q.x, q.y, z)
+## Paper on a wall of steel. It lies flat, except where the glue has given up (`worn`): there it comes off towards the edge, and one sees behind it.
+static func _sheet(id: String) -> ArrayMesh:
+	const NX := 120; const NY := 50; var full := size(id); var worn: Array = ALL[id].get("worn", []); var v := PackedVector3Array(); var uv := PackedVector2Array(); var idx := PackedInt32Array(); var t := SurfaceTool.new(); t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for y in NY + 1:
+		for x in NX + 1:
+			var q := Vector2(full.x * x / NX, full.y * y / NY); var off := 0.004 * sin(q.x * 2.1 + q.y) * sin(q.y * 1.7)
+			for c: Array in worn: var k := clampf(1.25 - q.distance_to(Vector2(0.0 if c[0] < full.x * 0.5 else full.x, 0.0 if c[1] < full.y * 0.5 else full.y)) / (float(c[2]) * 1.5), 0.0, 1.0); off += 0.13 * k * k * (3.0 - 2.0 * k)
+			v.append(Vector3(q.x - full.x * 0.5, full.y * 0.5 - q.y, off)); uv.append(Vector2(q.x / full.x, q.y / full.y))
+	for y in NY: for x in NX: var i := y * (NX + 1) + x; idx.append_array([i, i + 1, i + NX + 2, i, i + NX + 2, i + NX + 1])
+	for i in v.size(): t.set_uv(uv[i]); t.add_vertex(v[i])
+	for i in idx: t.add_index(i)
+	t.generate_normals(); t.generate_tangents(); var m := t.commit(); m.surface_set_material(0, coat(id)); return m
 
 
 # ---- what holds them -----------------------------------------------------------------------------------------------------

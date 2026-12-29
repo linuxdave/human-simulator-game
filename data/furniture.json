@@ -136,6 +136,30 @@
   [
    -13.7,
    10.5
+  ],
+  [
+   3.0,
+   9.4
+  ],
+  [
+   4.3,
+   9.4
+  ],
+  [
+   3.0,
+   10.7
+  ],
+  [
+   4.3,
+   10.7
+  ],
+  [
+   5.5,
+   10.0
+  ],
+  [
+   5.5,
+   11.3
   ]
  ],
  "gifts": {
@@ -164,6 +188,7 @@
   "city_landing": "toy_car",
   "city_mail": "cafe_chair",
   "city_scout": "bin_b",
+  "city_jump": "drive_wheel",
   "neighborhood_hello": "lunch",
   "dump_feed": "dookie_big",
   "dump_sort": "bin_own",
@@ -172,7 +197,12 @@
   "nib_all_tales": "nib_king_w",
   "nib_bells": "nib_clock",
   "nib_ducks": "nib_duck",
-  "nib_cheese": "nib_cheese"
+  "nib_cheese": "nib_cheese",
+  "un_cue": "un_bell",
+  "un_calves": "un_stool",
+  "un_tea": "un_teapot",
+  "un_opening": "un_moonrock",
+  "un_tuesdays": "un_jar"
  },
  "came": {
   "barn_lamp": "Another lamp has been delivered to your house. This one stays indoors.",
@@ -200,6 +230,7 @@
   "toy_car": "A toy car has been delivered to your house. It is a road vehicle, not a helicopter.",
   "cafe_chair": "A café chair has arrived from the city. It flew first class.",
   "bin_b": "A city bin has been delivered to your house. It was the last thing on the roof.",
+  "drive_wheel": "A wheel has been delivered to your house. It landed a little after you did.",
   "lunch": "A picnic lunch has arrived from your friends. Everybody brought one thing.",
   "dookie_big": "Something has been delivered to your house. The Muncher says thank you. It is still warm.",
   "bin_own": "A bin has been delivered to your house. It is clean. That will not last.",
@@ -208,7 +239,12 @@
   "nib_king_w": "A king has been delivered to your house. He says that he has never lost. He has never played.",
   "nib_clock": "A clock has been delivered to your house. It is five minutes fast. So were you.",
   "nib_duck": "A rubber duck has been delivered to your house. It is from all of them.",
-  "nib_cheese": "A whole cheese has been delivered to your house. Please do not roll it down the stairs."
+  "nib_cheese": "A whole cheese has been delivered to your house. Please do not roll it down the stairs.",
+  "un_bell": "A bell has been delivered to your house. It is for knowing when to begin.",
+  "un_stool": "A footstool has been delivered to your house. It followed somebody home.",
+  "un_teapot": "A teapot has been delivered to your house. The Aunts say: one lump, and keep it warm.",
+  "un_moonrock": "A small spare moon has been delivered to your house. Please do not wake it.",
+  "un_jar": "A jar has been delivered to your house. There is a Tuesday in it. Best opened on a Tuesday."
  },
  "names": {
   "armchair": "The armchair",
@@ -231,6 +267,7 @@
   "flask": "The flask",
   "avocado": "The avocado",
   "toy_car": "The car",
+  "drive_wheel": "The wheel",
   "sofa": "The sofa",
   "crate": "A crate",
   "basket": "A basket",
@@ -287,7 +324,12 @@
   "nib_pants": "Somebody's pants",
   "nib_can": "A watering can",
   "nib_boombox": "A boom box from the city",
-  "nib_king_w": "A king"
+  "nib_king_w": "A king",
+  "un_bell": "A bell",
+  "un_stool": "A footstool",
+  "un_teapot": "A teapot for giants",
+  "un_moonrock": "A spare moon",
+  "un_jar": "A Tuesday"
  },
  "walls": [
   [

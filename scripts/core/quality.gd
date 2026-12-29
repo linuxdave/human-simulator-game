@@ -96,6 +96,7 @@ func apply() -> void:
 	if world and world.mood:
 		if world.drains and world.drains.inside: _dress(world.drains.env)
 		if world.deep: world.deep.dress()
+		if world.unplace: world.unplace.dress()
 		_dress(world.mood.env); world.mood.sun.directional_shadow_max_distance = q.far; world.mood.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q.splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; world.terrain.grass.set_amount(q.grass); if world.wheat: world.wheat.set_amount(q.grass)
 		if world.mood.current != s.mood and (world.mood.list.has(s.mood) or s.mood == "passes"): world.mood.apply(s.mood)
 

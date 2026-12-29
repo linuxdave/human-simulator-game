@@ -1,5 +1,6 @@
 class_name Conductor extends Node
 ## Knows what the players are really doing, and tells Music how the theme should sound: guitar and bass nearly everywhere, the whole band and the singer for whoever is aboard the ship or in a helicopter, and from far above for whoever is under the street or inside the whale.
+## And who is in The Unplace, which has music of its own: while anybody is in there, that is what this screen plays.
 ## It only looks on. Nothing in the game changes because of it, and no recording ever starts again.
 
 const LOOK := 0.1				# seconds between two looks
@@ -15,7 +16,7 @@ func setup(m: Main) -> void: main = m; _sign()
 
 
 ## Somebody has started all over again: this world is on its way out, and the next one begins at home.
-func _notification(what: int) -> void: if what == NOTIFICATION_DISABLED: Music.play_as(Music.everyday(HOME), 0.0)
+func _notification(what: int) -> void: if what == NOTIFICATION_DISABLED: Music.visit(""); Music.play_as(Music.everyday(HOME), 0.0)
 
 
 func _process(dt: float) -> void:
@@ -31,7 +32,7 @@ func look(dt: float) -> void:
 
 ## What is true of this one right now. Not what it says on the map: whose wheel it holds, whose deck it stands on, which machine it sits in, and whether there is a street or a whale above it.
 func seen(h: Human) -> Dictionary:
-	var p := h.global_position; var under := "belly" if main.deep and main.deep.inside(h) else "drains" if main.drains and main.drains.holds(p) and h.state != Human.PREY else ""
+	var p := h.global_position; var under := "unplace" if Unplace.holds(p) else "belly" if main.deep and main.deep.inside(h) else "drains" if main.drains and main.drains.holds(p) and h.state != Human.PREY else ""
 	var ride := h.helicopter != null or h.ship != null or h.aboard is Ship or (h.state in [Human.MOUNT, Human.DRIVE, Human.BEHIND, Human.NAP] and main.ship != null and main.ship.holds(p))		# whoever sits on something is not standing on the deck, but is aboard all the same
 	return { "ride": ride and under == "", "under": under, "area": main.area_at(p).get("id", "") if under == "" else "" }
 
@@ -51,9 +52,12 @@ func _settle(m: Dictionary, what: String, x: Variant, hold: float, dt: float) ->
 
 
 ## There is one song for everybody at this screen. Whoever is above the ground and has the most going on decides how it is played. It only comes from above when all of them are below, and then as clearly as it reaches the one who hears it best.
+## Whoever is in The Unplace has no say in that. If nobody is left out here, the song waits just as it was.
 func _sign() -> void:
+	var here := minds.values().filter(func(m: Dictionary) -> bool: return m.under != "unplace"); Music.visit("" if here.size() == minds.size() else "unplace")
 	if minds.is_empty(): Music.play_as(Music.everyday(HOME), 0.0); return
-	var up := minds.values().filter(func(m: Dictionary) -> bool: return m.under == "")
+	if here.is_empty(): return
+	var up := here.filter(func(m: Dictionary) -> bool: return m.under == "")
 	if up.any(func(m: Dictionary) -> bool: return m.ride): var all: Dictionary = Music.aboard(); Music.play_as(all.arrangement, all.opera); return
-	var most := 0.0; for m: Dictionary in (up if up.size() else minds.values()): if m.area != "": most = maxf(most, Music.everyday(m.area))
-	Music.play_as(most if most > 0.0 else Music.everyday(HOME), 0.0, "" if up.size() else Music.clearest(minds.values().map(func(m: Dictionary) -> String: return m.under)))
+	var most := 0.0; for m: Dictionary in (up if up.size() else here): if m.area != "": most = maxf(most, Music.everyday(m.area))
+	Music.play_as(most if most > 0.0 else Music.everyday(HOME), 0.0, "" if up.size() else Music.clearest(here.map(func(m: Dictionary) -> String: return m.under)))

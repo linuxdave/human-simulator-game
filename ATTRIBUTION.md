@@ -153,6 +153,31 @@ From works credited above it uses as well:
 
 Everything else was made for this game by its own scripts, without outside artwork: the plan of the city, its shore, streets, squares and park (`tools/city_dress`), the blocks, houses, shop fronts, towers and cars (`expansions/muse_city/scripts/city_*.gd`), the set pieces, prints and posters, the twelve shops one can walk into and what moves in them, the piano, the rocket, the cheeses, the birds, the hats, the woven canvas of the awnings (`tools/city_dress/awning.py`), the plates between the quarters, and the shaders (`shaders/city*.gdshader*`). All shops, their names and their jokes are invented. The 49 noises `assets/sounds/city_*` were worked out from noise, pulses, filters and echoes by `tools/city_dress/sounds.py`: no recording and no generator was used, and none of them is music.
 
+## The Unplace: `assets/unplace`, `assets/music/unplace`, `assets/sounds/un_*`
+
+**57 photographed models, surfaces and skies by Poly Haven**, https://polyhaven.com, and **14 surfaces by ambientCG** (Lennart Demes), https://ambientcg.com, all **CC0 1.0**. Each one with its maker, its page and the SHA-256 of every file that was fetched: `licenses/unplace-CC0.txt`. Made by: Caspian Fortune, colormass, Dario Barresi, Dimitrios Savva, Fernando Quinn, Gabriel Radić, Greg Zaal, James Ray Cock, Jarod Guest, Jenelle van Heerden, Jorge Camacho, Jurita Burger, Kirill Sannikov, Kuutti Siitonen, Maximilian Schuster, Miroslav Turura, Monsta3D, PeterM, Rico Cilliers, Riley Queen, Rob Tuytel, Serhii Khromov, Tina, Yann Kervran.
+Changes: rounded where they stand as large as a house, recoloured, made plainer in steps for the distance, taken apart, pictures made smaller and put together as the pages of one book.
+
+**Beginners, Please**, the music of The Unplace (`assets/music/unplace/beginners_please.wav`), was written for this game on 28 December 2026 as a program, `tools/unplace/score.py`, by Claude (Anthropic) at David VanWormer's request. No recording, sample, SoundFont, music service or existing melody was used. How it was made, how to make it again, checksums and rights: `licenses/unplace-score.md`. It has nothing to do with *Sun Silence of the Spin Trail*, which is not changed.
+
+The 56 noises `assets/sounds/un_*` were worked out from pulses, noise, filters and echoes by `tools/unplace/sounds.py`: no recording, nobody's voice and no generator was used, and none of them is music.
+
+The letters on its boards are Alfa Slab One and Limelight (**SIL Open Font License 1.1**, `licenses/city-sign-fonts.txt`).
+
+Everything else there was made for this game by the scripts in `tools/unplace`, without outside artwork: the shape of the land, the faces, the moon, the aunts, the hedges, the sculpted rocks, the signs, the door, the painted sky, the hats, the shaders (`shaders/un_*`), and all names, words and stories. No film, television programme, video, character, story or melody was copied or used as a pattern.
+
+## The drive to New Nibbling: `assets/drive`, `expansions/drive`, and `board_*`, `road_*`, `yet_*` in `assets/signs`
+
+Nothing was fetched for it.
+
+- **THE CREATOR IS ALWAYS WATCHING** shows David VanWormer's own picture from linuxdave.com, used with his approval. It belongs to him, and nothing in this file gives anybody else a licence to it. It was cropped, toned like print, weathered and lettered; his face is not changed.
+- **The two boards for The Unplace** show a view out of the game itself. A chandelier that was in the way of the lettering was taken out of the picture.
+- **Steel, concrete, timber and asphalt** are the surfaces of the landfill (Poly Haven, **CC0 1.0**, above). All shapes were made by the scripts in `tools/drive`.
+- **The advertisements** were photographed in Blender from things of the game that are credited above: the sofa (SheenWoodLeatherSofa, Eric Chadwick, **CC BY 4.0**, after Fran Calvente, **CC0**), the fish (BarramundiFish, Microsoft, **CC0**), the sunglasses (SunglassesKhronos, Eric Chadwick, **CC BY 4.0**), the trilby (MakeHuman, **CC0**) and one of the goats. The socks, the moustache and the goat's hair were made for the pictures.
+- **The passenger of the Tall Story** and the cap are from **0 A.D.** by Wildfire Games (**CC BY-SA 3.0**), not changed but for their size. The boat and its life ring were made by script.
+- **The letters:** Fredoka, Alfa Slab One, Titan One, Bebas Neue, Shrikhand and Black Ops One (**SIL Open Font License 1.1**), Luckiest Guy and Permanent Marker (**Apache License 2.0**), all of them named above.
+- **The 11 noises `bridge_*`** were worked out by `tools/drive/sounds.py`: no recording and no generator was used, and none of them is music.
+
 ## Muse City, wardrobe and friendly visitors (0.18.0)
 
 Muse City original procedural geometry, helicopter and textures: Muse City expansion contributors, MIT notice retained in `licenses/muse-city-MIT.txt`. Author-provided attribution: `expansions/muse_city/ATTRIBUTION.md`; city uses also the already licensed Amazon Lumberyard Bistro (CC BY 4.0), EZ-Tree (MIT) and Poly Haven (CC0) materials credited above. The local wardrobe icons, patterns, skinned trousers, house palette and fictional visitor costume geometry were created for The Human Simulator; color variants reuse already credited assets. No photographic likenesses or additional protected music are included.

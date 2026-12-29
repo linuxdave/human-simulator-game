@@ -64,11 +64,12 @@ func painted() -> void:
 		for f: String in [id + ".webp", id + "_n.webp"]:
 			var t := load(Signs.AT + f) as Texture2D; var im := t.get_image() if t else null; if im == null: flat.append(f + " missing"); continue
 			if not im.has_mipmaps() or im.get_mipmap_count() < 6: flat.append("%s has %d small copies" % [f, im.get_mipmap_count()])
-			var x := im.get_width() / (w / 100.0); var y := im.get_height() / (h / 100.0); if x < 240.0 or x > 560.0 or absf(x / y - 1.0) > 0.03: rough.append("%s %.0f x %.0f dots to the metre" % [f, x, y])
+			var least := (180.0 if s.look == "paper" else 240.0) * (0.5 if f.ends_with("_n.webp") and Painter.lean(id) else 1.0)		# the big ones hang seven metres up, and nobody gets nearer than that
+			var x := im.get_width() / (w / 100.0); var y := im.get_height() / (h / 100.0); if x < least or x > 560.0 or absf(x / y - 1.0) > 0.03: rough.append("%s %.0f x %.0f dots to the metre" % [f, x, y])
 	var words := load(Signs.AT + "words.png") as Texture2D; if not words.get_image().has_mipmaps(): flat.append("words.png")
 	if marks.get("words", "") != JSON.stringify([Signs.WORDS, Signs.PIECES]).md5_text(): stale.append("words")
 	expect(stale.is_empty(), "every picture is painted from the table as it is now", stale); expect(tight.is_empty(), "every line keeps a margin of a tenth of the board", tight); expect(cross.is_empty(), "no line touches another, the strip or the point of an arrow", cross)
-	expect(tiny.is_empty(), "no letters under 6.4 cm", tiny); expect(flat.is_empty(), "every picture has its small copies for the distance", flat); expect(rough.is_empty(), "240 to 560 dots to the metre, and square ones", rough); p.free()
+	expect(tiny.is_empty(), "no letters under 6.4 cm", tiny); expect(flat.is_empty(), "every picture has its small copies for the distance", flat); expect(rough.is_empty(), "240 to 560 dots to the metre (180 on the big boards beside the road), and square ones", rough); p.free()
 
 
 ## ---- everything that is ever said on a strip

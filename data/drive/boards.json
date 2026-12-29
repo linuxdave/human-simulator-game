@@ -1,0 +1,92 @@
+{
+ "boards": [
+  {
+   "name": "creator",
+   "front": "board_creator",
+   "back": null,
+   "at": [
+    28.6,
+    9.5,
+    -302.0
+   ],
+   "turn": 0.0
+  },
+  {
+   "name": "unplace",
+   "front": "board_unplace",
+   "back": null,
+   "at": [
+    -37.0,
+    11.0,
+    -306.5
+   ],
+   "turn": 74.0
+  },
+  {
+   "name": "unplace_back",
+   "front": "board_unplace",
+   "back": null,
+   "at": [
+    45.5,
+    10.2,
+    -285.0
+   ],
+   "turn": -86.0
+  },
+  {
+   "name": "sofa",
+   "front": "board_sofa",
+   "back": null,
+   "at": [
+    7.0,
+    6.9,
+    -108.0
+   ],
+   "turn": 30.0
+  },
+  {
+   "name": "fish",
+   "front": "board_fish",
+   "back": "board_sofa",
+   "at": [
+    48.0,
+    8.8,
+    -192.0
+   ],
+   "turn": -28.0
+  },
+  {
+   "name": "sock",
+   "front": "board_sock",
+   "back": null,
+   "at": [
+    -161.0,
+    11.0,
+    -307.0
+   ],
+   "turn": 70.0
+  },
+  {
+   "name": "goat",
+   "front": "board_goat",
+   "back": null,
+   "at": [
+    -183.0,
+    11.0,
+    -272.5
+   ],
+   "turn": -112.0
+  },
+  {
+   "name": "shhh",
+   "front": "board_shhh",
+   "back": null,
+   "at": [
+    -226.0,
+    10.9,
+    -272.0
+   ],
+   "turn": 116.0
+  }
+ ]
+}

@@ -57,7 +57,7 @@ func _lane(p: Vector3, min_radius: float = LANE_START) -> bool:
 
 func reserves_lane(h: Human) -> bool:
 	if not is_instance_valid(h) or not _ocean_on() or not _lane(h.global_position): return false
-	if h.world.deep and h.world.deep.away(h): return false
+	if h.world.deep and h.world.deep.away(h) or Unplace.holds(h.global_position): return false
 	return not _vehicle(h) and h.world.bed(h.global_position) < h.world.terrain.sea - 4.5
 
 func leeway(h: Human) -> float:
@@ -162,7 +162,7 @@ func _physics_process(dt: float) -> void:
 func _busy(h: Human) -> bool:
 	if not is_instance_valid(h) or not main.playing or main.ui.menu != null: return true
 	if main.drains and main.drains.inside: return true
-	if main.deep and main.deep.hunted(h): return true
+	if main.deep and main.deep.hunted(h) or Unplace.holds(h.global_position): return true
 	if h.giant_locked: return false
 	return not h.playing() or h.state == Human.PREY or h.state == Human.NAP or h.state == Human.FLOP or h.state == Human.HOP
 

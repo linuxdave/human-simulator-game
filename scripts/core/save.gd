@@ -137,6 +137,7 @@ func clean(d: Dictionary) -> Dictionary:
 			var q: Variant = d.missions[m]; if q is Dictionary: s.missions[m] = { "done": bool(q.done) if q.get("done") is bool or _real(q.get("done")) else false, "count": int(q.count) if _real(q.get("count")) else 0, "best": float(q.best) if _real(q.get("best")) else 0.0 }
 	if d.get("muse_city") is Dictionary: s.muse_city = d.muse_city.duplicate(true)
 	if d.get("landfill") is Dictionary: s.landfill = d.landfill.duplicate(true)
+	if d.get("unplace") is Dictionary: s.unplace = d.unplace.duplicate(true)
 	if d.get("nibbling") is Dictionary: s.nibbling = d.nibbling.duplicate(true)
 	for key: String in ["dyes", "dyes2"]:
 		if d.get(key) is Dictionary:

@@ -58,7 +58,7 @@ func leeway(h: Human) -> float:
 
 
 func water(p: Vector3) -> Dictionary:
-	if holds(p): return { "zone": "shallow", "level": belly.level, "depth": 1.0, "offshore": 0.0 }
+	if holds(p) or Unplace.holds(p): return { "zone": "shallow", "level": world.surface(p), "depth": 1.0, "offshore": 0.0 }
 	var deep := world.terrain.sea - world.bed(p); var d := beyond(p)
 	if MuseCityConfig.is_bridge_safe(p.x,p.z): return {"zone":"shallow","level":world.terrain.sea,"depth":maxf(deep,0.0),"offshore":0.0}
 	return { "zone": "land" if deep <= 0.0 else "deep" if d > 0.0 and deep > 4.5 else "shallow", "level": world.terrain.sea, "depth": deep, "offshore": SHORE + d }
@@ -86,7 +86,7 @@ func friends(h: Human) -> Array: return main.pets.values().filter(func(p: Pet) -
 
 
 # ---- inside --------------------------------------------------------------------------------------------------------------
-func holds(p: Vector3) -> bool: return p.y > Belly.LOW
+func holds(p: Vector3) -> bool: return p.y > Belly.LOW and p.y < Unplace.LOW
 func surface(p: Vector3) -> float: return belly.surface(p)
 func bed(p: Vector3) -> float: return belly.bed(p)
 func astray(p: Vector3) -> bool: return holds(p) and belly.astray(p)

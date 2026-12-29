@@ -26,6 +26,7 @@ var far := false				# nobody is near: it only glides along its lane, now and the
 var ai := false:
 	set(on):
 		if ai!=on and lane:lane.changed=true
+		if not on and rotation.x!=0.0:nose=rotation.x;rotation.x=0.0		# on a slope: whoever drives themselves stands level, and only what one sees of it leans
 		ai=on
 var cruise := 7.2
 var _idle := 0.0
@@ -47,6 +48,10 @@ var _parked := false			# still in its space at the kerb
 var _off := 0					# ticks since it last stood on the ground
 var _out := 0.0				# how fast it comes out of there, sideways
 var _waits := 0.0				# for those who drive past
+var nose := 0.0				# on the leaves of the bridge (Drawbridge): how far its front is up,
+var bank := 0.0				# and its right side
+var squash := 0.0				# just landed
+var _strayed := false			# a leaf of the bridge has carried it off its lane
 
 ## kind: make, paint, roof, trade (MuseCars.pick)
 func setup(at: Vector3,yaw: float,kind: Array,l: MuseTraffic.Lane=null,s:=0.0) -> void:
@@ -64,10 +69,11 @@ func setup(at: Vector3,yaw: float,kind: Array,l: MuseTraffic.Lane=null,s:=0.0) -
 		distance_along=fposmod(s,1.0)*route_total
 		_route_home=distance_along
 		var q:=point_at(distance_along);var next:=point_at(distance_along+0.6)
-		position=Vector3(q.x,at.y,q.y);rotation.y=atan2(q.x-next.x,q.y-next.y)
+		position=Vector3(q.x,lane.road(distance_along).x,q.y);rotation.y=atan2(q.x-next.x,q.y-next.y)
 		_who(1.0+float(int(distance_along*7.0)%89))
 	home=transform
 	add_to_group("usable");add_to_group("city_cars")
+	if Drawbridge.now:Drawbridge.now.meet(self)
 
 func point_at(d: float) -> Vector2:return lane.at(d) if lane else Vector2(position.x,position.z)
 
@@ -122,7 +128,7 @@ func ride_along(h: Human)->bool:
 	return true
 
 func _seat(side: int) -> Vector3:
-	return global_transform*Vector3(side*0.36,-0.24 if make==MuseCars.OPEN else 0.31,0.20 if make==MuseCars.OPEN else 0.05)		# without a roof one sees them sit
+	return global_transform*(visual.transform.basis.orthonormalized()*Vector3(side*0.36,-0.24 if make==MuseCars.OPEN else 0.31,0.20 if make==MuseCars.OPEN else 0.05))		# without a roof one sees them sit
 func _begin_exit(h: Human) -> void:
 	var side:int=-1 if h==driver else 1
 	var at:=_safe_exit(side,h)
@@ -198,19 +204,25 @@ func _physics_process(dt: float) -> void:
 		if absf(speed)>0.25:rotation.y-=input.x*signf(speed)*minf(absf(speed)*0.21,1.9)*dt
 		if _parked:_come_out(gas,input.x,dt)
 		var forward:=_front();velocity.x=forward.x*speed-home.basis.x.x*_out;velocity.z=forward.z*speed-home.basis.x.z*_out
-		_fall(dt)
-		_step_kerb(forward*speed*dt)
+		var up:=Drawbridge.now!=null and Drawbridge.now.ride(self,dt,gas)
+		if not up:
+			_fall(dt)
+			_step_kerb(forward*speed*dt)
 		var before:=velocity;var stood:=global_position
 		move_and_slide()
 		_shove(before,(global_position-stood).length()<before.length()*dt*0.35,dt)
 		speed=Vector3(velocity.x,0,velocity.z).dot(forward)
-		if is_on_floor():_remember(dt)
+		if up:Drawbridge.now.settle(self,dt)
+		elif is_on_floor():_remember(dt)
 		if _swam(dt):return
 	elif ai:
 		_ai_tick(dt)
 	else:
 		speed=move_toward(speed,0.0,dt*17.0)
-		if _at_rest:velocity=Vector3.ZERO
+		if Drawbridge.now and Drawbridge.now.ride(self,dt):		# down again, back to the road
+			move_and_slide();speed=Vector3(velocity.x,0,velocity.z).dot(_front());Drawbridge.now.settle(self,dt);_at_rest=false
+			if _swam(dt):return
+		elif _at_rest:velocity=Vector3.ZERO
 		else:
 			var roll:=_front();velocity.x=roll.x*speed;velocity.z=roll.z*speed
 			_fall(dt);move_and_slide();speed=Vector3(velocity.x,0,velocity.z).dot(roll);_at_rest=is_on_floor() and absf(speed)<0.05
@@ -226,7 +238,14 @@ func _physics_process(dt: float) -> void:
 	if passenger:_carry(passenger,1,dt)
 	if absf(speed)>0.01:visual.roll(speed*dt,_steer)
 	if absf(visual.body.rotation.z-_lean)>0.0005:visual.body.rotation.z=_lean
+	if nose!=0.0 or bank!=0.0 or squash!=0.0:_pose(dt)
 	if driver and _entry.is_empty():_light(driver.world.mood!=null and driver.world.mood.night)
+
+## Its nose up on a ramp and down again in the air; and a little flatter for a moment when it lands.
+func _pose(dt: float)->void:
+	if Drawbridge.now==null or not Drawbridge.now._trips.has(self):
+		nose=lerpf(nose,0.0,1.0-exp(-dt*9.0));bank=lerpf(bank,0.0,1.0-exp(-dt*9.0));if absf(nose)<0.001 and absf(bank)<0.001:nose=0.0;bank=0.0
+	squash=move_toward(squash,0.0,dt*0.55);visual.transform.basis=Basis(Vector3.RIGHT,nose)*Basis(Vector3.BACK,bank)*Basis.from_scale(Vector3(1.0+squash*0.3,1.0-squash,1.0+squash*0.12))
 
 ## Out of the space at the kerb: past the one in front, however little room there is, and straight on in the lane. Whoever steers right or backs out does it alone.
 func _come_out(gas: float,turn: float,dt: float)->void:
@@ -394,11 +413,12 @@ func _tidy_up()->void:
 		if global_position.distance_to(stood)>1.0:Fx.dust(get_parent(),stood+Vector3.UP*0.3)
 
 func _ai_tick(dt: float) -> void:
+	var out:=lane.outside(distance_along);if (out or _strayed) and _carried(dt):return
 	var here:=Vector2(global_position.x,global_position.z)
 	var near:=point_at(distance_along+0.4);var q:=point_at(distance_along+2.0);var front:=point_at(distance_along+6.0)
 	var direction:=Vector3(q.x-here.x,0,q.y-here.y).normalized()
 	var turn:=(near-here).angle_to(front-q)
-	var desired:=cruise*lerpf(1.0,0.48,clampf(absf(turn)*2.0,0.0,1.0))
+	var road:=lane.road(distance_along);var desired:=cruise*road.y*lerpf(1.0,0.48,clampf(absf(turn)*2.0,0.0,1.0))
 	# Behind the next one in the lane, before people on a crossing, and for everything that has a body as a hard stop.
 	# Every second moment is often enough to look: that is 12 cm of road.
 	if (Engine.get_physics_frames()+get_index())%2==0:_may=_way_ahead(direction)
@@ -409,10 +429,13 @@ func _ai_tick(dt: float) -> void:
 	var step:=speed*dt
 	var target:=point_at(distance_along+step)
 	var motion:=Vector3(target.x-global_position.x,0,target.y-global_position.z)
+	if out:motion.y=lane.road(distance_along+step).x-global_position.y;rotation.x=lerpf(rotation.x,atan2(lane.road(distance_along+1.4).x-lane.road(distance_along-1.4).x,2.8),1.0-exp(-dt*9.0))
+	elif rotation.x!=0.0 or global_position.y!=road.x:rotation.x=0.0;motion.y=road.x-global_position.y
 	var yaw:=atan2(-motion.x,-motion.z)
 	rotation.y=lerp_angle(rotation.y,yaw,minf(1.0,dt*12.0))
 	var old:=global_position
 	var hit:=move_and_collide(motion)
+	if hit and out and (hit.get_normal().y>0.7 or hit.get_position().y<old.y+0.13):global_position=old+motion;hit=null		# only the road itself where two spans meet, or the edge of the doormat
 	if hit:
 		# Restore the unadvanced path coordinate; next tick safely retries.
 		global_position=old
@@ -423,38 +446,60 @@ func _ai_tick(dt: float) -> void:
 	distance_along=fposmod(distance_along+step,route_total)
 	velocity=(global_position-old)/maxf(dt,0.0001)
 
+## Not off the drawbridge in time, and up goes the leaf: it rolls back to the road like any other car, and goes on from there.
+func _carried(dt: float)->bool:
+	if Drawbridge.now==null:return false
+	if Drawbridge.now.ride(self,dt):
+		speed=move_toward(speed,0.0,dt*17.0);move_and_slide();speed=Vector3(velocity.x,0,velocity.z).dot(_front());Drawbridge.now.settle(self,dt);_strayed=true;return true
+	if _strayed:_strayed=false;speed=0.0;velocity=Vector3.ZERO;distance_along=lane.nearest(global_position,distance_along);if global_position.y<MuseCityConfig.SEA_LEVEL:_recover(true)
+	return false
+
 func _behind()->float:return maxf(0.0,(ahead-6.2)*0.9)
 
 ## Before a crossing with somebody on it.
 func _crossing()->float:
-	var c:=lane.stop_after(distance_along)
-	return INF if c.x>16.0 or not traffic.held(int(c.y)) else sqrt(maxf(0.0,7.0*(c.x-0.3)))
+	var c:=lane.stop_after(distance_along);var may:=INF if c.x>16.0 or not traffic.held(int(c.y)) else sqrt(maxf(0.0,7.0*(c.x-0.3)))
+	return may if lane.gates.is_empty() or Drawbridge.now==null or not Drawbridge.now.stops() else minf(may,_gate(Drawbridge.now))
+
+## The drawbridge is up, or about to go: at the line, or, if it is past that, right before the leaves. Who can no longer stop at the line drives on while there is time.
+func _gate(b: Drawbridge)->float:
+	for g in lane.gates:
+		var to:=g.x-distance_along
+		if to>30.0 or distance_along>g.y+3.0:continue
+		if to>-0.4 and (speed*speed<15.0*maxf(to,0.0)+1.0 or b.state>Drawbridge.CLEAR):return sqrt(7.0*maxf(0.0,to-0.1))
+		if b.state>Drawbridge.CLEAR:return sqrt(7.0*maxf(0.0,g.y-distance_along))
+	return INF
 
 ## How fast it may go for all that is in front of it, over the whole width of the car: not at all, or at a crawl
 ## when it is only a chair that somebody has left in the road. Who comes the other way does not count: they never cross.
 func _way_ahead(direction: Vector3)->float:
-	for h in Human.all:if h.city_car==null and h.helicopter==null and h.global_position.distance_to(global_position)<3.8:return 0.0		# somebody on foot; a player's car is something it sees
-	var space:=get_world_3d().direct_space_state;var across:=direction.cross(Vector3.UP)*0.95;var may:=INF
+	var out:=lane.outside(distance_along);var may:=INF;var most:=3.8
+	for h in Human.all:if h.city_car==null and h.helicopter==null and h.global_position.distance_to(global_position)<(most if not out else 9.0):
+		if not out:return 0.0		# somebody on foot; a player's car is something it sees
+		var o:=global_transform.affine_inverse()*h.global_position;if o.z>1.5 or absf(o.y)>2.5:continue		# on the bridge there is room to pass them, slowly
+		if absf(o.x)<1.75 and o.z>-4.4-speed*0.45:return 0.0
+		if absf(o.x)<3.0:may=minf(may,4.0)
+	var space:=get_world_3d().direct_space_state;var across:=direction.cross(Vector3.UP)*0.95
 	for k:float in [0.0,-1.0,1.0]:
 		var eye:=global_position+Vector3.UP*0.75+across*k
-		var r:=space.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye+direction*maxf(4.6,1.9+speed*0.9),1|2|4|16,[get_rid()]))
+		var r:=space.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye+direction*maxf(4.6,1.9+speed*0.9),1|2|4|16 if not out else 2|4|16,[get_rid()]))		# the rail of the bridge is never in its way
 		if r.is_empty() or (r.collider is MuseRoadCar and r.collider.ai and r.collider.lane!=lane):continue
 		if not r.collider is RigidBody3D or r.collider is Beast or r.collider.freeze:return 0.0
-		may=2.2
+		may=minf(may,2.2)
 	return may
 
 ## Nobody is near enough to see how it does it: along the lane in larger steps, behind the next one, and not through anything.
 static var _look_out:=PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,1|4)
 func glide(dt: float)->void:
 	var front:=point_at(distance_along+6.0);var q:=point_at(distance_along+2.0);var p:=point_at(distance_along)
-	var way:=(q-p).normalized();var want:=minf(cruise*lerpf(1.0,0.48,clampf(absf(way.angle_to(front-q))*2.0,0.0,1.0)),minf(_behind(),_crossing()))
-	_look_out.from=Vector3(p.x,global_position.y+0.75,p.y);_look_out.to=_look_out.from+Vector3(way.x,0,way.y)*maxf(4.6,1.9+speed*0.9);_look_out.exclude=[get_rid()]
+	var out:=lane.outside(distance_along);var way:=(q-p).normalized();var want:=minf(cruise*lane.road(distance_along).y*lerpf(1.0,0.48,clampf(absf(way.angle_to(front-q))*2.0,0.0,1.0)),minf(_behind(),_crossing()))
+	_look_out.collision_mask=1|4 if not out else 4;_look_out.from=Vector3(p.x,global_position.y+0.75,p.y);_look_out.to=_look_out.from+Vector3(way.x,0,way.y)*maxf(4.6,1.9+speed*0.9);_look_out.exclude=[get_rid()]
 	var r:=get_world_3d().direct_space_state.intersect_ray(_look_out)
 	if r and not (r.collider is RigidBody3D and not r.collider.freeze) and not (r.collider is MuseRoadCar and r.collider.ai and r.collider.lane!=lane):want=0.0
 	speed=move_toward(speed,want,dt*(8.2 if want<speed else 2.6))
 	if speed<0.01:velocity=Vector3.ZERO;return
 	distance_along=fposmod(distance_along+speed*dt,route_total);p=point_at(distance_along);q=point_at(distance_along+0.6);way=(q-p).normalized()
-	transform=Transform3D(Basis(Vector3.UP,atan2(-way.x,-way.y)),Vector3(p.x,position.y,p.y));velocity=Vector3(way.x,0,way.y)*speed
+	transform=Transform3D(Basis(Vector3.UP,atan2(-way.x,-way.y)),Vector3(p.x,lane.road(distance_along).x,p.y));velocity=Vector3(way.x,0,way.y)*speed
 
 ## To the side of the road with it. What will not budge goes home, if it has one, once nobody is about.
 func _brush_aside(o: RigidBody3D,way: Vector3,dt: float)->void:
@@ -471,8 +516,9 @@ func _recover(force: bool) -> void:
 		var got:=false
 		for i in 60:		# first where nobody sees it come, then wherever there is room
 			var candidate:=fposmod(_route_home+i*18.0,route_total);var room:=70.0 if i<30 else 8.0
+			if lane.on_leaves(candidate):continue
 			var q:=point_at(candidate);var n:=point_at(candidate+1.0)
-			var p:=Vector3(q.x,home.origin.y,q.y)
+			var p:=Vector3(q.x,lane.road(candidate).x,q.y)
 			if _near_any(room,p):continue
 			if get_tree().get_nodes_in_group("city_cars").any(func(c:Node3D)->bool:return c!=self and c.global_position.distance_to(p)<6.0):continue
 			recovered=Transform3D(Basis(Vector3.UP,atan2(q.x-n.x,q.y-n.y)),p)
