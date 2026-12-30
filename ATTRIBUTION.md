@@ -171,12 +171,20 @@ Everything else there was made for this game by the scripts in `tools/unplace`, 
 Nothing was fetched for it.
 
 - **THE CREATOR IS ALWAYS WATCHING** shows David VanWormer's own picture from linuxdave.com, used with his approval. It belongs to him, and nothing in this file gives anybody else a licence to it. It was cropped, toned like print, weathered and lettered; his face is not changed.
-- **The two boards for The Unplace** show a view out of the game itself. A chandelier that was in the way of the lettering was taken out of the picture.
+- **The travel poster of The Unplace** (`poster_unplace`, small and torn, on a wall in the city) shows a view out of the game itself. A chandelier that was in the way of the lettering was taken out of the picture.
 - **Steel, concrete, timber and asphalt** are the surfaces of the landfill (Poly Haven, **CC0 1.0**, above). All shapes were made by the scripts in `tools/drive`.
-- **The advertisements** were photographed in Blender from things of the game that are credited above: the sofa (SheenWoodLeatherSofa, Eric Chadwick, **CC BY 4.0**, after Fran Calvente, **CC0**), the fish (BarramundiFish, Microsoft, **CC0**), the sunglasses (SunglassesKhronos, Eric Chadwick, **CC BY 4.0**), the trilby (MakeHuman, **CC0**) and one of the goats. The socks, the moustache and the goat's hair were made for the pictures.
+- **The advertisements for the shops of Otto's friends** (`board_*` but for the creator's, `roof_*`, `shop_*`, `hang_*`, `poster_*` and `badge_*` in `assets/signs`) show the illustrations of the six friends that David supplied for this game, used with his approval. They belong to their owners, and nothing in this file gives anybody else a licence to them. They were cut out, turned and lit; the faces are not changed. Everything round them (hats, sweets, scissors, gears, patterns, print and paper) was drawn by the scripts in `tools/ads`, with letters from the 18 typefaces named above.
 - **The passenger of the Tall Story** and the cap are from **0 A.D.** by Wildfire Games (**CC BY-SA 3.0**), not changed but for their size. The boat and its life ring were made by script.
 - **The letters:** Fredoka, Alfa Slab One, Titan One, Bebas Neue, Shrikhand and Black Ops One (**SIL Open Font License 1.1**), Luckiest Guy and Permanent Marker (**Apache License 2.0**), all of them named above.
 - **The 11 noises `bridge_*`** were worked out by `tools/drive/sounds.py`: no recording and no generator was used, and none of them is music.
+
+## Otto's friends, and things that fall over (0.26.0): `assets/friends`, `assets/city_dress/loose`, `assets/city/helicopter`, and new noises
+
+- **The six friends as figures** (`assets/friends`): Otto, Ciaran, Dax, Roland, Billy's Turtle and OTTO-BOT, with their clothes, hair and the things they hold. Modelled and painted for this game by the scripts in `tools/friends`, after the illustrations of them that David supplied. No photograph, no outside model, no outside texture and no generator was used. Who they are and what they look like belongs to them and their families: nothing in this file gives anybody a licence to use them elsewhere. They move with the movements of the people credited above.
+- **Things that fall over** (`assets/city_dress/loose`): the pieces of New Nibbling credited above, taken apart into what they consist of by `tools/city_dress/loosen.py`, on the same terms. The fronts, furniture and rubbish that are new in `assets/city_dress/pieces` were made by `tools/city_dress/pieces_friends.py`, `pieces_fronts.py` and `pieces_rubbish.py`.
+- **The helicopters** THE WHISK, GULL ENOUGH and MAYBE (`assets/city/helicopter`): made for this game by the scripts in `tools/city_heli`, without outside artwork. How they fly goes back to the Muse City expansion (MIT, see below).
+- **Dents, smoke, fire and the round orange cloud** are shaders and shapes of this game (`shaders`, `expansions/muse_city/scripts/burst.gd`, `car_skin.gd`, `car_harm.gd`).
+- **The 47 new noises** (`crash_*`, `car_*`, `cap_roll`, `heli_*`, `daze_birds`, `thud_soft`, `tree_shake`, `loose_*` and `post_ring` in `assets/sounds`) were worked out from pulses, noise, filters and echoes by `tools/crash/sounds.py` and `tools/city_dress/loose_sounds.py`: no recording, nobody's voice and no generator was used, and none of them is music.
 
 ## Muse City, wardrobe and friendly visitors (0.18.0)
 

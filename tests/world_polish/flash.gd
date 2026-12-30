@@ -1,7 +1,7 @@
 extends "res://tests/v20_review/base.gd"
 ## Does the picture flash while something enormous has hold of somebody? It must never be necessary to look at it to find out:
 ## the window shows nothing but a grey cover from the first frame to the last, what the players would see is drawn out of sight, and every single frame of that is measured.
-##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | bridge, bridge_night (over the bridge to New Nibbling, and over the gap in it) | stand_pool (the same at night beside the Pea Soup) | warp, unplace, opening (the door in the woods, a run about behind it, and the evening there) | toys (what one plays with in New Nibbling, each as wild as it gets; --toy round,geyser: only these) | indoors (in each of its twelve shops, looking at the counter and at the window) | proof (does the measuring itself work?)
+##   --what has to be given: woods (Briarstride) | mouth (the Enormouth) | run, run_woods, swim (ordinary play, for comparison) | city, city_night, drive, drive_night, stand, stand_night (the streets of the city; stand: the camera does not move, so whatever flashes there does it by itself) | bridge, bridge_night (over the bridge to New Nibbling, and over the gap in it) | burst, burst_night (a car goes up, seen from in it and from beside it) | stand_pool (the same at night beside the Pea Soup) | warp, unplace, opening (the door in the woods, a run about behind it, and the evening there) | toys (what one plays with in New Nibbling, each as wild as it gets; --toy round,geyser: only these) | indoors (in each of its twelve shops, looking at the counter and at the window) | proof (does the measuring itself work?)
 ##   --what tide --wake-tidecrown: Tidecrown, asleep in the game until this is calm on the computer it is played on. Without its name and that word it is not woken, and without any name, or with one that does not exist, nothing is started at all.
 ##   --turn 0..359: which way the camera looks, 0 is towards the giant   --two [--beside 60,0]: a second player, so many metres out towards the giant and to the side   --quality high|ultra   --snow: it lies and falls   --out <folder>: numbers of every frame and a sheet of small stills
 ##   for the Enormouth also: --player 2: it comes for the second one   --beside 0,6: how far to the east and to the south of there the other one swims   --see 180: which way they look, 0 is towards it and 180 away from it   --stare: and they keep the stick like that until it is over   --again: the short version, which comes from the second time on   --mood night
@@ -65,7 +65,7 @@ func _ready() -> void:
 	Save.state.settings.quality = arg("--quality", "high"); Quality.apply(); if flag("--two"): main.duo.start(); await ticks(10)
 	_rooms(); for i in 20: await get_tree().process_frame
 	if not await _grey(): print("FLASH | FAIL | the window is not grey, so nothing is started | "); get_tree().quit(3); return
-	tell = what.get_slice("_", 0) in ["run", "city", "drive", "bridge", "stand", "toys", "indoors", "proof", "warp", "unplace", "opening"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
+	tell = what.get_slice("_", 0) in ["run", "city", "drive", "bridge", "burst", "stand", "toys", "indoors", "proof", "warp", "unplace", "opening"]; await call("_" + what); measuring = false; expect(await _grey() and grey_, "the window itself was grey from beginning to end", "%d looks" % looks); _report(what); done()
 
 
 ## What is to be measured has to be said, and said right. Otherwise nothing is started: nobody may meet the whale because they left out a word.
@@ -277,6 +277,20 @@ func _drive() -> void:		# down a street in a car, with the camera where it follo
 	var o := arg("--from", "-609.9,-685.7,175.2").split_floats(","); var start := Vector3(o[0], 3.36, o[1]); car.global_position = start; car.rotation.y = deg_to_rad(o[2]); var ahead := -car.global_basis.z; car._parked = false; car.reset_physics_interpolation(); p.puppet = {"drive": Vector2(0, -1)}; await ticks(60); measuring = true; stage = "driving"
 	for i in 600: p.puppet = {"drive": Vector2(0, clampf((car.speed - 12.0) * 0.8, -1.0, 1.0))}; await _frame()
 	expect((car.global_position - start).dot(ahead) > 70.0, "and gets on", car.global_position.snappedf(0.1))		# 70 m at least: it is no empty street, and now and then somebody turns in ahead of it
+func _burst_night() -> void: main.world.mood.apply("night"); await _burst()
+func _burst() -> void:		# a car that has had enough: it whistles, goes up in a cloud and burns out. First for whoever sits in it and is thrown clear, until they have got up again, then for whoever stands nine metres away and looks at it
+	var p := main.human; var o := arg("--from", "-609.9,-685.7,175.2").split_floats(","); var start := Transform3D(Basis(Vector3.UP, deg_to_rad(o[2])), Vector3(o[0], 3.36, o[1]))
+	for inside: bool in [true, false]:
+		measuring = false; await place(p, Vector3(-600.0, 3.6, -640.0)); var car := Town.from_kerb(main.muse_city.traffic.kerb, p.global_position); car._parked = false; var at := start.translated_local(Vector3(0, 0, -30.0 if inside else -62.0))
+		if inside and not await board_car(p, car): expect(false, "somebody drives"); return
+		car.global_transform = at; car.speed = 0.0; car.velocity = Vector3.ZERO; car.reset_physics_interpolation(); if inside: p.puppet = {"drive": Vector2.ZERO}
+		else: p.put(at * Vector3(1.5, 0.1, 9.0), at.basis.get_euler().y); still(p)
+		for i in 150: _look(-at.basis.z); await ticks(1)
+		measuring = true; stage = "in the car" if inside else "beside it"; car.hurt(1.0, at * Vector3(0, 0.6, -1.6), at.basis.z, p if inside else null); var flew := false; var went := false
+		for i in 780:
+			if not inside: _look(-at.basis.z)
+			flew = flew or p.out(); went = went or (is_instance_valid(car) and car.wounds != null and car.wounds.stage == MuseCarHarm.WRECK); await _frame()
+		expect(went, "%s: it has gone up" % stage, [is_instance_valid(car), car.harm, car.wounds.stage if car.wounds else -1, p.city_car == car, p.state, car.is_physics_processing(), car.global_position.distance_to(at.origin)] if is_instance_valid(car) else "it is not there any more"); if inside: expect(flew and not p.out() and p.city_car == null, "whoever sat in it was thrown out, and is up again", [flew, p.out()])
 func _bridge_night() -> void: main.world.mood.apply("night"); await _bridge()
 func _bridge() -> void:		# to New Nibbling: along the boards and signs, then at the gates while the leaves go up, where two lamps take turns and a bell swings, and at last over the gap
 	var b := Drawbridge.now; main.muse_city.drive.boat._pause = 9999.0; var p := main.human; await place(p, b.transform * Vector3(-5.6, 0.2, 60.0)); var car := Town.from_kerb(main.muse_city.traffic.kerb, p.global_position); if not await board_car(p, car): expect(false, "somebody drives"); return

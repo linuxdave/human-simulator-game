@@ -67,11 +67,15 @@ func carry(h: Human, dt: float) -> void:
 func drop(h: Human) -> void: if rider == h: rider = null; h.ride = null; _cool = 1.2; v = 0.0
 func _off(h: Human, out: Vector3) -> void: rider = null; h.ride = null; h.flung(out); _cool = 1.2; v = 0.0; arrived.emit(way > 0.0 and s > length - 4.0)
 signal arrived(bottom: bool)
+var _rests := false
 
 
 func _physics_process(dt: float) -> void:
 	_cool = maxf(_cool - dt, 0.0); if spare: trolley.visible = rider != null
-	if rider == null: s = move_toward(s, 0.35, 9.0 * dt) if s < length * 0.5 else move_toward(s, length - 0.35, 9.0 * dt); swing = swing.lerp(Vector2.ZERO, 2.0 * dt); _place()
+	if rider: _rests = false; return
+	if _rests: return		# it hangs still at one end
+	var to := 0.35 if s < length * 0.5 else length - 0.35; s = move_toward(s, to, 9.0 * dt); swing = swing.lerp(Vector2.ZERO, 2.0 * dt); if swing.length_squared() < 1e-7: swing = Vector2.ZERO
+	_place(); _rests = s == to and swing == Vector2.ZERO
 
 
 func _place() -> void: var d := along(s); trolley.global_transform = Transform3D(Basis(d.cross(Vector3.UP).normalized(), swing.x * 0.7 * way) * Basis.looking_at(d, Vector3.UP), point(s))

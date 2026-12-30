@@ -9,84 +9,92 @@
     9.5,
     -302.0
    ],
-   "turn": 0.0
+   "turn": 0.0,
+   "lamps": "above"
   },
   {
-   "name": "unplace",
-   "front": "board_unplace",
+   "name": "ciaran",
+   "front": "board_ciaran",
    "back": null,
    "at": [
     -37.0,
     11.0,
     -306.5
    ],
-   "turn": 74.0
+   "turn": 74.0,
+   "lamps": "below"
   },
   {
-   "name": "unplace_back",
-   "front": "board_unplace",
+   "name": "roland",
+   "front": "board_roland",
    "back": null,
    "at": [
     45.5,
     10.2,
     -285.0
    ],
-   "turn": -86.0
+   "turn": -86.0,
+   "lamps": "below"
   },
   {
-   "name": "sofa",
-   "front": "board_sofa",
+   "name": "otto",
+   "front": "board_otto",
    "back": null,
    "at": [
-    7.0,
-    6.9,
-    -108.0
+    13.5,
+    8.1,
+    -151.0
    ],
-   "turn": 30.0
+   "turn": 19.0,
+   "lamps": "below"
   },
   {
-   "name": "fish",
-   "front": "board_fish",
-   "back": "board_sofa",
+   "name": "dax",
+   "front": "board_dax",
+   "back": "board_home",
    "at": [
     48.0,
     8.8,
     -192.0
    ],
-   "turn": -28.0
+   "turn": -28.0,
+   "lamps": "below"
   },
   {
-   "name": "sock",
-   "front": "board_sock",
+   "name": "turtle",
+   "front": "board_turtle",
    "back": null,
    "at": [
     -161.0,
     11.0,
     -307.0
    ],
-   "turn": 70.0
+   "turn": 70.0,
+   "lamps": "below"
   },
   {
-   "name": "goat",
-   "front": "board_goat",
+   "name": "ottobot",
+   "front": "board_ottobot",
    "back": null,
    "at": [
     -183.0,
     11.0,
     -272.5
    ],
-   "turn": -112.0
+   "turn": -112.0,
+   "lamps": "below"
   },
   {
-   "name": "shhh",
-   "front": "board_shhh",
+   "name": "all",
+   "front": "board_all",
    "back": null,
    "at": [
     -226.0,
     10.9,
     -272.0
    ],
-   "turn": 116.0
+   "turn": 116.0,
+   "lamps": "below"
   }
  ]
 }

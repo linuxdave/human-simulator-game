@@ -14,6 +14,7 @@ var jobs: NibbleJobs
 var talk: NibbleTalk
 var toys: NibbleToys
 var shops: NibbleShops
+var friends: FriendShops
 var roll: NibbleRoll
 var life: NibbleLife
 var noise: NibbleNoise
@@ -21,7 +22,7 @@ var hands: Array[NibbleHand] = []
 var talk_later: Array[Array] = []		# what the toys want to be asked about: kind, where, which way it looks
 
 
-static func register_data() -> void: NibbleLoose.register_data(); NibbleJobs.register_data()
+static func register_data() -> void: NibbleLoose.register_data(); NibbleJobs.register_data(); FriendShops.register_data()
 
 
 ## A piece of the city's own that is going to be moved about.
@@ -45,6 +46,8 @@ func setup(m: Main, g: MuseCityGenerator) -> void:
 	noise = NibbleNoise.new(); noise.name = "Noise"; add_child(noise); noise.setup(self)
 	toys = NibbleToys.new(); toys.name = "Toys"; add_child(toys); toys.setup(self)
 	shops = NibbleShops.new(); shops.name = "Shops"; add_child(shops); shops.setup(self)
+	friends = FriendShops.new(); friends.name = "Friends"; add_child(friends); friends.setup(self)
+	var fronts := FriendFronts.new(); fronts.name = "Fronts"; add_child(fronts); fronts.setup(self)		# (boards) their signs, and who looks over them
 	roll = NibbleRoll.new(); roll.name = "Roll"; add_child(roll); roll.setup(self)
 	talk = NibbleTalk.new(); talk.name = "Talk"; add_child(talk); talk.setup(self)
 	for who in 2: var h := NibbleHand.new(); h.name = "Hand%d" % who; h.who = who; h.talk = talk; add_child(h); hands.append(h)

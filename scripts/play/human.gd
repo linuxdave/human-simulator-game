@@ -2,7 +2,7 @@ class_name Human extends CharacterBody3D
 ## The Human: how it runs, jumps, flaps, flops, floats and is pulled about by its own tongue.
 
 signal landed(speed: float)
-enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT, HOP, SIT }
+enum { WALK, RIDE, SWIM, FLOP, DRIVE, HELM, MOUNT, SLIDE, BEHIND, NAP, PREY, HELICOPTER, CITY_CAR, CITY_LIFT, HOP, SIT, OUT }
 const SPEED_WALK := 4.4
 const SPEED_RUN := 8.4
 const JUMP := 8.9				# about 2.2 m
@@ -55,6 +55,8 @@ var hung := 0.0					# how long it has been caught between two walls, too steep t
 var _peg := Vector3.INF			# where it was a moment ago, and how long it has not got a hand's breadth away from there
 var _pegged := 0.0
 var way_out := WayOut.new(self)
+var flight: ThrownClear			# while they fly out of something, lie there and get up again
+var _shut := {}					# what was held down when they were thrown: that does nothing until it has been let go once
 var _leap := {}					# the one great hop it is in: from, to, how high, how far along, and what it did before
 
 
@@ -64,7 +66,7 @@ func _ready() -> void:
 	rig = HumanRig.new(); rig.name = "Rig"; rig.human = self; add_child(rig); tongue = Tongue.new(); tongue.name = "Tongue"; tongue.human = self; add_child(tongue)
 
 
-func _exit_tree() -> void: all.erase(self)
+func _exit_tree() -> void: all.erase(self); if is_instance_valid(flight): flight.stop()
 
 
 ## Whoever is nearest to a spot. Animals and people mind whoever that is.
@@ -97,11 +99,21 @@ func act(a: String) -> String: return a if player == 0 else "2_" + a
 func outfit() -> Dictionary: return Save.state.outfit if player == 0 else Save.state.outfit2
 
 
-func pressed(a: String) -> bool: return puppet.get(a, 0) == 2 if not puppet.is_empty() else (not asleep and Input.is_action_just_pressed(act(a)))
-func held(a: String) -> bool: return puppet.get(a, 0) >= 1 if not puppet.is_empty() else (not asleep and Input.is_action_pressed(act(a)))
+func pressed(a: String) -> bool: return _heeds(a) and (puppet.get(a, 0) == 2 if not puppet.is_empty() else (not asleep and Input.is_action_just_pressed(act(a))))
+func held(a: String) -> bool: return _down(a) and _heeds(a)
+func _down(a: String) -> bool: return puppet.get(a, 0) >= 1 if not puppet.is_empty() else (not asleep and Input.is_action_pressed(act(a)))
+
+
+## While somebody is out of it no button counts, and one that is still held down from before not until it has been let go.
+func _heeds(a: String) -> bool:
+	if state == OUT: return false
+	if _shut.is_empty() or not _shut.has(a): return true
+	if _down(a): return false
+	_shut.erase(a); return true
 
 
 func steer() -> Vector3:
+	if state == OUT: return Vector3.ZERO
 	if not puppet.is_empty(): return puppet.get("move", Vector3.ZERO)
 	if asleep: return Vector3.ZERO
 	var v := Input.get_vector(act("left"), act("right"), act("forward"), act("back"), 0.18); var yaw := camera.yaw if camera else 0.0
@@ -129,12 +141,13 @@ func _physics_process(dt: float) -> void:
 		SIT: _rest()
 		HOP: _over(dt)
 		PREY: under = global_position + Vector3.DOWN * 1000.0		# whatever has it moves it: see Hunt
+		OUT: _out_of_it()
 		_: _walk(dt)
 	pull = Vector3.ZERO
 	if state != WALK: hung = 0.0
 	way_out.tick(dt)
 	for k in puppet: if puppet[k] is int and puppet[k] == 2: puppet[k] = 1
-	if state != PREY and (global_position.y < world.terrain.sea - 12.0 or not global_position.is_finite() or (world.drains and world.drains.astray(global_position)) or (world.deep and world.deep.astray(global_position)) or (world.unplace and world.unplace.astray(global_position))): rescue()
+	if state != PREY and state != OUT and (global_position.y < world.terrain.sea - 12.0 or not global_position.is_finite() or (world.drains and world.drains.astray(global_position)) or (world.deep and world.deep.astray(global_position)) or (world.unplace and world.unplace.astray(global_position))): rescue()
 
 
 ## Up behind the other one, who is riding something.
@@ -296,8 +309,8 @@ func _touch(before: Vector3, dt: float) -> void:
 func _swim(dt: float) -> void:
 	var s := world.surface(global_position); var bed := world.bed(global_position); var float_at := s - 1.02 + sin(Time.get_ticks_msec() * 0.0021) * 0.05
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish * (3.6 if running else 2.6), 9.0 * dt); velocity.x = flat.x; velocity.z = flat.z; velocity.y += ((float_at - global_position.y) * 22.0 - velocity.y * 5.0) * dt
-	aboard = null; var out := Deep.out_of(global_position)
-	if out.length() > maxf(world.deep.leeway(self) if world.deep else 0.0, 0.1) and global_position.y < 100.0: velocity -= Vector3(out.x, 0, out.y).normalized() * 14.0 * dt		# far from any shore, the sea carries it back to the nearest one
+	aboard = null; var astray := Deep.out_of(global_position)
+	if astray.length() > maxf(world.deep.leeway(self) if world.deep else 0.0, 0.1) and global_position.y < 100.0: velocity -= Vector3(astray.x, 0, astray.y).normalized() * 14.0 * dt		# far from any shore, the sea carries it back to the nearest one
 	if pull != Vector3.ZERO: velocity += pull / WEIGHT * dt
 	if wish.length() > 0.08: heading = lerp_angle(heading, atan2(wish.x, wish.z), 1.0 - exp(-dt * 5.0))
 	if _early > 0.0: velocity.y = 6.4; _early = 0.0; state = WALK; move_and_slide(); return
@@ -307,6 +320,52 @@ func _swim(dt: float) -> void:
 
 
 func flung(v: Vector3) -> void: velocity = v; rig.toss(v); _hopped = false; state = WALK; floor_snap_length = 0.0; _bounce = 0.25
+
+
+# ---- thrown clear --------------------------------------------------------------------------------------------------------
+## Out of it: from the moment they are thrown until they stand by themselves again. Whoever wants something of a player asks this first.
+func out() -> bool: return state == OUT
+
+
+## Hurled out of whatever they sit in, or off their feet, that way and that fast. They fly, tumble, lie there for so many seconds and get up, where they lie: nobody puts them anywhere. See ThrownClear.
+## out_of: what does not hold them back on the way out. If it is not said, it is the car or the helicopter they are in.
+func thrown(v: Vector3, secs := 1.6, out_of: CollisionObject3D = null) -> void:
+	if giant_locked or state in [PREY, CITY_LIFT, SLIDE] or not v.is_finite(): return
+	if state == OUT: if is_instance_valid(flight): flight.again(v, secs)
+	if state == OUT: return
+	if state == HOP: _set_down()
+	var root := rig.seen_root(); var seen := rig.visible; tongue.stow()
+	if is_instance_valid(city_car): out_of = city_car; city_car.detach(self)
+	if is_instance_valid(helicopter): var craft := helicopter; out_of = craft.wreck if craft.phase == MuseHelicopter.Phase.CRASHED and is_instance_valid(craft.wreck) else craft; helicopter = null; craft.let_go(self)
+	if state == BEHIND: hop_off()
+	if state == NAP: get_up()
+	if state == SIT: stand_up()
+	if ride: ride.drop(self)
+	if scooter: out_of = out_of if out_of else scooter; scooter.leave(v)
+	if mount: out_of = out_of if out_of else mount; mount.throw_off(v)
+	if ship: ship._leave_helm(false)
+	aboard = null; state = OUT; collision_layer = 0; collision_mask = 0; hung = 0.0; air = 0.0; flapped = false; pull = Vector3.ZERO; wish = Vector3.ZERO; _early = 0.0; _bounce = 0.0; floor_snap_length = 0.0; velocity = Vector3.ZERO; move_and_slide()		# in the air: whoever asks is_on_floor() hears it
+	rig.visible = true; rig.let_loose(seen); flight = ThrownClear.begin(self, v, secs, out_of); get_parent().add_child(flight); flight.set_off(v, root); flight._carry(0.0)
+	if camera: camera.gently(); camera.shake(0.45)
+
+
+## Their own body carries them (ThrownClear). Any button, while they lie there: they kick with their legs once, and that is all it does.
+func _out_of_it() -> void:
+	if not is_instance_valid(flight): stand_again(); return
+	if puppet.values().any(func(k: Variant) -> bool: return k is int and k == 2) if not puppet.is_empty() else not asleep and ["jump", "use", "tongue", "flop"].any(func(a: String) -> bool: return Input.is_action_just_pressed(act(a))): flight.fidget()
+
+
+## On their own feet, or swimming. Steering counts from now on; a button that is still held down does not until it has been let go.
+func stand_again(swims := false, deck := Vector3.ZERO) -> void:
+	state = SWIM if swims and world.surface(global_position) - world.bed(global_position) > 1.15 else WALK; collision_layer = 2 | 8; collision_mask = 1 | 4 | 16; floor_snap_length = 0.32; velocity = Vector3(deck.x, 0.0, deck.z); wish = Vector3.ZERO; _going = 0.0; _fall = 0.0; _peg = global_position; _pegged = 0.0; _hopped = false
+	_shut.clear(); for a: String in Controls.TABLE: if _down(a): _shut[a] = true
+	var f := flight; flight = null; rig.found_feet()
+	if is_instance_valid(f): f.over.emit(self); f.stop()
+
+
+## Whatever they were in the middle of, it is over at once: they are about to be put somewhere else.
+func _come_to() -> void: if is_instance_valid(flight): flight.stop()
+func _wide_awake() -> void: _come_to(); flight = null; if state == OUT: state = WALK; collision_layer = 2 | 8; collision_mask = 1 | 4 | 16; floor_snap_length = 0.32; rig.found_feet(); rig.woozy = 0.0
 
 
 ## One great hop, over whatever is in the way and as high as it has to be, at the world's own gravity: out of a hole that nobody can climb out of. Whoever sits on a scooter takes it along.
@@ -329,6 +388,7 @@ func _set_down() -> void: state = _leap.get("then", WALK); collision_layer = _le
 
 func put(at: Vector3, turn := heading) -> void:
 	if state == HOP: _set_down()
+	if state == OUT or flight: _wide_awake()
 	if giant_locked and world.giants: world.giants.cancel_player(self, "player_relocated")
 	if is_instance_valid(city_car): city_car.detach(self)
 	if is_instance_valid(city_lift): city_lift.detach(self)
@@ -344,6 +404,12 @@ func put(at: Vector3, turn := heading) -> void:
 	if ship: ship._leave_helm(false)
 	aboard = null; global_position = at; velocity = Vector3.ZERO; heading = turn; state = WALK; tongue.let_go(); last_safe = at; reset_physics_interpolation(); if world.unplace: world.unplace.moved(self)
 	if camera: camera.snap()
+
+
+## Out of a seat and onto their feet right beside it. It is only a hop, and the view comes along softly.
+func step_out(at: Vector3) -> void:
+	rig.hop_out(); aboard = null; global_position = at; velocity = Vector3.ZERO; state = WALK; collision_layer = 2 | 8; collision_mask = 1 | 4 | 16; tongue.let_go(); last_safe = at; reset_physics_interpolation(); if world.unplace: world.unplace.moved(self)
+	if camera: camera.softly()
 
 
 func rescue(says := "Back on dry land.") -> void: put(way_out.good(last_safe if last_safe.is_finite() and last_safe != Vector3.ZERO else WayOut.HOME) + Vector3.UP * 0.6); Bus.toast.emit(says, "")

@@ -17,7 +17,10 @@ func _physics_process(_dt: float) -> void:
 
 
 func can_use(h: Human) -> bool: return h.player == who and (h.state == Human.SIT or (h.state == Human.WALK and thing != null))
-func use_text() -> String: var h := talk.fun.human(who); return "Get up" if h and h.state == Human.SIT else talk.ask(thing) if thing else ""
+func use_text() -> String: var h := talk.fun.human(who); return _seated(h) if h and h.state == Human.SIT else talk.ask(thing) if thing else ""
+## Whoever sits in the chair of one of the friends is offered what they do there; one gets up with the stick as well.
+func _seated(h: Human) -> String: var more := talk.fun.friends.seated(h) if talk.fun.friends else ""; return more if more != "" else "Get up"
 func use(h: Human) -> void:
-	if h.state == Human.SIT: h.stand_up()
+	if h.state == Human.SIT and talk.fun.friends and talk.fun.friends.seated(h) != "": talk.fun.friends.begin(h, "roland")
+	elif h.state == Human.SIT: h.stand_up()
 	elif thing: talk.answer(h, thing)

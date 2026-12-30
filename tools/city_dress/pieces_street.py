@@ -168,15 +168,56 @@ def advert_column(p):		# with a hat of tin
 def town_map(p):
 	for x in (-0.86, 0.86): p.tube([(x, 0, 0), (x, 2.45, 0)], 0.045, 'paint', (0.12, 0.30, 0.22), 10); p.ball((x, 2.50, 0), 0.075, 'gold', (1, 0.85, 0.5), 12, 8); p.lathe([(0.12, 0), (0.12, 0.04), (0.05, 0.10)], (x, 0, 0), 'iron', GREY, 12); p.drum((x, 1.2, 0), 0.06, 2.4)
 	p.board('map', (0, 1.52, 0), 1.60, 1.33, both=True, thick=0.05, frame=('planks_dark', (0.7, 0.5, 0.4)), k=0.05); p.box((1.95, 0.05, 0.34), (0, 2.34, 0), 'paint', (0.12, 0.30, 0.22), soft=0.012); p.wall((1.75, 1.5, 0.08), (0, 1.5, 0)); p.light((0.0, 2.29, 0.12), 0.035)
-def billboard(name, n, w, h):
-	@piece(420, 200, name)
-	def f(p):		# on a roof or beside a road: its feet at 0
-		for x in np.linspace(-w * 0.42, w * 0.42, 4): p.box((0.12, h + 1.6, 0.12), (x, (h + 1.6) / 2, -0.10), 'iron_worn', (0.8, 0.75, 0.7), soft=0.01); p.tube([(x, 0, -1.5), (x, h * 0.75 + 1.4, -0.12)], 0.045, 'iron_worn', (0.8, 0.75, 0.7), 6); p.drum((x, 1.0, -0.1), 0.09, 2.0)
-		for y in (1.5, 1.5 + h): p.box((w + 0.2, 0.12, 0.14), (0, y, 0), 'iron_worn', (0.8, 0.75, 0.7), soft=0.01)
-		p.board(n, (0, 1.5 + h / 2, 0.06), w, h, thick=0.08, frame=('planks_dark', (0.6, 0.45, 0.35)), k=0.09); p.box((w, 0.04, 0.55), (0, 1.36, 0.38), 'grate', (0.7, 0.7, 0.7), soft=0.004); p.wall((w, h, 0.2), (0, 1.5 + h / 2, 0.02))
-		for x in np.linspace(-w * 0.36, w * 0.36, 4): p.tube([(x, 1.40, 0.1), (x, 1.44, 0.95), (x, 1.62, 1.05)], 0.02, 'iron', GREY, 6); p.lathe([(0.12, 0.0), (0.14, 0.0), (0.13, 0.02), (0.02, 0.10)], (x, 1.66, 1.00), 'iron', GREY, 10, pitch=-140); p.ball((x, 1.66, 0.97), 0.055, 'glow', (1.0, 0.86, 0.62), 8, 6, 1, GLOW + 0.9)
-		for i in range(5): p.box((0.45, 0.02, 0.03), (-w / 2 + 0.3, 0.25 + i * 0.27, -0.03), 'iron', GREY, soft=0.002)
-for _a, _n in (('billboard_nibble', 'take_a_bite'), ('billboard_two', 'number_two'), ('billboard_cheese', 'cheese_loud'), ('billboard_sparkle', 'toothpaste'), ('billboard_fry', 'last_fry')): billboard(_a, _n, 6.4, 3.2)
+@piece(650, 200)
+def billboard(p):		# on a roof: its feet at 0. What hangs on it, and who stands in front of that, comes from FriendAds (expansions/friends/friend_ads.gd); its lamps stand below on the walk and look up, so that nobody has a shadow on their face
+	w, h, y0 = 6.4, 3.2, 1.5; moss, rust, zinc = (0.13, 0.29, 0.25), (0.34, 0.40, 0.38), (0.72, 0.76, 0.78); mid = y0 + h / 2
+	p.box((w + 0.10, h + 0.10, 0.04), (0, mid, 0.035), 'paint', zinc, soft=0.0, k=0.4); p.box((w + 0.20, h + 0.20, 0.03), (0, mid, 0.0), 'iron_worn', (0.62, 0.58, 0.54), soft=0.004, k=0.5)
+	for y in (y0 - 0.085, y0 + h + 0.085): p.box((w + 0.34, 0.17, 0.155), (0, y, 0.055), 'paint', moss, soft=0.012, k=0.5); p.box((w + 0.02, 0.035, 0.05), (0, y + (0.10 if y < mid else -0.10), 0.095), 'paint', CREAM, soft=0.004)
+	for x in (-w / 2 - 0.085, w / 2 + 0.085): p.box((0.17, h + 0.02, 0.155), (x, mid, 0.055), 'paint', moss, soft=0.012, k=0.5); p.box((0.035, h + 0.02, 0.05), (x + (0.10 if x < 0 else -0.10), mid, 0.095), 'paint', CREAM, soft=0.004)
+	for y in np.linspace(y0 + 0.25, y0 + h - 0.25, 4): p.box((w + 0.22, 0.09, 0.06), (0, y, -0.045), 'iron_worn', rust, soft=0.006)
+	for x in np.linspace(-w * 0.42, w * 0.42, 4):
+		for d in (-0.055, 0.055): p.box((0.14, h + 1.55, 0.018), (x, (h + 1.55) / 2, -0.15 + d), 'iron_worn', rust, soft=0.003)
+		p.box((0.018, h + 1.55, 0.10), (x, (h + 1.55) / 2, -0.15), 'iron_worn', rust, soft=0.0); p.box((0.34, 0.03, 0.34), (x, 0.015, -0.15), 'iron_worn', rust, soft=0.005); p.box((0.30, 0.03, 0.30), (x, 0.015, -1.62), 'iron_worn', rust, soft=0.005)
+		p.tube([(x, 0.03, -1.62), (x, h * 0.72 + 1.4, -0.21)], 0.045, 'iron_worn', rust, 12); p.tube([(x, 0.9, -0.21), (x, 0.9, -1.27)], 0.026, 'iron_worn', rust, 10); p.drum((x, 1.0, -0.15), 0.10, 2.0)
+		for sx in (-1, 1):
+			for sz in (-1, 1): p.lathe([(0.0, 0.052), (0.017, 0.052), (0.017, 0.03), (0.0, 0.03)], (x + sx * 0.125, 0, -0.15 + sz * 0.125), 'iron', zinc, 6)
+		p.tube([(x, 1.28, -0.10), (x, 1.28, 0.80)], 0.030, 'iron_worn', rust, 10); p.tube([(x, 0.80, -0.10), (x, 1.24, 0.66)], 0.018, 'iron_worn', rust, 8)
+	for a, b in ((-w * 0.42, -w * 0.14), (w * 0.14, w * 0.42)): p.tube([(a, 0.12, -0.15), (b, 1.38, -0.15)], 0.014, 'iron', GREY, 8); p.tube([(b, 0.12, -0.15), (a, 1.38, -0.15)], 0.014, 'iron', GREY, 8)
+	# the walk, its rail, and the ladder up to it
+	p.box((w + 0.20, 0.035, 0.56), (0, 1.325, 0.47), 'grate', (0.7, 0.7, 0.7), soft=0.004)
+	for z in (0.19, 0.76): p.box((w + 0.24, 0.10, 0.045), (0, 1.285, z), 'paint', moss, soft=0.006)
+	for x in np.linspace(-w / 2 - 0.09, w / 2 + 0.09, 6): p.tube([(x, 1.30, 0.785), (x, 1.62, 0.785)], 0.014, 'paint', moss, 8)
+	p.tube([(-w / 2 - 0.09, 1.62, 0.20), (-w / 2 - 0.09, 1.62, 0.785), (w / 2 + 0.09, 1.62, 0.785), (w / 2 + 0.09, 1.62, 0.20)], 0.016, 'paint', moss, 8)
+	for s in (-1, 1): p.tube([(-w / 2 - 0.42 + s * 0.17, 0.0, 0.42), (-w / 2 - 0.42 + s * 0.17, 2.30, 0.42)], 0.018, 'iron_worn', rust, 8)
+	for i in range(7): p.tube([(-w / 2 - 0.59, 0.24 + i * 0.29, 0.42), (-w / 2 - 0.25, 0.24 + i * 0.29, 0.42)], 0.011, 'iron', GREY, 6)
+	# the lamps
+	for x in (np.arange(4) + 0.5) / 4 * w - w / 2:
+		p.tube([(x, 1.285, 0.76), (x, 1.25, 0.90), (x, 1.235, 1.03), (x, 1.27, 1.12), (x, 1.345, 1.165)], 0.021, 'paint', moss, 10); at = (x, 1.36, 1.17)
+		p.lathe([(0.0, 0.075), (0.040, 0.068), (0.055, 0.038), (0.085, 0.012), (0.152, -0.065), (0.194, -0.138), (0.206, -0.174), (0.206, -0.20), (0.194, -0.204)], at, 'paint', moss, 26, pitch=152); p.lathe([(0.194, -0.204), (0.185, -0.174), (0.14, -0.085), (0.065, -0.033), (0.0, -0.026)], at, 'plain', CREAM, 26, pitch=152)
+		p.lathe([(0.0, -0.206), (0.08, -0.202), (0.145, -0.191), (0.188, -0.176)], at, 'glow', (1.0, 0.90, 0.72), 26, gloss=GLOW + 0.9, pitch=152)
+	p.wall((w + 0.3, h + 0.3, 0.16), (0, mid, 0.02))
+@piece(650, 200)
+def billboard_trestle(p):		# where the gable of the house would stand in front of the board: the board's steel stands on this. Its own feet at 0, the feet of the board on its top, 1.9 metres up
+	w, H = 6.4, 1.9; rust, zinc = (0.34, 0.40, 0.38), (0.72, 0.76, 0.78); X = np.linspace(-w * 0.42, w * 0.42, 4); long = w * 0.84 + 0.62; leg = H - 0.18 - 0.156
+	for z in (-0.15, -1.62):
+		for y in (H - 0.009, H - 0.171): p.box((long, 0.018, 0.17), (0, y, z), 'iron_worn', rust, soft=0.003)
+		p.box((long, 0.146, 0.014), (0, H - 0.09, z), 'iron_worn', rust, soft=0.0)
+		for x in X:
+			p.box((0.54, 0.13, 0.48), (x, 0.065, z), 'granite', (0.70, 0.69, 0.66), soft=0.018, k=0.7); p.box((0.32, 0.026, 0.30), (x, 0.143, z), 'iron_worn', rust, soft=0.004); p.drum((x, H / 2, z), 0.10, H)
+			for d in (-0.055, 0.055): p.box((0.14, leg, 0.018), (x, 0.156 + leg / 2, z + d), 'iron_worn', rust, soft=0.003); p.box((0.012, 0.12, 0.05), (x, H - 0.09, z + d * 0.75), 'iron_worn', rust, soft=0.002)
+			p.box((0.018, leg, 0.10), (x, 0.156 + leg / 2, z), 'iron_worn', rust, soft=0.0); p.box((0.24, 0.016, 0.17), (x, H - 0.188, z), 'iron_worn', rust, soft=0.003)
+			for sx in (-1, 1):
+				for sz in (-1, 1): p.lathe([(0.0, 0.052), (0.017, 0.052), (0.017, 0.03), (0.0, 0.03)], (x + sx * 0.125, 0.126, z + sz * 0.115), 'iron', zinc, 6)
+				p.lathe([(0.0, 0.024), (0.013, 0.024), (0.013, 0.0), (0.0, 0.0)], (x + sx * 0.095, H, z + 0.045), 'iron', zinc, 6)
+		for a, b in ((X[0], X[1]), (X[2], X[3])):
+			for q, r in ((a, b), (b, a)): p.tube([(q, 0.22, z), (r, H - 0.24, z)], 0.013, 'iron', GREY, 8); p.tube([(q + (r - q) * 0.60, 0.22 + (H - 0.46) * 0.60, z), (q + (r - q) * 0.70, 0.22 + (H - 0.46) * 0.70, z)], 0.024, 'iron', zinc, 10)
+	for x in X:
+		p.box((0.09, 0.11, 1.30), (x, H - 0.09, -0.885), 'iron_worn', rust, soft=0.004)
+		for s in (-1, 1): p.tube([(x + s * 0.035, 0.24, -0.885 + s * 0.67), (x + s * 0.035, H - 0.22, -0.885 - s * 0.67)], 0.021, 'iron_worn', rust, 10)
+	# the ladder comes all the way down
+	for s in (-1, 1): p.tube([(-w / 2 - 0.42 + s * 0.17, 0.0, 0.42), (-w / 2 - 0.42 + s * 0.17, H + 0.01, 0.42)], 0.018, 'iron_worn', rust, 8); p.box((0.09, 0.012, 0.09), (-w / 2 - 0.42 + s * 0.17, 0.006, 0.42), 'iron_worn', rust, soft=0.002)
+	for i in range(1, 7): p.tube([(-w / 2 - 0.59, H + 0.24 - i * 0.29, 0.42), (-w / 2 - 0.25, H + 0.24 - i * 0.29, 0.42)], 0.011, 'iron', GREY, 6)
+	for y in (0.75, 1.55): p.tube([(-w / 2 - 0.25, y, 0.42), (X[0], y, -0.095)], 0.012, 'iron_worn', rust, 8)
 for _n in [n for n in __import__('bench')._prints if n.startswith('mural_')]:
 	@piece(260, 0, _n)
 	def _f(p, n=_n): w = 5.6; p.print_(n, (-w / 2, 0, 0.018), (w, 0, 0), (0, w, 0), (0.92, 0.90, 0.86), 0.95)		# painted on a gable: its foot in the middle at 0

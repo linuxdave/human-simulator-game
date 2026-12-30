@@ -43,9 +43,15 @@ func set_amount(amount: float) -> void:
 func _process(dt: float) -> void:
 	_wait -= dt; if _new and _wait <= 0.0: _wait = 0.06; _new = false; _tex.update(flat)
 	var c := get_viewport().get_camera_3d(); if c == null: return
-	var e := c.global_position; var o := World.second_eye(e); mat.set_shader_parameter("eye", e); mat.set_shader_parameter("eye2", o); for p in _patches: p.node.visible = _seen(e, p) if e == o else (_seen(e, p) or _seen(o, p))
+	var e := c.global_position; var o := World.second_eye(e); var away := _away(e) and _away(o)
+	if away: if not _gone: _gone = true; for p in _patches: p.node.visible = false
+	if away: return
+	_gone = false; mat.set_shader_parameter("eye", e); mat.set_shader_parameter("eye2", o); for p in _patches: p.node.visible = _seen(e, p) if e == o else (_seen(e, p) or _seen(o, p))
 
 
+## From so far away none of it is to be seen, and then nothing has to be worked out for it either.
+var _gone := false
+func _away(e: Vector3) -> bool: return Vector2(e.x, e.z).distance_to(middle) > float(RINGS[-1].reach) + side
 func _seen(e: Vector3, p: Dictionary) -> bool: var d := Vector2(e.x, e.z).distance_to(p.at); return Vector2(maxf(d - p.half, 0.0), maxf(e.y - _high, 0.0)).length() < p.ring.reach and Vector2(d + p.half, maxf(e.y - _low, 0.0)).length() > p.ring.inner
 
 

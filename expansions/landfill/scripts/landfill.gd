@@ -49,3 +49,10 @@ func _new(n: Node, called: String) -> Node: n.name = called; add_child(n); retur
 
 func _process(_dt: float) -> void:
 	var power := main.world.mood.lamp_power; if absf(power - _lit) > 0.004: _lit = power; works.set_lamps(power)
+
+
+## What goes on here while nobody is anywhere near: nothing. From the edge of the dump it is a hundred and fifty metres to the next place where anybody could see a rubber duck nod.
+func slumber(s: Slumber) -> void:
+	var here := AABB(Vector3(-566, -30, -236), Vector3(316, 110, 358))
+	s.still(toys, 150.0, here, func() -> bool: return toys._flying.is_empty() and toys._shower <= 0.0); s.still(fun, 150.0, here); s.still(flume, 150.0, here); if flume.second: s.still(flume.second, 150.0, here)
+	s.still(life, 150.0, here, func() -> bool: return life.beds.values().all(func(b: Array) -> bool: return float(b[2]) <= -79.0))

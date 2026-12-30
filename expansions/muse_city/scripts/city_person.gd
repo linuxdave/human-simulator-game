@@ -25,13 +25,13 @@ var _ahead := Vector3.ZERO
 
 
 ## Gone from the streets until there is a new place for them.
-func vanish() -> void: let_go(); lost = true; _out = -1.0; visible = false; collision_layer = 0; _slide = 0.0; if _say: _say.visible = false
+func vanish() -> void: let_go(); _flee = Vector3.INF; lost = true; _out = -1.0; visible = false; collision_layer = 0; _slide = 0.0; if _say: _say.visible = false
 
 
 func let_go() -> void:
 	if not place.is_empty(): place.by = null; place = {}
 	if with: var w := with; with = null; if w.with == self: w.with = null; w._left = minf(w._left, 1.5)
-	d["do"] = OFTEN; d.erase("own"); _end = ""
+	d["do"] = OFTEN; d.erase("own"); _end = ""; if _gait != "": d.walk = _gait; _gait = ""
 
 
 func turn_up(at: Vector3, to: float) -> void:
@@ -58,6 +58,23 @@ func chat(o: MuseCitizen, first: bool, secs: float) -> void:
 func stop_for(o: MuseCitizen, at: Vector3, first: bool, secs: float) -> void: let_go(); with = o; cross = {}; path = PackedVector3Array([global_position, at]); _i = 1; _end = "chat"; _first = first; _secs = secs
 
 
+## (crash) Out of a car that has begun to whistle, in one hop, and then at a run to the pavement (MuseCarHarm). From there one can shake one's head at it.
+var _flee := Vector3.INF
+var _gait := ""						# how they walk when they do not run
+var _low := 0.0						# so far they still have to straighten up
+func bail_out(seat: Vector3, out: Vector3, words: String) -> void:
+	turn_up(seat, atan2(out.x, out.z)); _v = out * 8.6; _low = 1.0; collision_layer = 8; _go(DODGE, 0.42); play("scared", 0.0, 1.6); say(words, 2.6); _quiet = 4.0; var w := MuseCrowd.nearest(seat, 40.0); if w.is_empty(): return
+	ring = w[0]; at_ = w[1]; var way := MuseCrowd.ways[ring]; var from := seat + out * 1.8 + Vector3.UP * 0.12
+	for ds: float in [8.0, -8.0, 11.0, -11.0, 14.0, -14.0]: var q := way.at(w[1] + ds); if q.distance_to(seat) > 7.0 and city._open(from, q + Vector3.UP * 0.12): _flee = q; at_ = fposmod(w[1] + ds, way.long); return
+	for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.4, -1.4]: var q := from + out.rotated(Vector3.UP, a) * 6.5; if city._open(from, q): _flee = q; return		# cars all along the kerb: along the road, then
+
+
+## Bowled over on the run: from there on they walk again.
+func bowl(v: Vector3) -> void:
+	if _gait != "": d.walk = _gait; _gait = ""
+	super(v)
+
+
 func window() -> void: yaw = city.inwards(self); _go(PAUSE, _r.randf_range(5.0, 15.0))
 
 
@@ -74,6 +91,7 @@ func _arrive() -> void:
 		"post": global_position = Vector3(place.at.x, global_position.y, place.at.z); yaw = place.yaw; _go(BUSY, 0.0)
 		"seat": _end = ""; sit(place)
 		"window": _end = ""; window()
+		"whew": let_go(); _go(WATCH, 4.5); play("argue", 0.3)
 		"chat":
 			_end = ""; if with and with.with == self: chat(with, _first, _secs)
 			else: _go(PAUSE, 0.5)
@@ -107,6 +125,8 @@ func _process(dt: float) -> void:
 
 
 func _live(dt: float, far: float) -> void:
+	if _low > 0.0: _low = maxf(_low - dt * 5.0, 0.0); _model.position.y = -0.45 * _low
+	if _flee != Vector3.INF and state == WATCH: _gait = d.walk; d.walk = "run"; path = PackedVector3Array([global_position, _flee]); _flee = Vector3.INF; _i = 1; cross = {}; _end = "whew"; _stuck = 0.0; state = STROLL
 	if state == SIT or state == BUSY:
 		_left -= dt
 		if _left <= 0.0:
@@ -138,6 +158,7 @@ func _walk(dt: float, to: Vector3, flat: float, up: bool) -> void:
 ## A car with a player at the wheel comes this way: out of the way, towards whichever side is nearer. Now and then somebody is too slow; the car sees to that (MuseRoadCar._shove).
 func _mind_you(to: Vector3, flat: float, rush: float) -> void:
 	if human.state != Human.CITY_CAR or not is_instance_valid(human.city_car): super(to, flat, rush); return
+	if FriendRoster.safe(self): return		# (crash) one of Otto's friends: the car stops, not they
 	var v := human.city_car.velocity; v.y = 0.0; var fast := v.length(); if fast < 3.0 or state == DODGE or _quiet > 2.0: return
 	var way := v / fast; var off := -Vector3(to.x, 0, to.z); var ahead := off.dot(way); var beside := off - way * ahead
 	if ahead < 0.0 or ahead / fast > 0.75 or beside.length() > 1.7: return

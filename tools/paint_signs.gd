@@ -3,11 +3,17 @@ extends Node
 ## The letters are the outlines of the game's own font, made to fit between the margins, so they are part of the board and not something in front of it.
 ## Boards beside a road (look "paper") are printed: a picture from tools/signs_art, lettering in the hands of tools/city_dress/fonts, and then some years of wind and weather.
 ## godot --headless --path . res://tools/paint_signs.tscn [-- --only a,b]     Then import once (godot --headless --import).
+##
+## A FRIEND OF OTTO'S HAS ANOTHER NAME, or their shop has? Change it in data/friends/friends.json ("sign" and "shop", as they are to be painted) and paint everything that carries it again,
+## the boards beside the road and on the roofs, the shops themselves, what hangs there and what sticks in the window:
+##     godot --headless --path . res://tools/paint_signs.tscn -- --only friends        and then        godot --headless --path . --import
+## The lettering makes room by itself. These sheets come out of tools/ads (Python; the one that every Blender brings along will do. If it is somewhere unusual, SIGNS_PYTHON says where).
 
 const OUT := "res://assets/signs/"
 const WOOD := "res://assets/town/textures/wood_planks_01_diff.webp"
 const DOTS := 340.0				# to the metre, unless the sign asks for more
 const VERSION := 2				# of the painting itself: one more whenever it changes
+const ADS := 1					# the same for whatever tools/ads paints
 const DONE := "res://tools/signs_painted.json"
 const ART := "res://tools/signs_art/"
 const HANDS: Dictionary = preload("res://tools/city_dress/paint_prints.gd").FONTS
@@ -77,22 +83,47 @@ func _hand(k := "") -> void:
 	font.base_font = own if k == "" else hands[k]; font.variation_opentype = { ts.name_to_tag("wght"): 700 } if k == "" else {}; font.spacing_glyph = 0 if k == "" else int({ "bebas": 9, "limelight": 8 }.get(k, 0))
 ## What a picture was painted from. If the table says something else by now, it has to be painted again.
 ## What stands along the way to New Nibbling is seen from a car. It may take less room: its relief is half as large as its picture, and both are packed in the smaller way (_how).
-static func lean(id: String) -> bool: return ["board_", "road_", "yet_"].any(func(q: String) -> bool: return id.begins_with(q))
-static func mark(id: String) -> String: return ("%d %s" % [VERSION, JSON.stringify(Signs.ALL[id])]).md5_text()
+static func lean(id: String) -> bool: return ["board_", "road_", "yet_", "roof_", "shop_", "hang_", "poster_"].any(func(q: String) -> bool: return id.begins_with(q))
+static func mark(id: String) -> String:
+	var s: Dictionary = Signs.ALL[id]; if not s.has("ad"): return ("%d %s" % [VERSION, JSON.stringify(s)]).md5_text()
+	return ("%s %s" % [JSON.stringify(s), friends()]).md5_text()
+## And what everything was painted from that carries the name of a friend: what they and their shops are called, where those are, and the brands.
+static func friends() -> String:
+	var who := FriendRoster.all(); var names := who.keys().map(func(q: String) -> Array: return [q, who[q].sign, who[q].shop, who[q].house]); return ("%d %s %s" % [ADS, JSON.stringify(names), FileAccess.get_file_as_string("res://tools/ads/brands.json").replace("\r", "")]).md5_text()
 
 
 func _ready() -> void:
 	begin(); planks = (load(WOOD) as Texture2D).get_image(); if planks.is_compressed(): planks.decompress()
 	planks.convert(Image.FORMAT_L8); planks.rotate_90(CLOCKWISE); DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)); var only := PackedStringArray(); var a := OS.get_cmdline_user_args(); if a.has("--only"): only = a[a.find("--only") + 1].split(",")
-	var ids: Array = Signs.ALL.keys().filter(func(id: String) -> bool: return only.is_empty() or only.has(id)); var draft := {}
+	var ids: Array = Signs.ALL.keys().filter(func(id: String) -> bool: return only.is_empty() or only.has(id) or only.has("friends") and Signs.ALL[id].has("ad")); var draft := {}
+	var ads := ids.filter(func(id: String) -> bool: return Signs.ALL[id].has("ad")); ids = ids.filter(func(id: String) -> bool: return not ads.has(id)); if ads.size() and not _ads(ads, only.is_empty() or only.has("friends")): get_tree().quit(1); return
 	for id: String in ids: draft[id] = _draw(id, Signs.ALL[id])		# the font may only be asked by one at a time
 	var job := WorkerThreadPool.add_group_task(func(i: int) -> void: _paint(ids[i], Signs.ALL[ids[i]], draft[ids[i]]), ids.size(), 8, true, "signs"); WorkerThreadPool.wait_for_group_task_completion(job)
 	if only.is_empty() or only.has("words"): _words()
 	told.sort(); for t in told: print(t)
 	var marks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DONE)) if FileAccess.file_exists(DONE) else {}
-	for id: String in ids: marks[id] = mark(id)
+	for id: String in ids + ads: marks[id] = mark(id)
+	for id: String in marks.keys(): if not id in ["words", "friends"] and not Signs.ALL.has(id): marks.erase(id)
+	if only.is_empty() or only.has("friends"): marks["friends"] = friends()
 	marks["words"] = JSON.stringify([Signs.WORDS, Signs.PIECES]).md5_text(); var f := FileAccess.open(DONE, FileAccess.WRITE); f.store_string(JSON.stringify(marks, " ", true) + "\n"); f.close()
-	print("SIGNS | %d painted" % ids.size()); get_tree().quit()
+	print("SIGNS | %d painted" % (ids.size() + ads.size())); get_tree().quit()
+
+
+# ---- Otto's friends ------------------------------------------------------------------------------------------------------
+## Their sheets; `every`: with what hangs at their shops.
+func _ads(ids: Array, every: bool) -> bool:
+	var py := _python(); if py == "": push_error("no Python with numpy and OpenImageIO: install Blender, or say in SIGNS_PYTHON where one is"); return false
+	var said := []; var e := OS.execute(py, [ProjectSettings.globalize_path("res://tools/ads/paint.py")] + ([] if every else ["--only", ",".join(ids)]), said, true); print("".join(said).strip_edges()); if e != 0: push_error("tools/ads/paint.py stopped with %d" % e); return false
+	FriendAds.forget(); for id: String in FriendAds.sheets(): for f: String in [id + ".webp", id + "_n.webp"]: _how(f, f.ends_with("_n.webp"))
+	return true
+## Every Blender has one inside, and that has all we need.
+static func _python() -> String:
+	var own := OS.get_environment("SIGNS_PYTHON"); if own != "": return own
+	var at := []; for q: String in ["/Applications/Blender.app/Contents/Resources", "C:/Program Files/Blender Foundation", "/usr/share/blender", "/opt/blender"]:
+		for d in DirAccess.get_directories_at(q): at.append(q + "/" + d); for e in DirAccess.get_directories_at(q + "/" + d): at.append(q + "/" + d + "/" + e)
+	at.reverse()		# the newest first
+	for q: String in at: for bin: String in [q + "/python/bin", q + "/python"]: for f in DirAccess.get_files_at(bin): if f == "python.exe" or f.begins_with("python3") and not f.contains("config"): return bin + "/" + f
+	return ""
 
 
 # ---- letters as outlines -------------------------------------------------------------------------------------------------
@@ -147,6 +178,9 @@ func _draw(id: String, s: Dictionary) -> Array:
 	var under := ""; var over := ""; var letters: Array[String] = []; var words: Array[Rect2] = []; var high: Array[float] = []; var small := minf(w, h); var edge: float = small * float(s.get("margin", 0.10)); var r := Rect2(edge, edge, w - edge * 2.0, h - edge * 2.0)
 	var write := func(text: String, box: Rect2, colour := "", left := false, cap := 0.0) -> Rect2:
 		var f := _fit(text, box, colour if colour != "" else ink, left, cap); letters.append(f[0]); words.append(f[1]); high.append(f[2]); return f[1]		# what is caught in here is a copy, but not a list
+	if s.has("ad"):		# painted elsewhere, and told where the letters are
+		for l: Array in FriendAds.facts(id).lines: words.append(Rect2(l[0] * 100.0, l[1] * 100.0, l[2] * 100.0, l[3] * 100.0)); high.append(l[3] * 100.0)
+		return [under, over, words, high]
 	if look == "paper": return _bill(s, w, h)
 	if s.has("plate"): return _plate(s, w, h, ink, ground)
 	match look:

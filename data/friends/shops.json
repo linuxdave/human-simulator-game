@@ -1,0 +1,549 @@
+{
+	"what": "Otto's friends at work (expansions/friends/friend_shops.gd). stand: where in the room they stand, metres from the middle of the front (x to the right as one looks in from the street, z back into the room), which way they look in degrees (0: to the door), and how high the box under their feet is. do: what they do when nothing happens (assets/people/moves.json). voice: how high they mumble. Names are never written out here: {otto}, {ciaran} … become what data/friends/friends.json calls them.",
+	"friends": {
+		"otto": {
+			"stand": [0.74, -3.1, -5, 0.45],
+			"do": ["stand", "laugh", "look", "happy", "stand", "talk"],
+			"voice": 1.75,
+			"hello": [
+				"Open wide.",
+				"You look like somebody who licks things. Good.",
+				"A volunteer. Finally.",
+				"Come in. Mind the floor. It is sticky on purpose."
+			],
+			"say": [
+				"Everything in here has been licked. By a professional.",
+				"The green ones drip. The red ones jump. The blue ones hic. I mean: do.",
+				"I never finish a sweet. I only start them.",
+				"Rule one: lick first. Rule two: see rule one.",
+				"That bear was yellow when it came in.",
+				"Lunch is a sweet that gave up.",
+				"If it sticks to your hand, it is yours.",
+				"{ciaran} bought one. Then he pulled six out of his ear.",
+				"{roland} says sugar makes hair grow. He sells that to bald people.",
+				"I have a vegetable. It is in the window. It is made of sugar."
+			],
+			"hat": [
+				"Nice hat. Is it lemon?",
+				"May I lick the hat? Just the edge."
+			],
+			"dent": [
+				"Your car looks like a raisin. I would try it.",
+				"Somebody has bitten your car. It was not me. I would have finished it."
+			],
+			"night": [
+				"Sweets count double at night.",
+				"It is past bedtime. I have not told anybody."
+			],
+			"two": [
+				"Two tongues. Now we can compare.",
+				"One at a time. Or both. Both is better."
+			],
+			"lick": [
+				"Hey. I do the licking here.",
+				"And? Lime?",
+				"That is what the sweets are for."
+			],
+			"bump": [
+				"The box stays here. So do I.",
+				"Careful. I am full of sherbet."
+			],
+			"bread": [
+				"Is it sweet? No? I will lick it until it is.",
+				"Warm! I am not sharing. I am a sharer, but no."
+			],
+			"cold": [
+				"Cold bread. That is a hat for soup."
+			],
+			"front": "pink"
+		},
+		"ciaran": {
+			"stand": [-1.24, -2.55, 12, 0.5],
+			"do": ["stand", "talk", "happy", "stand", "look", "laugh"],
+			"voice": 1.55,
+			"hello": [
+				"Nothing in my hands. Nothing in my sleeves. Do not look in the trousers.",
+				"Welcome. Stand there. No, there. Perfect.",
+				"You have come for the hat. The hat knew.",
+				"Ladies, gentlemen and whatever you are: good day."
+			],
+			"say": [
+				"I know one trick. It goes wrong every time. People love it.",
+				"The rabbit has a contract. He has Fridays off.",
+				"Somewhere in this hat is my sandwich.",
+				"The wand does nothing. Please do not tell the wand.",
+				"I once pulled out a hat with a hat in it. I was in that one.",
+				"Magic is mostly standing like this.",
+				"I can make a cake disappear. It takes me one minute.",
+				"Pick a card. Any card. I have no cards.",
+				"The hat has no bottom. I have lost two umbrellas and an uncle.",
+				"{dax} asked how it works. So I made him look away. For a week."
+			],
+			"hat": [
+				"A good hat. Mind if I look what is in it?",
+				"You came with a hat. That is brave, in here."
+			],
+			"dent": [
+				"I could make that dent disappear. The car would go with it."
+			],
+			"night": [
+				"The best tricks happen in the dark. Nobody sees them.",
+				"At night the rabbit does the show. I hold the carrot."
+			],
+			"two": [
+				"Two of you. I shall need one of you to vanish.",
+				"One claps, one disappears. You can swap later."
+			],
+			"lick": [
+				"That was not part of the trick.",
+				"I will turn that into applause.",
+				"Abraca-yuck."
+			],
+			"bump": [
+				"Nobody moves the magician.",
+				"And I have not moved at all. Thank you."
+			],
+			"rabbit": [
+				"He says: not now.",
+				"Occupied. Sorry.",
+				"He wants to know who is asking."
+			],
+			"doves": [
+				"They have been in there since Tuesday.",
+				"I ordered ONE dove.",
+				"Do not look up. Mouth shut."
+			],
+			"silk": [
+				"It is one handkerchief. It has cousins.",
+				"I have never found the end of it.",
+				"Stand still. It likes you."
+			],
+			"hats": [
+				"A hat. In it a hat. In it a hat …",
+				"This is where hats come from.",
+				"The last one is for a flea. He is late."
+			],
+			"fish": [
+				"The fish does what it likes.",
+				"Fresh! It is from the hat.",
+				"That was meant to be a flower."
+			],
+			"own": [
+				"Is this yours? It was in my hat.",
+				"Your hat in my hat. One of them is embarrassed."
+			],
+			"you": [
+				"You were not on the programme.",
+				"And there you are. Did you see my uncle?",
+				"Now you know how the rabbit feels."
+			],
+			"soap": [
+				"Somebody has been washing in there.",
+				"Poke them. They have it coming."
+			],
+			"three": [
+				"I was looking for something else.",
+				"That is where that was.",
+				"Please take it all with you."
+			],
+			"burp": [
+				"Nothing. Wait for it.",
+				"The hat has had lunch.",
+				"That was the hat. I promise."
+			],
+			"keep": [
+				"A small one. The hat says you may keep it.",
+				"It shrank in the wash. It is yours."
+			],
+			"bread": [
+				"Thank you. I shall make it disappear. Chomp. There.",
+				"Bread. At last something real up my sleeve."
+			],
+			"cold": [
+				"Cold. I will pull a toaster out of the hat."
+			],
+			"front": "purple"
+		},
+		"dax": {
+			"stand": [0.84, -1.38, -9, 0.4],
+			"do": ["stand", "happy", "look", "laugh", "stand", "wave"],
+			"voice": 1.6,
+			"hello": [
+				"You have hands. Good. We can start.",
+				"Bedtime? Never heard of it.",
+				"Finally. Somebody to beat.",
+				"In here everybody has three tries. I have four."
+			],
+			"say": [
+				"The high score belongs to a pigeon. I am working on it.",
+				"I never lose. I stop early.",
+				"The trick is to press all the buttons.",
+				"The bins have been looking at me funny.",
+				"Cones are worth ten. Bins are worth more. Bins have it coming.",
+				"I trained all night. Mostly sleeping.",
+				"Water is for the break. There is no break.",
+				"{ottobot} plays without thumbs. It is sad and he wins.",
+				"One more game. I said that on Monday.",
+				"The machine ate my coin. We respect each other now."
+			],
+			"hat": [
+				"Hats off in the final. Or on. I am not your coach.",
+				"That hat costs you two points of speed."
+			],
+			"dent": [
+				"That dent is worth forty points.",
+				"I saw the car. Beautiful parking."
+			],
+			"night": [
+				"At night the bins do not see you coming.",
+				"It is dark. The game does not know that."
+			],
+			"two": [
+				"Two players. Now it gets loud.",
+				"One winner, one snack. Think about it."
+			],
+			"lick": [
+				"Zero points.",
+				"That is not one of the buttons.",
+				"Foul. Free kick for me."
+			],
+			"bump": [
+				"Good defence, right? I am the wall.",
+				"You shall not pass. That is the whole game."
+			],
+			"bread": [
+				"Snack break! Do not touch the pause button.",
+				"Bread is worth a hundred points. I just decided."
+			],
+			"cold": [
+				"Cold, but it bounces. Good. New game."
+			],
+			"rules": [
+				"Bin bowling! You, a car, sixty seconds. Down with everything.",
+				"Everything that falls counts. Everything that falls quickly counts more."
+			],
+			"over": [
+				"Not bad. The pigeon had more. No, it had less.",
+				"The street says ouch. I say: again."
+			],
+			"front": "blue and yellow"
+		},
+		"roland": {
+			"stand": [0.76, -2.3, -7, 0.42],
+			"do": ["stand", "look", "talk", "stand", "laugh", "look"],
+			"voice": 1.45,
+			"hello": [
+				"Sit down. It is already too late.",
+				"A little off the top. A little off the bottom.",
+				"I have done this once before. He is nearly found.",
+				"Ah. A head."
+			],
+			"say": [
+				"I cut hair. Sometimes I cut the right hair.",
+				"No ears lost so far. Tuesday does not count.",
+				"The gnome has been here since spring. He says a bit shorter.",
+				"Every haircut is a surprise. For me as well.",
+				"Hair grows back. Trust grows slower.",
+				"I learned it on a hedge. The hedge is happy.",
+				"Do not look in the mirror yet. Or next week.",
+				"{turtle} came for a shave. We are both still wondering.",
+				"Bald is a hairdo. It is the fastest one.",
+				"I sweep it up and sell it as a dog."
+			],
+			"hat": [
+				"Keep the hat. You may need it afterwards.",
+				"Is there a head in that hat? Good."
+			],
+			"dent": [
+				"I could give your car a side parting. It has half of one."
+			],
+			"night": [
+				"I cut by moonlight. It explains a lot.",
+				"In the dark every haircut is excellent."
+			],
+			"two": [
+				"Two heads. Buy one, get one bald.",
+				"Sit down side by side. I shall try to keep you apart."
+			],
+			"lick": [
+				"That was hair gel. You are shiny inside now.",
+				"A little off the tongue as well?",
+				"Please stay under the blanket."
+			],
+			"bump": [
+				"Not while I am holding scissors.",
+				"Queue at the front. You are the queue."
+			],
+			"seat": [
+				"Sit. Do not breathe.",
+				"I close my eyes for this part.",
+				"Short, long, or surprise? Surprise."
+			],
+			"half": [
+				"Half a haircut. Half price. It was free.",
+				"Come back. I still have one of your ears. Joke."
+			],
+			"bald": [
+				"There. All of it.",
+				"Shiny. I can see myself. I look worried.",
+				"Aerodynamic."
+			],
+			"hair_one": [
+				"I saved one. It is the best one.",
+				"One hair. Comb it every day."
+			],
+			"hair_rooster": [
+				"Good morning.",
+				"You now have to get up at five."
+			],
+			"hair_bowl": [
+				"My dog is looking for that bowl.",
+				"A classic. For soup."
+			],
+			"hair_tower": [
+				"Mind the doors. And the birds.",
+				"Higher was not possible. I ran out of ladder."
+			],
+			"hair_clown": [
+				"I only did the sides. You only paid for the sides.",
+				"The middle is on holiday."
+			],
+			"hair_hedge": [
+				"Two birds have already asked.",
+				"Water it on Tuesdays."
+			],
+			"bread": [
+				"Finally something I may cut.",
+				"A little off the crust? Gladly."
+			],
+			"cold": [
+				"This one needs the big scissors."
+			],
+			"front": "red and blue"
+		},
+		"turtle": {
+			"stand": [-1.14, -2.6, 10, 0.4],
+			"do": ["stand", "wait", "stand", "look", "wait", "talk"],
+			"voice": 0.72,
+			"slow": 0.55,
+			"hello": [
+				"Good … morning. It was, when I began to say it.",
+				"Do not run. The bread hears you.",
+				"One moment. I saw you on Monday. I am just waving back.",
+				"Welcome. Sit. Lie. Be a bun."
+			],
+			"say": [
+				"The dough is asleep. I am keeping it company.",
+				"I put that in the oven on Tuesday. Nearly.",
+				"Fast bread is just toast with a bad temper.",
+				"I once hurried. I did not like the view.",
+				"My roof is my house. My house is my hat.",
+				"Butter knows when.",
+				"I had a nap in the middle of that",
+				"Somebody ordered buns in spring. Which spring, they did not say.",
+				"Snails overtake me. We wave.",
+				"{otto} wanted it now. Now is not on the menu."
+			],
+			"hat": [
+				"Nice roof you have there.",
+				"I wear a house. You wear a hat. We are both careful."
+			],
+			"dent": [
+				"Your shell is bent. Give it a year."
+			],
+			"night": [
+				"The best bread is made at night, by somebody asleep.",
+				"Shh. The buns are dreaming of jam."
+			],
+			"two": [
+				"Two of you. That is a crowd. I shall count again.",
+				"Bread for two. That takes twice as long. Lovely."
+			],
+			"lick": [
+				"That … tickled. An hour ago.",
+				"I am not the bread. The bread is warmer.",
+				"Moss. It is moss. You are welcome."
+			],
+			"bump": [
+				"Take your time. I have taken mine.",
+				"I am not in the way. I am the way."
+			],
+			"slowly": [
+				"Bread. Good idea. I shall … begin … by …",
+				"At once. That is: soon. That is …"
+			],
+			"warm": [
+				"Oh. It is warm. Now somebody has to hurry. Not me.",
+				"Five loaves. Run. I would, but look at me."
+			],
+			"front": "orange"
+		},
+		"ottobot": {
+			"stand": [-1.02, -2.62, 9, 0.35],
+			"do": ["stand", "look", "as_trex", "stand", "happy", "look"],
+			"voice": 1.0,
+			"blip": true,
+			"hello": [
+				"BEEP. You are not a robot. I will allow it.",
+				"HELLO. PLEASE STATE YOUR DENT.",
+				"BEEP. Visitor. Squishy. Friendly.",
+				"DO NOT PUSH THE SWITCH. Everybody pushes the switch."
+			],
+			"say": [
+				"I repaired a toaster. It repaired me back.",
+				"BEEP is not a word. BEEP is a feeling.",
+				"My battery is at 3 percent. It has been for years.",
+				"I can lift a car. I cannot lift one pea.",
+				"BEEP. I dreamed of a socket.",
+				"Error 14: too much fun. Continue? Yes.",
+				"The big yellow one is shy. Hug it.",
+				"Hammer first. Read later.",
+				"{otto} built me. Or I built him. BEEP. One of us is made of sweets.",
+				"I know one joke. It is 01101. Ha. Ha."
+			],
+			"hat": [
+				"BEEP. Your lid is loose.",
+				"Headgear detected. Fashion not detected."
+			],
+			"dent": [
+				"DENTED? BEEP. Bring it nearer.",
+				"Your car is crying. I can hear it in binary."
+			],
+			"night": [
+				"Night mode. BEEP. Same as day, but with more eyes.",
+				"At night I charge. And hum. And glow a bit."
+			],
+			"two": [
+				"Two units detected. One of them is sticky.",
+				"BEEP. Double trouble. Good."
+			],
+			"lick": [
+				"WARNING: moisture. BEEP. Tingly?",
+				"Now we are connected. For ever.",
+				"Do not lick the battery. That was the battery."
+			],
+			"bump": [
+				"COLLISION. Winner: robot.",
+				"BEEP. I weigh as much as a piano."
+			],
+			"mend": [
+				"DENT FOUND. BEEP. Hold my tea.",
+				"One dent. BEEP. No: nine. BEEP.",
+				"Stand back. HAMMER AWAY."
+			],
+			"mended": [
+				"FIXED. BEEP. Please dent it again.",
+				"NEW. BEEP. It even smells new.",
+				"DONE. Two screws left over. BEEP. As always."
+			],
+			"dance": [
+				"COPY THE HUMAN. BEEP. BEEP.",
+				"DANCE MODE. BEEP. They follow you."
+			],
+			"danced": [
+				"DANCE COMPLETE. BEEP.",
+				"My knees. BEEP. I have no knees."
+			],
+			"charge": [
+				"PLUG IN. BEEP. It goes in at the back.",
+				"BATTERY LOW. BEEP. Yours, not mine."
+			],
+			"charged": [
+				"FULL. BEEP. Do not touch the cat.",
+				"ONE HUNDRED PERCENT. BEEP. Run."
+			],
+			"bread": [
+				"BREAD. BEEP. Where do I plug it in?",
+				"FUEL ACCEPTED. BEEP. Crumbs detected. Everywhere."
+			],
+			"cold": [
+				"COLD BREAD. BEEP. Reheating with a hammer."
+			],
+			"front": "blue-green"
+		}
+	},
+	"other": {
+		"swim": [
+			"Your friend is in the water. Dressed.",
+			"Somebody out there is swimming. In a city."
+		],
+		"air": [
+			"Your friend is in the sky. That is allowed, I looked it up.",
+			"Do not look up. Your friend is waving."
+		],
+		"car": [
+			"Your friend has a car. The street has been warned.",
+			"I can hear your friend driving. Everybody can."
+		],
+		"flop": [
+			"Your friend is lying on their belly out there. Is that a sport?"
+		],
+		"sit": [
+			"Your friend has found a seat. That is a plan as well."
+		],
+		"eaten": [
+			"Your friend has been eaten. That happens."
+		],
+		"far": [
+			"Where is the other one? You came with another one."
+		]
+	},
+	"visit": {
+		"ciaran": {
+			"x": 39.8,
+			"z": 14.4,
+			"yaw": 18,
+			"district": "seafront",
+			"save": "kieran",
+			"voice": 1.55,
+			"do": ["stand", "look", "happy", "stand", "wave", "talk"],
+			"hello": [
+				"Hello! I am on holiday from my hat shop. Go and say hello to {dax} on the farm island!"
+			],
+			"again": [
+				"I also stand in New Nibbling, in my shop. How? A magician never tells.",
+				"You again! Or is it me who is here again?",
+				"One of us is the trick. I hope it is the other one."
+			],
+			"say": [
+				"The sea goes away and comes back. Good trick.",
+				"I made a seagull disappear. It took my sandwich with it.",
+				"If you see me in the city, say hello from me."
+			],
+			"lick": [
+				"Salt and vinegar? No. That is just the sea on me.",
+				"Abra … ew."
+			],
+			"bump": [
+				"Hocus pocus. Still here."
+			]
+		},
+		"dax": {
+			"x": 559.0,
+			"z": 18.0,
+			"yaw": -50,
+			"district": "mooring",
+			"save": "dax",
+			"voice": 1.6,
+			"do": ["stand", "happy", "look", "laugh", "stand", "wave"],
+			"hello": [
+				"You found me! I am on my break. The cows here have never heard of a high score."
+			],
+			"again": [
+				"The other me is in New Nibbling, at the arcade, winning. I am resting for both of us.",
+				"Two of me. That is not cheating. That is two players.",
+				"Have you beaten me yet? The other me, I mean."
+			],
+			"say": [
+				"That cow has not blinked for an hour. Respect.",
+				"Level one: grass. Level two: more grass.",
+				"I came for the boat. Then I saw the cows."
+			],
+			"lick": [
+				"You are not a cow. I have checked.",
+				"Minus ten points."
+			],
+			"bump": ["I am parked here."]
+		}
+	}
+}

@@ -438,3 +438,11 @@ func detach(h:Human)->void:
 	passengers.erase(h);_board.erase(h)
 	if is_instance_valid(h):
 		h.city_lift=null;h.state=Human.WALK;h.collision_layer=2|8;h.collision_mask=1|4|16;h.velocity=Vector3.ZERO
+
+
+## Nobody has called it and nobody is in it: then it may sleep while nobody is about (Slumber). What it is made of stays as solid as it was, and the box says where it is, from the street to the roof.
+func idle()->bool:return phase==Phase.CLOSED and calls.is_empty() and passengers.is_empty()
+func sleepy()->AABB:
+	for b:CollisionObject3D in find_children("*","CollisionObject3D",true,false):b.disable_mode=CollisionObject3D.DISABLE_MODE_MAKE_STATIC if b is AnimatableBody3D else CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	if other:other.set_physics_process(false)
+	return AABB(_ground,Vector3.ZERO).expand(_top).expand(_roof_exit).expand(_street_exit).grow(1.0)

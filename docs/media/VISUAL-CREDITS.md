@@ -26,3 +26,6 @@ The previous 17.2-second silent montage and eight featured images are genuine na
 ## V0.24.0 city gallery (December 28, 2026)
 
 The 20.8-second silent gallery combines four gently animated crops of genuine V0.24.0 native in-engine city stills (night market, snowy Central Snack, candy shop and night park) with twelve seconds of the existing V0.22.0 moving footage of the jungle, farm, home, snowy village, sewage works and landfill. Six new screenshots are individual crops of actual V0.24.0 city and shop captures. No AI-generated imagery or new music. Original city architecture, signs and shop designs are game-specific; Poly Haven CC0 vegetation and other upstream assets are credited in ATTRIBUTION.md and licenses/.
+
+
+V26 gallery: original in-engine renders of the shopkeepers, shops, market props, and vehicle crash/recovery sequence. The illustrated likenesses are used with family approval and only as part of this game. No original photographs are included.

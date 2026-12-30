@@ -16,6 +16,7 @@ var _bound: Dictionary = {}
 var _locks: Dictionary = {}
 var _apart := false
 var _settings_key := ""
+var _since := 0.0
 var films: Dictionary = {}		# one for every player: what is to be seen while Tidecrown is about
 
 func setup(m: Main) -> void:
@@ -154,9 +155,10 @@ func _apply_settings() -> void:
 
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(main): return
-	_mind()
-	_apply_settings()
-	director.step_all(dt)
+	_mind(); _since += dt; var sixth := Engine.get_physics_frames() % 6 == 0
+	if sixth or _settings_key == "": _apply_settings()
+	if not sixth and not Human.all.any(hunted): return		# as long as nothing is about, it thinks twenty times a second
+	director.step_all(_since); _since = 0.0
 	protect_duo()
 
 func _busy(h: Human) -> bool:
@@ -164,7 +166,7 @@ func _busy(h: Human) -> bool:
 	if main.drains and main.drains.inside: return true
 	if main.deep and main.deep.hunted(h) or Unplace.holds(h.global_position): return true
 	if h.giant_locked: return false
-	return not h.playing() or h.state == Human.PREY or h.state == Human.NAP or h.state == Human.FLOP or h.state == Human.HOP
+	return not h.playing() or h.out() or h.state == Human.PREY or h.state == Human.NAP or h.state == Human.FLOP or h.state == Human.HOP
 
 func _vehicle(h: Human) -> bool:
 	if not is_instance_valid(h): return true

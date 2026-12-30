@@ -41,6 +41,8 @@ var giants: GiantsHost
 var deep: Deep					# what lives out where the bay gets deep, and what it is like inside
 var unplace: Unplace			# what is behind the door in the woods
 var conductor: Conductor		# how the music is played, wherever everybody is
+var slumber: Slumber			# who may sleep because nobody is near
+var first: FirstSight			# one of everything that only turns up later, so that nothing has to be worked out in the middle of the game
 var _save_in := 5.0
 const START_AT := Vector3(96.8, 0, 50.6)
 
@@ -48,7 +50,7 @@ const START_AT := Vector3(96.8, 0, 50.6)
 func _ready() -> void:
 	ui = GameUI.new(); ui.main = self; add_child(ui); Quality.pick()
 	if Save.state.settings.fullscreen and not OS.has_feature("editor") and not Engine.is_embedded_in_editor() and DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--window"): get_window().mode = Window.MODE_FULLSCREEN
-	await get_tree().process_frame; if DisplayServer.get_name() != "headless": await Quality.warm(self)
+	await get_tree().process_frame; if DisplayServer.get_name() != "headless": await Quality.warm(self); first = FirstSight.new(); first.name = "FirstSight"; add_child(first)
 	await build(DisplayServer.get_name() != "headless")
 
 
@@ -78,8 +80,10 @@ func build(gently := true) -> void:
 	if world.districts.has("sweltering"): jungle = Jungle.new(); jungle.name = "Jungle"; world.add_child(jungle); jungle.setup(world, human); jungle.missions(_mission_done)
 	if world.districts.has("drains"): drains = Drains.new(); drains.name = "Drains"; world.add_child(drains); drains.setup(self); drains.missions(_mission_done); if world.districts.has("old_town") and not Save.state.pets.has("olive"): olive = Olive.new(); olive.name = "Olive"; world.add_child(olive); olive.setup(self); olive.finished.connect(_mission_done)
 	var friends := FriendVisitors.new(); friends.name = "FriendVisitors"; world.add_child(friends); friends.setup(self)
+	slumber = Slumber.new(); slumber.name = "Slumber"; add_child(slumber); slumber.setup(self)
 	conductor = Conductor.new(); conductor.name = "Conductor"; add_child(conductor); conductor.setup(self)
-	var at: Array = Save.state.at; var spawn := human.way_out.good(muse_city.safe_start(Vector3(at[0], at[1], at[2]))) if at.size() == 4 else _on_ground(START_AT.x, START_AT.z); _set_clock(); human.put(spawn + Vector3.UP * 0.05, at[3] if at.size() == 4 else deg_to_rad(222.0)); Quality.apply(); ready_to_play = true; ui.title()
+	var at: Array = Save.state.at; var spawn := human.way_out.good(muse_city.safe_start(Vector3(at[0], at[1], at[2]))) if at.size() == 4 else _on_ground(START_AT.x, START_AT.z); _set_clock(); human.put(spawn + Vector3.UP * 0.05, at[3] if at.size() == 4 else deg_to_rad(222.0)); Quality.apply(); if first: await first.rest(camera.cam)
+	ready_to_play = true; ui.title()
 	if FlickerCheck.wanted(): var c := FlickerCheck.new(); add_child(c); c.start(self)
 
 
@@ -235,7 +239,7 @@ func _process(dt: float) -> void:
 	_find_use(); _find_area(dt); _save_in -= dt
 	if _save_in <= 0.0: _save_in = 5.0; var p := deep.shore_for(human) if deep.away(human) else unplace.doorstep() if unplace.inside(human) else human.last_safe if drains == null or not drains.inside else drains._beside(); Save.state.at = [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(human.heading, 0.01)]; Save.state.hour = snappedf(world.mood.hour, 0.01); Save.touch()
 	for h: Human in Human.all.duplicate():
-		if h.asleep or not h.puppet.is_empty() or h.state == Human.PREY: continue
+		if h.asleep or not h.puppet.is_empty() or h.state == Human.PREY or h.out(): continue		# (crash) thrown clear: no button counts until they stand
 		if Input.is_action_just_pressed(h.act("use")): use(h)
 		if Input.is_action_just_pressed(h.act("wardrobe")):
 			if h.city_car or h.city_lift or h.helicopter: ui.tell(h.player, "No room to dress up in here."); continue
@@ -273,7 +277,7 @@ func _find_use() -> void:
 var _usable := {}
 func _offer(human: Human) -> Array:
 	var who := human.player; var line := zip if who == 0 else zip2; var usable: Node3D = null; var text := ""; var end := line.near(human.global_position); var key := Controls.label("use", who); var other := duo.human(1 - who) if duo.on() else null
-	if human.state == Human.PREY: return [null, ""]
+	if human.state == Human.PREY or human.out(): return [null, ""]		# (crash)
 	if human.state == Human.CITY_CAR:
 		var car := human.city_car
 		if car and car.passenger==human:
@@ -286,6 +290,7 @@ func _offer(human: Human) -> Array:
 	if human.state == Human.HELICOPTER:
 		var craft := human.helicopter
 		if craft and craft.phase in [MuseHelicopter.Phase.PARKED,MuseHelicopter.Phase.TOUCHDOWN,MuseHelicopter.Phase.SPOOL]: return [craft,"%s  Get out · %s  Lift off" % [key,Controls.label("jump",who)]]
+		if craft and craft.phase == MuseHelicopter.Phase.FALLING: return [null, "Hold on tight!"]		# (crash)
 		return [null,"Hold %s to climb · %s to descend" % [Controls.label("jump",who),Controls.label("flop",who)]]
 	if human.state == Human.RIDE: text = "%s  Let go" % Controls.label("jump", who)
 	elif human.state == Human.DRIVE: text = "%s  Get off" % key if human.scooter.speed < 2.5 else ""
@@ -298,10 +303,23 @@ func _offer(human: Human) -> Array:
 	else:
 		var near := 99.0
 		if ship: ship.human = human		# it words its question by where one stands
-		for n: Node3D in get_tree().get_nodes_in_group("usable"): var d := n.global_position.distance_to(human.global_position); if d < near and n.can_use(human): near = d; usable = n; text = "%s  %s" % [key, n.use_text()]
+		for n in _about(human):
+			if not is_instance_valid(n): continue
+			var d: float = n.global_position.distance_to(human.global_position); if d < near and n.can_use(human): near = d; usable = n; text = "%s  %s" % [key, n.use_text()]
 		if usable == null and mirror != Vector3.ZERO and human.global_position.distance_to(mirror) < 1.7: usable = self; text = "%s  Dress up" % key
 	return [usable, text]
 var mirror := Vector3.ZERO
+
+
+## Whatever could be of use to somebody is somewhere around them. The long list of everything in the world is only gone through now and then: when there is more or less of it, when they have gone a few steps, and a few times a second anyway.
+var _round := {}
+func _about(h: Human) -> Array:
+	var q: Dictionary = _round.get(h.player, {}); var p := h.global_position; var many := get_tree().get_node_count_in_group("usable"); var now := Engine.get_process_frames()
+	if q.is_empty() or q.many != many or now >= int(q.until) or p.distance_squared_to(q.at) > 4.0:
+		var l := []
+		for n: Node3D in get_tree().get_nodes_in_group("usable"): if n.global_position.distance_squared_to(p) < (196.0 if n is Person else 10609.0): l.append(n)		# nobody can be spoken to from further away than that, and there are many of them
+		q = { "many": many, "at": p, "until": now + 8, "list": l }; _round[h.player] = q
+	return q.list
 
 
 func use(h: Human = null) -> void:

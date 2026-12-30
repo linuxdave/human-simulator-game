@@ -293,8 +293,8 @@ func _turn_over(dt: float, on: bool) -> void:
 
 
 ## Where the hands and feet want to be, in the rig's own space.
-func _limbs_loose(dt: float) -> PackedVector3Array:
-	var world := sk.global_transform; var roots := PackedVector3Array(); var ends := PackedVector3Array(); const LIMBS := [["chest", "armL", "foreL", "handL"], ["chest", "armR", "foreR", "handR"], ["hips", "legL", "shinL", "footL"], ["hips", "legR", "shinR", "footR"]]
+func _limbs_loose(dt: float, world := sk.global_transform) -> PackedVector3Array:
+	var roots := PackedVector3Array(); var ends := PackedVector3Array(); const LIMBS := [["chest", "armL", "foreL", "handL"], ["chest", "armR", "foreR", "handR"], ["hips", "legL", "shinL", "footL"], ["hips", "legR", "shinR", "footR"]]
 	if _long.is_empty(): for q: Array in LIMBS: _long.append((rest[b[q[1]]].distance_to(rest[b[q[2]]]) + rest[b[q[2]]].distance_to(rest[b[q[3]]])) * 1.04)
 	for q: Array in LIMBS: roots.append(world * _from(q[0], q[1])); ends.append(world * pose[b[q[3]]].origin)
 	if floppy.at.is_empty(): floppy.take(ends, roots, human.velocity)
@@ -314,10 +314,109 @@ func _shine(dt: float) -> void:
 	var late := 1.0 if human.world.mood and human.world.mood.lamp_power > 0.0 else 0.45; var pulse := 0.86 + 0.14 * sin(_t * 2.8); _tum_light.visible = _tum > 0.0; _tum_halo.visible = _tum > 0.0; _tum_light.light_energy = _tum * 0.13 * pulse * late; _tum_light.omni_range = 3.0 + _tum * 0.4; _tum_halo.set_instance_shader_parameter("power", minf(_tum * 0.085, 0.85) * pulse * late); _tum_halo.set_instance_shader_parameter("core", 0.16)
 
 
+# ---- thrown clear: they are drawn as their body lies (ThrownClear) ------------------------------------------------------------
+## How somebody gets up who lies on the front, seen from the place where they will stand, their head pointing ahead: when; the hips, up and ahead; how far the trunk is bent over, in degrees, how much more the chest is, and the head;
+## the left hand (out, up, ahead), the right one; the left foot, the right one; and how far these two stand on their toes. On the floor, hands to the shoulders, up on hands and knees, one foot forward, hands on the thighs. The rest is standing.
+const UP_KEYS := [
+	[0.00, 0.185, 0.00, 88.0, -3.0, -8.0, 0.42, 0.06, 0.46, -0.42, 0.06, 0.46, 0.13, 0.09, -0.72, -0.13, 0.09, -0.72, 1.2, 1.2],
+	[0.27, 0.190, -0.02, 84.0, -10.0, -18.0, 0.30, 0.05, 0.36, -0.30, 0.05, 0.36, 0.12, 0.09, -0.72, -0.12, 0.09, -0.71, 1.2, 1.2],
+	[0.47, 0.400, -0.14, 57.0, -8.0, -24.0, 0.23, 0.05, 0.33, -0.23, 0.05, 0.33, 0.11, 0.08, -0.60, -0.11, 0.09, -0.54, 1.1, 1.0],
+	[0.66, 0.450, -0.10, 42.0, 0.0, -18.0, 0.17, 0.42, 0.27, -0.24, 0.06, 0.30, 0.12, 0.085, 0.08, -0.11, 0.10, -0.40, 0.0, 0.8],
+	[0.84, 0.640, -0.05, 25.0, 4.0, -10.0, 0.17, 0.52, 0.24, -0.17, 0.50, 0.22, 0.11, 0.085, 0.03, -0.11, 0.085, -0.05, 0.0, 0.1],
+	[1.00, 0.790, 0.00, 2.0, 0.0, 0.0, 0.30, 0.58, 0.06, -0.30, 0.58, 0.06, 0.105, 0.085, 0.02, -0.105, 0.085, -0.02, 0.0, 0.0]]
+var woozy := 0.0				# for so much longer they shake their head clear
+var _was_pose: Array[Transform3D] = []	# how they sat, stood or lay when that began,
+var _was_root := Transform3D()			# and where that was
+var _bend := Vector3.ZERO				# how far the trunk hangs over: forwards, round, sideways
+var _bend_v := Vector3.ZERO
+var _nod := Vector3.ZERO				# and the head
+var _dizzy := 0.0
+
+
+## Where the figure is in the world just now.
+func seen_root() -> Transform3D:
+	var o := human.flight; if human.state != Human.OUT or not is_instance_valid(o): return _drawn if _drawn.origin.distance_to(global_position) < 0.5 + human.velocity.length() * 0.07 else global_transform		# in the last picture, that is: at twenty metres a second they are already a good step further than anybody has seen
+	return Transform3D(Basis(Vector3.UP, human.heading), human.global_position) if o.stage in [ThrownClear.RISE, ThrownClear.WAKE] else o.global_transform * Transform3D(Basis(), Vector3.DOWN * MIDDLE)
+
+
+func let_loose(_seen: bool) -> void: limp_again(); _bend = Vector3.ZERO; _bend_v = Vector3.ZERO; _nod = Vector3.ZERO; pitch = 0.0; _spin = 0.0; _pitch_v = 0.0; _low = 0.0; loose = 0.0; woozy = 0.0; gape = 0.0
+## The arms and legs begin to hang from wherever they are.
+func limp_again() -> void: _was_pose = pose.duplicate(); _was_root = Transform3D(); floppy.at.clear(); _limp_for = 0.0
+var _limp_for := 0.0
+## They begin to get up: from here on it goes from how they lie to how they stand.
+func gather() -> void: _was_pose = pose.duplicate(); _was_root = _drawn; floppy.at.clear()
+var _drawn := Transform3D()
+func found_feet() -> void: floppy.at.clear(); loose = 0.0; pitch = 0.0; _spin = 0.0; _pitch_v = 0.0; _low = 0.0; _dizzy = 0.0
+## Down on something hard: the trunk folds a little.
+func jolt(hard: float) -> void: _bend_v += Vector3(clampf(hard, 0.0, 14.0) * 0.42, randf_range(-1.0, 1.0) * hard * 0.12, randf_range(-1.0, 1.0) * hard * 0.16)
+func kick_out() -> void: if floppy.speed.size() > 3: for i in [2, 3]: floppy.speed[i] += _drawn.basis * Vector3(0.0, -0.8, 1.6) + Vector3.UP * 3.6
+
+
+## Out of a seat and onto one's feet beside it: a hop, instead of standing there from one picture to the next.
+func hop_out() -> void: _came = 0.0; _came_from = _drawn; _was_pose = pose.duplicate()
+var _came := 1.0
+var _came_from := Transform3D()
+## How far the figure one sees is from where they are said to stand already, for the camera.
+func still_to_go() -> Vector3: return position if _came < 1.0 and human.state != Human.OUT else Vector3.ZERO
+func _on_its_way(dt: float) -> void:
+	var here := human.get_global_transform_interpolated().origin; if human.state == Human.OUT or _came_from.origin.distance_to(here) > 9.0: _came = 1.0; return
+	_came = minf(_came + dt / 0.5, 1.0); var w := smoothstep(0.0, 1.0, _came); global_basis = Basis(_came_from.basis.orthonormalized().get_rotation_quaternion().slerp(global_basis.orthonormalized().get_rotation_quaternion(), w)); position = (_came_from.origin - here).lerp(position, w) + Vector3.UP * sin(PI * w) * 0.30
+	for i in pose.size(): pose[i] = _was_pose[i].interpolate_with(pose[i], w)
+
+
+func _as_thrown(dt: float, o: ThrownClear) -> void:
+	var here := human.get_global_transform_interpolated().origin; var stood := Transform3D(Basis(Vector3.UP, human.heading), here); human.under = o.under; human.slope = o.slope
+	if o.stage == ThrownClear.RISE or o.stage == ThrownClear.WAKE: _gets_up(o, stood); return
+	var root := o.get_global_transform_interpolated() * Transform3D(Basis(), Vector3.DOWN * MIDDLE); _drawn = root; global_basis = root.basis; position = root.origin - here
+	# The trunk hangs over the way it is flung round, and lies flat once it lies. While they lie there they breathe.
+	var spin := root.basis.inverse() * o.angular_velocity; var g := root.basis.inverse() * Vector3.DOWN; var lies := smoothstep(0.3, 0.9, o.sink); var breath := sin(o.age * 2.5) * 0.035 * lies
+	var to := Vector3(0.22 + clampf(spin.x * 0.05, -0.35, 0.4), clampf(-spin.y * 0.10, -0.4, 0.4), clampf(spin.z * 0.08 - g.x * 0.2, -0.4, 0.4)) * (1.0 - lies); _bend_v += ((to - _bend) * 95.0 - _bend_v * 9.0) * dt; _bend = (_bend + _bend_v * dt).clamp(Vector3.ONE * -0.7, Vector3.ONE * 0.75)
+	var over := signf(g.z) if absf(g.z) > 0.4 else 0.0; var loll := Vector3(g.z * 0.30, -_bend.y * 0.6, -g.x * 0.45).lerp(Vector3(0.10 if over > 0.0 else -0.10, 0.95 if over > 0.0 else sin(o.age * 1.1) * 0.12, -g.x * 0.3), lies); _nod = _nod.lerp(loll - _bend * 0.4, 1.0 - exp(-dt * 7.0))
+	_put("hips", rest[b.hips], Basis.from_euler(Vector3(-_bend.x * 0.40, _bend.y * 0.2, _bend.z * 0.4))); _put("spine", _from("hips", "spine"), Basis.from_euler(Vector3(_bend.x * 0.20, _bend.y * 0.5, _bend.z * 0.7))); var rc := Basis.from_euler(Vector3(_bend.x * 0.75 + breath, _bend.y, _bend.z)); _put("chest", _from("spine", "chest"), rc); _put("neck", _from("chest", "neck"), rc * Basis.from_euler(_nod * 0.4)); _put("head", _from("neck", "head"), rc * Basis.from_euler(_nod))
+	for s in 2:		# from where the last picture left them, or straight down
+		var L := "L" if s == 0 else "R"; if floppy.at.is_empty(): _put("hand" + L, _was_pose[b["hand" + L]].origin, Basis()); _put("foot" + L, _was_pose[b["foot" + L]].origin, Basis())
+	var free := _limbs_loose(dt, root); _limp_for += dt; var rh := pose[b.hips].basis
+	for s in 2:
+		var L := "L" if s == 0 else "R"; var x := 1.0 if s == 0 else -1.0
+		_limb("leg" + L, "shin" + L, _from("hips", "leg" + L), free[2 + s], rh * Vector3(x * 0.25, 0, 1)); _put("foot" + L, _end("shin" + L, "foot" + L), pose[b["shin" + L]].basis * Basis(Vector3.RIGHT, 0.45))
+		_limb("arm" + L, "fore" + L, _from("chest", "arm" + L), free[s], rc * Vector3(x * 0.35, -0.15, -1)); _put("hand" + L, _end("fore" + L, "hand" + L), pose[b["fore" + L]].basis)
+	var w := smoothstep(0.0, 0.24, _limp_for); if w < 1.0: for i in pose.size(): pose[i] = _was_pose[i].interpolate_with(pose[i], w)
+
+
+## From how they lie to how they stand. The trunk, the hands and the feet are led; the arms and legs follow, so nobody gets shorter on the way.
+func _gets_up(o: ThrownClear, stood: Transform3D) -> void:
+	var u := o.along(); var normal := pose.duplicate(); global_basis = stood.basis; position = Vector3.ZERO; _drawn = stood; var back := stood.affine_inverse() * o.drift() * _was_root
+	if o.stage == ThrownClear.WAKE:		# in the water: upright, and one begins to paddle
+		var w := smoothstep(0.0, 1.0, u); var mid := (back * Vector3(0, MIDDLE, 0)).lerp(Vector3(0, MIDDLE, 0), w); var turn := Basis(back.basis.orthonormalized().get_rotation_quaternion().slerp(Quaternion.IDENTITY, w)); var all := Transform3D(turn, mid - turn * Vector3(0, MIDDLE, 0))
+		for i in pose.size(): pose[i] = all * _was_pose[i].interpolate_with(normal[i], w)
+		return
+	if u > 0.80 and woozy <= 0.0: woozy = 1.0
+	var k := _up_key(u); var w := smoothstep(o.skip, o.skip + 0.27, u); var tilt := Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, (stood.basis.inverse() * o.slope).normalized()), 1.0 - smoothstep(0.30, 0.80, u))); var turn := Basis(Vector3.BACK, o.roll * (1.0 - smoothstep(0.02, 0.28, u))); var axis := Vector3(0, 0.185, 0)
+	var trunk := tilt * turn * Basis(Vector3.RIGHT, deg_to_rad(k[3])); var chest := trunk * Basis(Vector3.RIGHT, deg_to_rad(k[4])); var head := chest * Basis(Vector3.RIGHT, deg_to_rad(k[5]))
+	var was := func(n: String) -> Transform3D: return back * _was_pose[b[n]]
+	var mix := func(n: String, to: Basis) -> Basis: return Basis((was.call(n) as Transform3D).basis.orthonormalized().get_rotation_quaternion().slerp(to.orthonormalized().get_rotation_quaternion(), w))
+	_put("hips", ((was.call("hips") as Transform3D).origin).lerp(tilt * Vector3(0, k[1], k[2]), w), mix.call("hips", trunk)); _put("spine", _from("hips", "spine"), mix.call("spine", trunk * Basis(Vector3.RIGHT, deg_to_rad(k[4] * 0.4)))); _put("chest", _from("spine", "chest"), mix.call("chest", chest)); _put("neck", _from("chest", "neck"), mix.call("neck", chest * Basis(Vector3.RIGHT, deg_to_rad(k[5] * 0.5)))); _put("head", _from("neck", "head"), mix.call("head", head))
+	var rh := pose[b.hips].basis; var rc := pose[b.chest].basis
+	for s in 2:
+		var L := "L" if s == 0 else "R"; var x := 1.0 if s == 0 else -1.0; var led := func(n: String, i: int) -> Vector3: var p := turn * (Vector3(k[i], k[i + 1], k[i + 2]) - axis) + axis; p.y = maxf(p.y, 0.05); return ((was.call(n) as Transform3D).origin).lerp(tilt * p, w)
+		var f: Vector3 = led.call("foot" + L, 12 + 3 * s); var h: Vector3 = led.call("hand" + L, 6 + 3 * s)
+		_limb("leg" + L, "shin" + L, _from("hips", "leg" + L), f, rh * Vector3(x * 0.2, 0, 1)); var sole := Basis(Vector3.UP, x * 0.12) * Basis(Vector3.RIGHT, float(k[18 + s])); _put("foot" + L, _end("shin" + L, "foot" + L), mix.call("foot" + L, (tilt * turn * sole)))
+		_limb("arm" + L, "fore" + L, _from("chest", "arm" + L), h, rc * Vector3(x * 0.5, 0.1, -1)); _put("hand" + L, _end("fore" + L, "hand" + L), pose[b["fore" + L]].basis)
+	var last := smoothstep(0.80, 1.0, u); if last > 0.0: for i in pose.size(): pose[i] = pose[i].interpolate_with(normal[i], last)
+
+
+func _up_key(u: float) -> PackedFloat32Array:
+	var i := 0
+	while i < UP_KEYS.size() - 2 and u > UP_KEYS[i + 1][0]: i += 1
+	var a: Array = UP_KEYS[maxi(i - 1, 0)]; var p: Array = UP_KEYS[i]; var q: Array = UP_KEYS[i + 1]; var z: Array = UP_KEYS[mini(i + 2, UP_KEYS.size() - 1)]; var long: float = q[0] - p[0]; var x := clampf((u - p[0]) / long, 0.0, 1.0); var out := PackedFloat32Array(); out.resize(p.size())
+	for j in range(1, p.size()): out[j] = lerpf(p[j], q[j], smoothstep(0.0, 1.0, x)) * 0.5 + 0.5 * cubic_interpolate_in_time(p[j], q[j], a[j], z[j], x, long, a[0] - p[0], z[0] - p[0])
+	return out
+
+
 func animate(dt: float) -> void:
-	_t += dt; var on_it: Variant = human.perch(); var v := human.velocity; var flat := Vector3(v.x, 0, v.z); if human.state == Human.HELM: flat = Vector3.ZERO; if human.ship and human.ship._hop < 0.0: v = Vector3.ZERO
-	var sp := flat.length(); var on := human.is_on_floor() or human.state == Human.RIDE or human.state == Human.CITY_LIFT or human.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND, Human.SIT] or (human.state == Human.HELM and human.ship and human.ship._hop < 0.0); var st := human.state; var fwd := human.facing(); var k := 1.0 - exp(-dt * 11.0)
-	_air = lerpf(_air, 0.0 if on or st == Human.SWIM else 1.0, k); _run = lerpf(_run, smoothstep(5.2, 8.0, sp), k * 0.6); _flop = lerpf(_flop, 1.0 if st == Human.FLOP else 0.0, k); _swim = lerpf(_swim, 1.0 if st == Human.SWIM else 0.0, k); _ride = lerpf(_ride, 1.0 if st == Human.RIDE else 0.0, k)
+	_t += dt; var on_it: Variant = human.perch() if human.state != Human.HELICOPTER or not is_instance_valid(human.helicopter) else human.helicopter.chair_of(human); var v := human.velocity if human.state != Human.OUT else Vector3.ZERO; var flat := Vector3(v.x, 0, v.z); if human.state == Human.HELM: flat = Vector3.ZERO; if human.ship and human.ship._hop < 0.0: v = Vector3.ZERO
+	var sp := flat.length(); var on := human.is_on_floor() or human.state == Human.RIDE or human.state == Human.CITY_LIFT or human.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND, Human.SIT, Human.OUT] or (human.state == Human.HELM and human.ship and human.ship._hop < 0.0); var st := human.state; var fwd := human.facing(); var k := 1.0 - exp(-dt * 11.0)
+	_air = lerpf(_air, 0.0 if on or st == Human.SWIM else 1.0, k); _run = lerpf(_run, smoothstep(5.2, 8.0, sp), k * 0.6); _flop = lerpf(_flop, 1.0 if st == Human.FLOP else 0.0, k); _swim = lerpf(_swim, 1.0 if st == Human.SWIM or st == Human.OUT and human.flight and human.flight.stage == ThrownClear.WAKE else 0.0, k); _ride = lerpf(_ride, 1.0 if st == Human.RIDE else 0.0, k)
 	_drive = lerpf(_drive, 1.0 if on_it else 0.0, 1.0 - exp(-dt * 16.0)); if on_it: _flop = 0.0; _air = 0.0; _run = 0.0
 	_turn_over(dt, on); if on_it: pitch = 0.0; _low = 0.0; loose = 0.0
 	_flap = maxf(_flap - dt * 2.0, 0.0); _lick = maxf(_lick - dt * 3.5, 0.0); show_off = maxf(show_off - dt * 1.1, 0.0); var acc := (v - _last_v) / maxf(dt, 0.001); _last_v = v; acc.y = 0.0; acc = acc.limit_length(40.0)
@@ -341,7 +440,8 @@ func animate(dt: float) -> void:
 	elif not human.tongue.goal.is_empty(): aim = human.tongue._goal_point()
 	if aim != Vector3.ZERO: var d := global_basis.inverse() * (aim - human.mouth()); to = Vector2(clampf(atan2(d.x, maxf(d.z, 0.01)), -1.1, 1.1), clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -0.8, 0.6)) * (1.0 if human.tongue.busy() else 0.45)
 	elif sp < 0.3: to = Vector2(sin(_t * 0.37) * 0.45 * smoothstep(0.2, 0.6, sin(_t * 0.21)), sin(_t * 0.29) * 0.08)
-	_look = _look.lerp(to, 1.0 - exp(-dt * 9.0)); _put("head", _from("neck", "head"), Basis.from_euler(Vector3(_look.y - _flop * 0.9 - _swim * 0.8 * minf(sp / 1.5, 1.0), _look.x, sway * 0.05 + sin(_t * 0.9) * 0.02)))
+	woozy = maxf(woozy - dt, 0.0); var no := sin(_t * 23.0) * 0.52 * sin(PI * woozy) if woozy > 0.0 else 0.0
+	_look = _look.lerp(to, 1.0 - exp(-dt * 9.0)); _put("head", _from("neck", "head"), Basis.from_euler(Vector3(_look.y - _flop * 0.9 - _swim * 0.8 * minf(sp / 1.5, 1.0), _look.x + no, sway * 0.05 + sin(_t * 0.9) * 0.02)))
 	var free := _limbs_loose(dt) if loose > 0.0 else PackedVector3Array(); if loose <= 0.0 and not floppy.at.is_empty(): floppy.at.clear()
 	# legs
 	for s in 2:
@@ -367,10 +467,14 @@ func animate(dt: float) -> void:
 		if human.tongue.state == Tongue.STUCK and _ride < 0.1 and _drive < 0.1: h = h.lerp(a + Vector3(x * 0.34, 0.02 + 0.03 * sin(_t * 11.0 + s), 0.26), 0.55 * (1.0 - _air))
 		if s == 1 and human.outfit().hand != "" and _air < 0.5 and _ride < 0.1 and _flop < 0.1 and _drive < 0.1: h = h.lerp(a + Vector3(-0.16, -0.36, 0.30 + 0.06 * c * go), 0.75)
 		_limb("arm" + L, "fore" + L, a, h, Vector3(x * 0.35, -0.15 - 0.5 * _air, -1)); _put("hand" + L, _end("fore" + L, "hand" + L), pose[b["fore" + L]].basis)
+	var thrown := st == Human.OUT and is_instance_valid(human.flight); if thrown: _as_thrown(dt, human.flight)
+	if _came < 1.0: _on_its_way(dt)
+	if not thrown: _drawn = Transform3D(global_basis, human.get_global_transform_interpolated().origin + position)
 	for i in pose.size():
 		var u := up_of[i]; var loc := pose[i] if u < 0 else pose[u].affine_inverse() * pose[i]; sk.set_bone_pose_position(i, loc.origin); sk.set_bone_pose_rotation(i, loc.basis.get_rotation_quaternion())
 	_shine(dt); _blink -= dt; if _blink < -0.13: _blink = randf_range(1.6, 5.0)
-	_open = lerpf(_open, 1.0 if human.tongue.busy() or gape > 0.0 else (0.75 if _air > 0.6 and v.y < -9.0 else (0.55 if _flop > 0.5 or _ride > 0.5 else 0.0)), 1.0 - exp(-dt * 20.0)); face.set_shader_parameter("open", _open); face.set_shader_parameter("blink", 1.0 if _blink < 0.0 or st == Human.NAP else 0.0); face.set_shader_parameter("look", _look * 0.35)
+	_dizzy = move_toward(_dizzy, 1.0 if thrown and human.flight.stage in [ThrownClear.LIE, ThrownClear.FLOAT] else 0.0, dt * 5.0)
+	_open = lerpf(_open, (0.95 if human.flight.stage == ThrownClear.FLY else 0.2) if thrown else 1.0 if human.tongue.busy() or gape > 0.0 else (0.75 if _air > 0.6 and v.y < -9.0 else (0.55 if _flop > 0.5 or _ride > 0.5 else 0.0)), 1.0 - exp(-dt * 20.0)); face.set_shader_parameter("open", _open); face.set_shader_parameter("blink", 1.0 if _blink < 0.0 or st == Human.NAP else 0.0); face.set_shader_parameter("look", _look * 0.35); face.set_shader_parameter("dizzy", _dizzy)
 
 
 func _put(n: String, at: Vector3, r: Basis) -> void: pose[b[n]] = Transform3D(r, at)

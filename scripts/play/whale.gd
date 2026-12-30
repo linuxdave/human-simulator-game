@@ -87,7 +87,10 @@ func _place(dt: float) -> void:
 	if dt > 0.0: velocity = (p - was.origin) / dt; spin = wrapf(yaw - was.basis.get_euler().y, -PI, PI) / dt; _pitch = lerpf(_pitch, clampf(-velocity.y * 0.16, -0.5, 0.5), 1.0 - exp(-dt * 2.0))
 
 
+var _kept := 0.0
 func _physics_process(dt: float) -> void:
+	if Slumber.lazy(self, 220.0): _kept += dt; return
+	dt += _kept; _kept = 0.0
 	_t += dt; var riders: Array[Human] = []; for h in Human.all: if h.aboard == self or (h.tongue.body == self): riders.append(h)
 	var near := Human.near(global_position); var far := near.global_position.distance_to(global_position); var r: Array = plan.round; var pace: float = 2.6 if far < 26.0 and riders.is_empty() else 4.4; _a = fposmod(_a + pace * dt / Vector2(sin(_a) * r[0], cos(_a) * r[1]).length(), TAU)
 	var boat := main.ship != null and main.ship.state != Ship.MOORED and Vector2(main.ship.global_position.x - global_position.x, main.ship.global_position.z - global_position.z).length() < 27.0

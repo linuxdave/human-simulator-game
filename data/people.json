@@ -935,6 +935,22 @@
    "A donkey is looking at you.",
    "Is that your own nose?"
   ],
+  "hat_cactus": [
+   "Your cap needs watering. Not much. Once a year.",
+   "Do not hug me. No, really. Mind the cactus."
+  ],
+  "hat_tiny": [
+   "Your hat is still growing, is it?",
+   "I had a hat like that. I sneezed, and it was gone."
+  ],
+  "hat_lid": [
+   "Lift your hat and I shall throw something in.",
+   "The bin outside my house has been cold all day. Now I know why."
+  ],
+  "hat_bun": [
+   "Is that lunch, or are you dressed up?",
+   "Do not sit down. Somebody will order you."
+  ],
   "hat_lure": [
    "There is a lamp in front of your face. Did you know?",
    "I followed your light all the way here. Is there dinner?",

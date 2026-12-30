@@ -156,7 +156,7 @@ func _physics_process(dt: float) -> void:
 	if rate != 0.0: tilt = clampf(tilt + rate * dt, 0.0, WIDE); _pose()
 	if tilt > SLIP: _slide()
 	if tilt > 0.0 or not _feet.is_empty(): _leaps()
-	_gates(dt); _signals(dt)
+	if state != SHUT or _for < 9.0 or _down > 0.0: _gates(dt); _signals(dt)		# shut for a while: the gates stand still and the lamps are out
 
 
 ## How fast it turns to get there: gently off and gently in.
@@ -364,6 +364,7 @@ func _fly(car: MuseRoadCar, t: Trip, q: Vector3, h1: Vector3, h2: Vector3, dt: f
 	if t.up <= 0.0 and q.y <= ground + 0.02 and q.y - fell >= ground - 0.75:
 		var hard := -t.up; t.flying = false; t.side = 1.0 if q.z >= 0.0 else -1.0; car.speed = t.go.dot(car._front()); car.velocity.y = 0.0; _stand(car, t, ground - SITS, dt); car.squash = clampf(hard * 0.016, 0.0, 0.17)
 		if hard > 3.0: Fx.dust(main.world, car.global_position); _play_at("bridge_land", car.global_position, -3.0); for h in car._users(): if h.camera: h.camera.shake(clampf(hard * 0.025, 0.1, 0.4))
+		if hard > 5.0 and car.harm < 0.5: car.hurt(minf((hard - 4.0) * 0.007, 0.05), car.global_position, Vector3.UP, car.driver)		# (crash) its springs remember that
 		var far := Vector2(q.x - t.from.x, q.z - t.from.z).length(); if t.jump and q.z * t.off < 0.0 and far > 2.0: for h in car._users(): _tell_jump(h, far)
 		t.jump = false; return
 	t.high = q.y; car.nose = t.nose; car.bank = t.roll
@@ -408,7 +409,7 @@ func _signals(dt: float) -> void:
 
 
 func _process(dt: float) -> void:
-	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://assets/sounds/bridge_motor.ogg"): return
+	if _hum == null and (DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://assets/sounds/bridge_motor.ogg")): set_process(false); return
 	if _hum == null: var s := (load("res://assets/sounds/bridge_motor.ogg") as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis; s.loop = true; _hum = AudioStreamPlayer.new(); _hum.stream = s; _hum.bus = "SFX"; _hum.volume_db = -80.0; add_child(_hum)
 	var turns := absf(rate) / PACE; var far := INF; for h in Human.all: far = minf(far, h.global_position.distance_to(global_position) - 10.0)
 	var to := -80.0 if turns < 0.02 or far > 170.0 or not main.playing else -6.0 - 20.0 * log(maxf(far, 14.0) / 14.0) / log(10.0) - 12.0 * smoothstep(100.0, 170.0, far); _hum_db = move_toward(_hum_db, to, dt * (90.0 if to > _hum_db else 60.0)); _hum.volume_db = _hum_db; _hum.pitch_scale = clampf(0.72 + 0.28 * turns, 0.6, 1.25)

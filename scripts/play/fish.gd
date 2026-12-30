@@ -13,7 +13,7 @@ func lick_weight() -> float: return 0.45
 
 
 func _physics_process(dt: float) -> void:
-	super(dt); if gone: return
+	if gone: return
 	var w := get_parent().get_parent() as World; if w == null or w.terrain == null: return
 	var p := global_position; var bed := w.terrain.height_at(p.x, p.z)
 	if p.y < w.terrain.sea + 0.02 and bed < w.terrain.sea - 0.45:

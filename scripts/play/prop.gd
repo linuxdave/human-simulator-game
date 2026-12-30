@@ -40,11 +40,9 @@ func grabbed() -> void: _held = true
 func flung() -> void: _held = false
 
 
-func _physics_process(_dt: float) -> void:
-	if global_position.y < -16.0 or not global_position.is_finite(): back()
-
-
+## Below the world, or nowhere at all: then it goes back to where it came from. What lies still is not asked, and that is nearly all of it.
 func _integrate_forces(s: PhysicsDirectBodyState3D) -> void:
+	if s.transform.origin.y < -16.0 or not s.transform.origin.is_finite(): back.call_deferred(); return
 	var w := get_parent().get_parent() as World if get_parent() else null; var sea := w.surface(s.transform.origin) if w and w.terrain else -2.6; var under := sea + 0.05 - s.transform.origin.y
 	if under > 0.0: s.linear_velocity += Vector3.UP * minf(under * 3.0, 1.35) * 18.0 * s.step; s.linear_velocity *= 1.0 - 2.4 * s.step; s.angular_velocity *= 1.0 - 2.0 * s.step
 	if s.linear_velocity.length() > 32.0: s.linear_velocity = s.linear_velocity.limit_length(32.0)

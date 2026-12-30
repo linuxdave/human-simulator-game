@@ -31,7 +31,8 @@ func _keep(g: Goat) -> void: g.penned = true; g.middle_of_life = Vector3(pen.at[
 
 
 func _physics_process(dt: float) -> void:
-	if done: return
+	if done or Engine.get_physics_frames() % 4: return
+	dt *= 4.0
 	if started: time += dt
 	elif strays.any(func(g: Goat) -> bool: return g.state == Goat.HELD or g.state == Goat.FOLLOW or g.global_position.distance_to(human.global_position) < 4.0) and human.playing(): start()
 	for g: Goat in strays.duplicate():

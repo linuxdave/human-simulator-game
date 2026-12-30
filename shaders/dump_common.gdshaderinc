@@ -36,4 +36,7 @@ void fragment() {
 	c = mix(c, mud * (0.6 + 0.6 * n), grime * 0.75); float white = snow_on(there, up.y, far); c = mix(c, snow_tone(there), white);
 	ALBEDO = c * (0.55 + 0.45 * COLOR.a); NORMAL_MAP = vec3(s.a, s.g, 1.0); NORMAL_MAP_DEPTH = mix(1.0, 0.45, white); ROUGHNESS = clamp(mix(s.r * UV2.y, 0.95, max(grime * 0.8, white)), 0.06, 1.0); METALLIC = s.b * (1.0 - max(grime, white)); SPECULAR = 0.45;
 	AO = COLOR.a; AO_LIGHT_AFFECT = 0.35;
+#ifdef LAMPS		// out of a bin in the city (dump_loose.gdshader)
+	if (lights_on > 0.0) EMISSION = c * lamps(at, normalize(up + vec3(0.0, 0.2, 0.0))) * lights_on;
+#endif
 }

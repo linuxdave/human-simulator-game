@@ -91,6 +91,10 @@ var _facing := 0.0			# and for how much longer
 var _swing := 0.0			# how fast the view is turning towards it
 var _hub := Vector3.ZERO	# the middle of the roundabout they stand on,
 var _still := 0.0			# and how far the view keeps to that instead of to them
+var _more := 0.0			# how much longer than usual the arm is, for what they sit in. Whoever is thrown out of it has it drawn in and let out evenly,
+var _soft := 0.0			# for so much longer
+var _wreck: CollisionObject3D	# what they were thrown out of. It does not stop the arm: that glides past it, however it stands,
+var _past_it := INF			# and gets so far just now
 
 
 func _ready() -> void:
@@ -113,6 +117,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func snap() -> void: _focus = target.global_position + Vector3.UP * HIGH; yaw = target.heading + PI; pitch = -0.16; _arm = FAR; _over = 0.0; _idle = 9.0; _round = 0.0; _yaw = yaw; _turn = 0.0; _veer = 0.0; _far.clear(); _close = INF; _shops = 0.0; _low = 0.0; _stood = INF; _sill = 0.0; _crest = 0.0; _rest = 0.0; _in = 0.0; _out = 0.0; _still = 0.0; _between = 0.0; _brushed = 0.0; _veiled = 0.0
 ## Somebody is hurled away from one moment to the next, but the view sets off evenly behind them. Otherwise a quarter of the picture is a different one three times in a row.
 func gently() -> void: _pace = 0.0
+## Into a seat or out of one: neither the place nor the distance jumps.
+func softly() -> void: _pace = 0.0; _soft = 2.5
 func shake(k: float) -> void: _shake = minf(_shake + k, 1.0) if Save.state.settings.shake else 0.0
 ## At once, instead of travelling there from wherever it was.
 func cut() -> void: _blend = 1.0
@@ -139,30 +145,36 @@ func _process(dt: float) -> void:
 	if dizzy: _hub = goes.global_position
 	_still = move_toward(_still, 1.0 if dizzy else 0.0, dt * 1.5)
 	if target.state in [Human.DRIVE, Human.HELM, Human.MOUNT, Human.BEHIND, Human.CITY_CAR] and shot.is_empty() and _idle > 0.45 and flat.length() > 1.5: var off := wrapf(target.heading + PI - yaw, -PI, PI); yaw += clampf(off, -1.3, 1.3) * smoothstep(0.45, 1.2, _idle) * minf(flat.length() / 8.0, 1.0) * 2.1 * dt; pitch = lerpf(pitch, -0.17 + clampf(v.y, -8.0, 4.0) * 0.010, 1.2 * dt)
+	elif target.state == Human.OUT: if _idle > 0.5 and shot.is_empty(): pitch = lerpf(pitch, -0.32, 1.0 - exp(-dt * 1.4))		# thrown clear: it does not turn with every bounce, but looks down at them a little
 	elif _idle > 0.9 and flat.length() > 1.2 and shot.is_empty() and target.state != Human.RIDE: yaw += _follow(yaw, v) * dt; pitch = lerpf(pitch, -0.20 - clampf(v.y, -9.0, 4.0) * -0.012, 0.6 * dt)
 	elif target.state == Human.RIDE and _idle > 0.5: var off := wrapf(atan2(-v.x, -v.z) - yaw, -PI, PI); yaw += off * minf(3.0 * dt, 1.0); pitch = lerpf(pitch, -0.10, 2.0 * dt)
 	var head := t + Vector3.UP * (HIGH if target.mount == null and target.state != Human.BEHIND else HIGH - 0.78 + maxf(target.perch().seat().y, 0.78)); var want := head + Vector3(v.x, 0, v.z) * 0.07; if target.state == Human.HELM and target.ship: want = target.ship.focus(); if target.tongue.state == Tongue.STUCK: want += (target.tongue.tip - want).limit_length(5.0) * 0.16
 	if _still > 0.0: var hub := smoothstep(0.0, 1.0, _still); want.x = lerpf(want.x, _hub.x, hub); want.z = lerpf(want.z, _hub.z, hub)
+	if target.state == Human.OUT and target.flight: want.y -= (HIGH - 0.60) * smoothstep(0.0, 1.0, target.flight.sink); head.y = want.y
 	var down := _awnings(head, v, dt); want.y -= down; head.y -= down; _head = head
 	if target.state == Human.HELICOPTER and target.helicopter: want = target.helicopter.global_position + Vector3.UP*2.0
 	if target.state == Human.CITY_CAR and target.city_car: want = target.city_car.global_position + Vector3.UP*1.4
+	want += target.rig.still_to_go()		# whoever has just hopped out of a seat is looked at where one sees them, not where they are going to stand
 	if target.city_lift: _focus.y += t.y - _was		# up and down with the lift, not after it
 	_was = t.y
 	var from := _focus; var fast := 1.0 - exp(-dt * 16.0); _focus.x = lerpf(_focus.x, want.x, fast); _focus.z = lerpf(_focus.z, want.z, fast); _focus.y = lerpf(_focus.y, want.y, 1.0 - exp(-dt * (8.0 if target.is_on_floor() else 11.0)))
 	var gentle := _pace < INF
 	if gentle:
-		_pace += 60.0 * dt
+		_pace = move_toward(maxf(_pace, 0.0), v.length() + 15.0, 60.0 * dt)		# and never very much faster than whoever it follows, however far they were hurled. If they stop dead somewhere, it does not
 		if from.distance_to(_focus) > _pace * dt: _focus = from.move_toward(_focus, _pace * dt)
 		else: _pace = INF		# it has caught up
 	if _focus.distance_to(want) > (9.0 if target.state != Human.HELM and not gentle else 40.0): _focus = want
-	var tilt := maxf(pitch, lerpf(pitch, FLAT, _low)); var b := Basis.from_euler(Vector3(tilt, yaw, 0)); var len := FAR * zoom * (1.0 + clampf(-pitch - 0.3, 0.0, 0.8) * 0.25 + (0.35 if target.state == Human.RIDE else 0.16 + flat.length() * 0.012 if target.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND] else 4.6 if target.state == Human.HELM else 2.6 if target.state == Human.HELICOPTER else 0.68 if target.state == Human.CITY_CAR else 0.0)); len = minf(len, lerpf(len, CLOSE, _low)); var dir := b * Vector3(0.10, 0.0, 1.0).normalized(); tilt = maxf(lerpf(tilt, pitch, 0.4), tilt - 0.3); b = Basis.from_euler(Vector3(tilt, yaw, 0))
+	var tilt := maxf(pitch, lerpf(pitch, FLAT, _low)); var b := Basis.from_euler(Vector3(tilt, yaw, 0)); var more := 0.35 if target.state == Human.RIDE else 0.16 + flat.length() * 0.012 if target.state in [Human.DRIVE, Human.MOUNT, Human.BEHIND] else 4.6 if target.state == Human.HELM else 2.6 if target.state == Human.HELICOPTER else 0.68 if target.state == Human.CITY_CAR else 0.0
+	if target.state == Human.OUT and target.flight: more = 0.42 if target.flight.stage == ThrownClear.FLY and target.flight.sink < 0.6 else -0.20 if target.flight.stage in [ThrownClear.FLY, ThrownClear.LIE, ThrownClear.FLOAT] else 0.0; _soft = 2.5
+	if _soft > 0.0: _soft -= dt; more = lerpf(_more, more, 1.0 - exp(-dt * 2.0 * smoothstep(0.0, 0.8, target.flight.age if target.state == Human.OUT and target.flight else 2.5 - _soft)))		# it sets out gently
+	_more = more; var len := FAR * zoom * (1.0 + clampf(-pitch - 0.3, 0.0, 0.8) * 0.25 + more); len = minf(len, lerpf(len, CLOSE, _low)); var dir := b * Vector3(0.10, 0.0, 1.0).normalized(); tilt = maxf(lerpf(tilt, pitch, 0.4), tilt - 0.3); b = Basis.from_euler(Vector3(tilt, yaw, 0))
 	# Whatever is in the way stops the arm. A lift, whose bars and panes one can see through, only does so gently.
-	var lift := MuseElevator.beside(t, len + 2.0) if target.state in [Human.WALK, Human.FLOP, Human.CITY_LIFT] else null; var in_there := lift != null and maxf(absf(t.x - lift._ground.x), absf(t.z - lift._ground.z)) < 1.95; var own := lift == null and target.state in [Human.WALK, Human.FLOP, Human.SWIM, Human.HOP, Human.DRIVE, Human.MOUNT]
+	var lift := MuseElevator.beside(t, len + 2.0) if target.state in [Human.WALK, Human.FLOP, Human.CITY_LIFT] else null; var in_there := lift != null and maxf(absf(t.x - lift._ground.x), absf(t.z - lift._ground.z)) < 1.95; var own := lift == null and target.state in [Human.WALK, Human.FLOP, Human.SWIM, Human.HOP, Human.DRIVE, Human.MOUNT, Human.OUT]
 	if own and _focus.distance_to(head) > 0.02: var lead := _focus - head; var can := _free(head, lead, null, 0.0, 0.0); if can < lead.length() - 0.001: _focus = head + lead.normalized() * maxf(can - 0.03, 0.0)		# it looks a little ahead, but not into the wall somebody runs into: from in there the arm would go right through it
 	var got := _free(_focus, dir * len, lift, 0.0, 0.0); var bare := _past(_focus, dir * len, got); _between = _between + dt if bare > got else 0.0
-	if bare > _arm - 0.05: _brushed = 0.0
+	if bare > minf(_arm, len) - 0.05: _brushed = 0.0		# nothing is in the way of an arm that only gets shorter by itself
 	elif _brushes(dir, dt): _brushed += dt; bare = _arm
-	var nearest := 0.05 if not in_there and target.state in [Human.WALK, Human.FLOP, Human.SWIM, Human.HOP] else 0.7		# whoever is on foot thins out so close to the lens, so there is no need to go into the wall behind them for a look at them
+	var nearest := 0.05 if not in_there and target.state in [Human.WALK, Human.FLOP, Human.SWIM, Human.HOP, Human.OUT] else 0.7		# whoever is on foot thins out so close to the lens, so there is no need to go into the wall behind them for a look at them
 	var free := maxf(bare - 0.03 if bare < 0.33 else bare, nearest); var room := lift.arm(target, _focus, dir, free, _arm, func(through: bool, way: float) -> float: return _free(_focus, dir * len, lift if through else null, way, nearest)) if lift else free
 	# With the back against a rock or a wall there is no room at all. Then it goes up over the head and looks down in front of the feet: from inside a rock one sees nothing but rock.
 	# Under a low roof it stays where it is: that close above the head one would see nothing but the head.
@@ -173,6 +185,7 @@ func _process(dt: float) -> void:
 	var cut := _arm - free > 0.3 and bare < _had - 0.3; _had = bare; _arm = minf(_arm, free); _turn = lerpf(_turn, clampf(wrapf(yaw - _yaw, -PI, PI) / maxf(dt, 0.001), -2.5, 2.5), 1.0 - exp(-dt * 20.0)); _yaw = yaw
 	var to := target.wish; var by := _steer.signed_angle_to(to, Vector3.UP) if _steer.length() > 0.3 and to.length() > 0.3 else 0.0; _veer = lerpf(_veer, clampf(by / maxf(dt, 0.001), -2.5, 2.5) if absf(by) < 0.2 else 0.0, 1.0 - exp(-dt * 20.0)); _steer = to
 	var veil := _veil(dir * len, dt); free = minf(free, veil); room = minf(room, veil)
+	if _wreck: var glide := _beside_wreck(dir * len, dt); free = minf(free, glide); room = minf(room, glide)
 	var short := _arm
 	if in_there: _arm = lerpf(_arm, room, 1.0 - exp(-dt * (5.0 if room > _arm else 4.0))); _far.clear(); _eyes.clear(); _close = INF		# in there, or beside it, the arm goes its own way
 	else: _look_ahead(dir * len, v, room, free, bare, 0.05 if above else nearest, lift, dt)
@@ -203,7 +216,7 @@ func _look_ahead(move: Vector3, v: Vector3, room: float, free: float, bare: floa
 	while _next < dt * 0.5:
 		_next += PART; if _far.size(): _far.pop_front()
 		if _lids.size(): _lids.pop_front()
-	var jumping := target.state in [Human.WALK, Human.FLOP] and not target.is_on_floor(); _walks(v); _eyes.clear(); _sides.clear()
+	var jumping := target.state in [Human.WALK, Human.FLOP, Human.OUT] and not target.is_on_floor(); _walks(v); _eyes.clear(); _sides.clear()
 	_close = INF; var plan := minf(room, free); var arm := minf(_arm, free); if room < arm: arm = lerpf(arm, room, 1.0 - exp(-dt * 4.0))		# whatever nobody saw coming, like a car that drives past, takes the arm away at once
 	var clear := bare
 	for k in PARTS:
@@ -395,7 +408,19 @@ func _at(p: Vector3) -> void: _ask.shape = _probe; _ask.transform = Transform3D(
 func _ours() -> void:
 	_own = [target.get_rid()]; if target.state == Human.HELM and target.ship: _own.append(target.ship.get_rid())
 	if target.city_car: _own.append(target.city_car.get_rid())
+	if target.state == Human.OUT and target.flight and is_instance_valid(target.flight.out_of) and _wreck != target.flight.out_of: _wreck = target.flight.out_of; _past_it = INF
+	if _wreck and not is_instance_valid(_wreck): _wreck = null
+	if _wreck: _own.append(_wreck.get_rid())
 	_but = _own + DressCells.slims(target.global_position, 12.0)
+
+
+## How far the arm may reach, for what they were thrown out of. It stood round the view a moment ago, so it cannot stop the arm all at once, as a wall does: if it is in between, the view comes past it at a run. Once it is not, it is a car like any other.
+func _beside_wreck(move: Vector3, dt: float) -> float:
+	var box := (AABB(Vector3(-1.15, 0.0, -2.6), Vector3(2.3, 1.75, 5.2)) if _wreck is MuseRoadCar else AABB(Vector3(-1.5, 0.0, -3.9), Vector3(3.0, 3.1, 7.8))).grow(0.25); var there := _wreck.global_transform.affine_inverse(); var from := there * _focus; var within := box.has_point(from)
+	var hit: Variant = null if within else box.intersects_segment(from, there * (_focus + move))
+	if hit == null: _past_it = INF; if target.state != Human.OUT and not within: _wreck = null
+	if hit == null: return INF
+	_past_it = move_toward(minf(_past_it, maxf(_arm, 0.5)), maxf(from.distance_to(hit) - 0.1, 0.5), dt * 7.0); return _past_it
 
 
 ## Whether it is only a tree or a post that stops the arm there. Those have no inside that one could see, and further up a tree has boughs.

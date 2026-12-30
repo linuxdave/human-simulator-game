@@ -21,10 +21,11 @@ func found() -> int: return Save.state.letters.size()
 
 
 func _physics_process(_dt: float) -> void:
-	var t := deep.world.terrain.clock; var slow := Engine.get_physics_frames() % 6 == 0
+	var t := deep.world.terrain.clock; var slow := Engine.get_physics_frames() % 6 == 0; var shine := Engine.get_physics_frames() % 3 == 0
 	for i: int in bottles.keys():
-		var p: Prop = bottles[i]; var off := p.home.origin - p.global_position; off.y = 0.0; if off.length() > 5.0 and not p._held: p.sleeping = false; p.apply_central_force(off.normalized() * 6.0 * p.mass)		# it drifts, but not away
-		(p.get_node("Glint") as MeshInstance3D).set_instance_shader_parameter("power", 0.28 * pow(maxf(sin(t * 1.7 + i * 2.1), 0.0), 6.0))
+		var p: Prop = bottles[i]; if not p.can_process(): continue		# out there, where nobody is: it sleeps (Slumber)
+		var off := p.home.origin - p.global_position; off.y = 0.0; if off.length() > 5.0 and not p._held: p.sleeping = false; p.apply_central_force(off.normalized() * 6.0 * p.mass)		# it drifts, but not away
+		if shine: (p.get_node("Glint") as MeshInstance3D).set_instance_shader_parameter("power", 0.28 * pow(maxf(sin(t * 1.7 + i * 2.1), 0.0), 6.0))
 		if slow: for h in Human.all: if h.playing() and h.state != Human.PREY: var far := h.global_position.distance_to(p.global_position); if far < 1.5 or (far < 3.6 and h.tongue.holding() == p): read(i, h); break
 
 

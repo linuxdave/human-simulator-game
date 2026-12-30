@@ -12,7 +12,7 @@ Authentic in-engine imagery: v0.24.0 city photographs and v0.22.0 moving gamepla
 
 ## Play the public edition
 
-**Windows x64 · Version 0.25.0 · Early playable preview · Godot 4.8**
+**Windows x64 · Version 0.26.0 · Early playable preview · Godot 4.8**
 
 [Download the Windows installer](https://github.com/linuxdave/human-simulator-game/releases/latest/download/Human-Simulator-Setup.exe)
 
@@ -24,7 +24,20 @@ Authentic in-engine imagery: v0.24.0 city photographs and v0.22.0 moving gamepla
 
 Windows 10/11 64-bit and a GPU supporting Godot Forward+ (Vulkan/D3D12) are required. A dedicated gaming GPU is recommended. No service account or internet connection is required to play after installation. Use Settings to choose graphics quality. This is an unsigned community preview; verify it came from the official release and compare the supplied SHA-256 before running it.
 
-## New in v0.25.0: The Unplace
+## New in v0.26.0: Friends, shops and spectacular crashes
+
+Meet Otto and friends as six detailed shopkeepers in New Nibbling. Each has a personal storefront, a special activity and a stamp to collect: sour candy, hats, bin bowling, haircuts, deliveries and robot repair. Look for their custom billboards on the way into the city.
+
+Now the streets react to your driving: bins spill rubbish, café furniture tumbles, hydrants spray and cars accumulate dents, steam and smoke. A wreck throws its occupants clear for a brief comic knockout before they get back up. The three new helicopters can also crash and eject their riders. Hidden simulation work now sleeps when neither player is nearby, without lowering render quality.
+
+| Meet the shopkeepers | Drive a little too enthusiastically |
+|---|---|
+| ![V26 friends in New Nibbling shops](docs/media/v26-friends-shops.jpg) | ![V26 crash and recovery sequence](docs/media/v26-crash-sequence.jpg) |
+| ![V26 storefronts in daylight and at night](docs/media/v26-shops-day-night.jpg) | ![V26 destructible market clutter](docs/media/v26-market-chaos.jpg) |
+
+*Actual in-engine V26 gameplay and preview renders. The original RTX 3090 family-build benchmark at 3440×1440 High measured 54 → 75 FPS in the city drive and 33 → 47 FPS in local split-screen. Hardware and settings vary; the repaired release's startup shader preparation was separately tested for first-use stalls.*
+
+## Previously in v0.25.0: The Unplace
 
 Something very strange is hiding in the woods. Find a door into an entirely separate, surreal world of towering inhabitants, bizarre jobs, original analog-synth music, and things that seem to belong in a lost television program. The path is yours to discover.
 
@@ -88,7 +101,7 @@ Original soundtrack **Sun Silence of the Spin Trail**, by **David & Otto**, incl
 
 **Visual safety notice:** This preview includes bright effects and camera movement. V24's original abrupt camera cuts were repaired and targeted covered RTX tests passed. Some passing contrast, a brief object pop, and rare camera jumps remain possible; the flume may produce rapid transitions on Ultra. This is not exhaustive photosensitivity testing. Slow look speed is recommended; Tidecrown remains disabled. Avoid flashing imagery if sensitive to it.
 
-This is a growing playable prototype, not a finished commercial release. The matching V25 family runtime passed targeted High-quality RTX 3090 tests, including both worlds and the drawbridge; the separate public installer was audited offline. There is a small reference-release warning at shutdown. Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
+This is a growing playable prototype, not a finished commercial release. The matching V26 family runtime passed targeted RTX 3090 tests for crashes, ejection, shops, save migration, and waking distant simulation for both players. The public installer uses the established offline packaging and excludes the private updater. The family runtime and public installer are not separately benchmarked; graphics quality and gameplay are retained. There is a small reference-release warning at shutdown. Ultra and other graphics configurations have not been exhaustively tested. It has been exercised by native automated gameplay regressions, but not every Windows graphics card, controller combination, or collision edge case has been tested. Performance depends on hardware and graphics settings; no particular frame rate is promised. Multiplayer is local split-screen, not networked multiplayer.
 
 ## Controls
 

@@ -1,3 +1,16 @@
+# 0.26.0 — Otto's friends, and things that fall over
+
+- **Otto and his friends have moved to New Nibbling.** Otto, Ciaran, Dax, Roland, Billy's Turtle and OTTO-BOT, the six from *The Binding of Otto*, look here the way they look there: ringlets, blue glasses, cactus cap, green drop and all. Each of them keeps a shop, waves when you come in, and has something to say. The map shows their faces.
+- **Six shops, six things to do.** Take the sour test at STICKY FINGERS. Find out what is in the hat at OVER YOUR HEAD. Play bin bowling with a car for GAME ON. Get a haircut at THE BALD TRUTH, two of you at a time. Carry five warm loaves to five friends for THE ROOFTOP BAKERY. And at THE OFF SWITCH, dented cars are mended and robots dance. Whoever has been with all six gets the Cactus Cap, and a gummy cactus for the lawn at home. Each player collects their own stamps.
+- **New boards** beside the road to the city and up on its roofs. They are all about the shops of the six now. Only one has stayed: the creator is always watching. Road signs are as they were.
+- **Things fall over.** Bins, café tables, chairs, crates, cones, benches, market stalls, letter boxes, even a piano: two hundred kinds of things. Drive into them and they fly, roll and clatter, and bins spill what is in them, now and then a cat. Hydrants spout. People hop aside in time and tell you what they think. When nobody looks any more, the street is tidy again.
+- **Cars show what you did to them.** Walls, trees and other cars leave dents and scratches right where you hit. First there is steam, then smoke. In the end the car whistles like a kettle, and there is still time to get out before it goes up in a round orange cloud. Only a real crash counts: leaning against a wall does nothing. A little later a car as good as new stands at its place again, and no job is lost.
+- **Thrown clear.** Whoever is still in it then flies out, tumbles, lies there for a moment with stars round their head, and gets up by themselves, right where they are. The same goes for a helicopter that comes down too hard. It works for two players, for passengers, and into the water.
+- **New helicopters**, three of them, with sleepy headlights and a bite out of the tail: THE WHISK, GULL ENOUGH and MAYBE. They touch down properly, and they can hit a wall now.
+- **Faster, with the same picture.** People, animals, cars and machines that nobody can see now rest, and wake up where they were. Every texture, model, light and picture setting is as it was.
+- **Your game from 0.25.0 comes along**, and the old file stays as it is.
+- Tidecrown, the giant whale, is still asleep. Windows x64 only.
+
 # 0.25.0 — The drive to New Nibbling, and a door
 
 - **The drive to New Nibbling is not dull any more.** Big billboards stand beside the bridge, with posters on them that have seen some weather, and with lamps at night. They advertise shops that are really there, and a holiday in a place called the Unplace. And on one of them the creator is watching. Always.

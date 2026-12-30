@@ -12,6 +12,9 @@ var driver: Human
 var passenger: Human
 var visual: MuseCars.Look
 var make := MuseCars.SALOON
+var trade := -1				# whose van it is
+var harm := 0.0				# 0 as new, 1 bursts (hurt, mend)
+var wounds: MuseCarHarm		# only what has been driven into something has any
 var speed := 0.0
 var home := Transform3D()
 var lane: MuseTraffic.Lane		# the way it goes round when nobody drives it, and who else goes there
@@ -22,7 +25,17 @@ var place := -1				# which space at the kerb it was taken from (MuseKerb)
 var aside := 2.65				# and how far to the left of that its lane runs
 var traffic: MuseTraffic
 var ahead := INF				# from its middle to the middle of the next one in its lane
-var far := false				# nobody is near: it only glides along its lane, now and then (MuseTraffic)
+## Nobody is near: it only glides along its lane (MuseTraffic). It moves with every picture and not from tick to tick, wheels and doors are part of its body, and where nobody could even touch it, it is out of the physics as well (bare). As soon as somebody comes near it is all there again, whoever says so.
+var far := false:
+	set(on):
+		if on==far:return
+		far=on;if visual:visual.plain(on)
+		physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF if on else Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+		if not on:bare=false;if is_inside_tree():reset_physics_interpolation()
+var bare := false:
+	set(on):
+		if on==bare:return
+		bare=on;if is_inside_tree():PhysicsServer3D.body_set_space(get_rid(),RID() if on else get_world_3d().space)
 var ai := false:
 	set(on):
 		if ai!=on and lane:lane.changed=true
@@ -52,6 +65,8 @@ var nose := 0.0				# on the leaves of the bridge (Drawbridge): how far its front
 var bank := 0.0				# and its right side
 var squash := 0.0				# just landed
 var _strayed := false			# a leaf of the bridge has carried it off its lane
+var _sting := 0				# until then no further blow counts (physics ticks)
+var _rub := 0				# and until then nothing more is heard of what it scrapes along
 
 ## kind: make, paint, roof, trade (MuseCars.pick)
 func setup(at: Vector3,yaw: float,kind: Array,l: MuseTraffic.Lane=null,s:=0.0) -> void:
@@ -59,7 +74,7 @@ func setup(at: Vector3,yaw: float,kind: Array,l: MuseTraffic.Lane=null,s:=0.0) -
 	position=at;rotation.y=yaw
 	collision_layer=1|4; collision_mask=1|2|4|16
 	floor_snap_length=0.35
-	make=kind[0]
+	make=kind[0];trade=kind[3]
 	for q:Array in MuseCars.boxes(make):
 		var shape:=BoxShape3D.new();shape.size=q[1]
 		var box:=CollisionShape3D.new();box.position=q[0];box.shape=shape;add_child(box)
@@ -87,6 +102,7 @@ func _door_pos(h: Human) -> Vector3:
 	return global_transform*Vector3(side*1.55,0.10,0.18)
 func can_use(h: Human) -> bool:
 	if not is_instance_valid(h) or _cool>0.0:return false
+	if harm>=1.0:return (h==driver or h==passenger) and wounds!=null and wounds.stage==MuseCarHarm.DOOMED and absf(speed)<3.0 and not _entry.has(h)		# it whistles: out, and nobody in
 	if h==driver or h==passenger:return absf(speed)<1.5 and not _entry.has(h)
 	if h.state!=Human.WALK or absf(speed)>1.7 or not h.is_on_floor():return false
 	if driver!=null and passenger!=null:return false
@@ -115,7 +131,7 @@ func _seat_for(h: Human)->int:
 	var side:int=-1 if driver==null else 1
 	if driver==null:driver=h
 	else:passenger=h
-	set_physics_process(true);_who(100.0+h.player);_parked=place>=0 and global_position.distance_to(home.origin)<0.6;_out=0.0
+	set_physics_process(true);MuseCarSkin.want(make,trade);MuseCarSkin.want_all();_who(100.0+h.player);_parked=place>=0 and global_position.distance_to(home.origin)<0.6;_out=0.0
 	h.tongue.stow();h.city_car=self;h.state=Human.CITY_CAR;h.collision_layer=0;h.collision_mask=0;h.aboard=null
 	return side
 
@@ -195,6 +211,7 @@ func _physics_process(dt: float) -> void:
 		if _pedal_up>0.0:
 			_pedal_up=0.0 if absf(input.y)<0.2 else _pedal_up-dt
 			input=Vector2.ZERO
+		if wounds:input=wounds.drives(input,dt)
 		var gas:float=-input.y
 		var target:=gas*TOP if gas>=0 else gas*REVERSE
 		var brake:=driver.held("flop") or driver.held("jump")
@@ -217,6 +234,9 @@ func _physics_process(dt: float) -> void:
 		if _swam(dt):return
 	elif ai:
 		_ai_tick(dt)
+	elif wounds and wounds.stage==MuseCarHarm.WRECK:		# black, without glass, and one can push it
+		wounds.lie(dt)
+		if _swam(dt):return
 	else:
 		speed=move_toward(speed,0.0,dt*17.0)
 		if Drawbridge.now and Drawbridge.now.ride(self,dt):		# down again, back to the road
@@ -232,7 +252,8 @@ func _physics_process(dt: float) -> void:
 			_idle+=dt;var off:=global_position.distance_to(home.origin)
 			if _idle>HELD_UP and (lane or off>8.0 or (place>=0 and off>0.05)):_tidy_up()
 			elif _idle>3.0 and off<0.05 and _at_rest and _entry.is_empty() and not lane:		# at home: nothing more to do until somebody gets in
-				if place>=0:traffic.kerb.back(self)
+				if wounds:set_physics_process(false)		# (it will be mended when nobody looks)
+				elif place>=0:traffic.kerb.back(self)
 				else:set_physics_process(false)
 	if driver:_carry(driver,-1,dt)
 	if passenger:_carry(passenger,1,dt)
@@ -265,6 +286,7 @@ func _come_out(gas: float,turn: float,dt: float)->void:
 func _light(on: bool)->void:
 	if on and _beam==null:
 		_beam=SpotLight3D.new();_beam.position=Vector3(0,0.78,-2.0);_beam.rotation.x=-0.10;_beam.spot_range=30.0;_beam.spot_angle=34.0;_beam.spot_attenuation=0.8;_beam.light_energy=5.0;_beam.light_color=Color(1.0,0.90,0.72);_beam.shadow_enabled=false;_beam.light_volumetric_fog_energy=0.3;add_child(_beam)
+		if wounds:wounds.shine(_beam)
 	if _beam and _beam.visible!=on:_beam.visible=on
 
 ## Up a kerb, on to a lot or a road from the quay: a box with four painted wheels would stand still in front of two centimetres.
@@ -284,24 +306,69 @@ func _step_kerb(move: Vector3)->void:
 
 ## Loose things fly, people tumble, and the car goes on: only walls and other cars stop it. Nobody is ever hurt.
 func _shove(before: Vector3,stuck: bool,dt: float)->void:
-	var lost:=-1.0;var fast:=before.length();_against=_against+1 if stuck else 0
+	var lost:=-1.0;var fast:=before.length();_against=_against+1 if stuck else 0;var worst:=4.5;var hard:KinematicCollision3D
 	for i in get_slide_collision_count():
 		var hit:=get_slide_collision(i);var o:=hit.get_collider();var into:=before.dot(-hit.get_normal())
 		if into<0.02 or hit.get_normal().y>0.6 or not is_instance_valid(o):continue
 		if o is Beast and o.rider and into>3.0:_tumble(o.rider,before,into);lost=maxf(lost,0.4)
+		elif o.has_method("hit_by"):lost=maxf(lost,o.hit_by(self,before,hit.get_position(),hit.get_normal()))		# it knows best itself what the car loses by it
+		elif o is MuseRoadCar and o.wounds and o.wounds.stage==MuseCarHarm.WRECK:
+			if into>0.5:o.wounds.pushed(before*0.75);lost=maxf(lost,clampf(0.55-into*0.01,0.3,0.55))
 		elif o is RigidBody3D and not o.freeze:
 			var go:Vector3=before*1.12-o.linear_velocity;go.y=clampf(fast*0.16,0.0,2.6)
 			o.apply_central_impulse(go*o.mass*clampf(900.0/(900.0+o.mass),0.2,1.0))
 			if fast>3.0:o.apply_torque_impulse(global_basis.x*(-0.3*o.mass))
 			lost=maxf(lost,o.mass/(o.mass+900.0)*clampf(Vector2(go.x,go.z).length()/maxf(fast,0.1),0.0,1.0))		# what already flies along in front of it costs it hardly anything any more: a scooter that touched the bonnet for a third of a second stopped it dead
+		elif o is Person and FriendRoster.safe(o):continue		# one of Otto's friends: the car stops at them, or goes past, and nothing happens to anybody
+		elif o is ThrownClear and (o.freeze or into>4.0):o.again(before*0.6+Vector3.UP*3.4,0.7);lost=maxf(lost,0.1)		# somebody who lies there, or is just getting up
 		elif o is Person and into>2.5:o.bowl(before);lost=maxf(lost,0.3)
 		elif o is Human and not o.giant_locked:
 			if into>3.0:_tumble(o,before,into);lost=maxf(lost,0.45)
 			else:o.move_and_collide(Vector3(before.x,0.0,before.z)*dt*1.05);lost=maxf(lost,0.0)		# no faster than a nudge: pushed along
-		elif into>6.0:_jolt(0.3);Fx.dust(get_parent(),hit.get_position())
-	if lost<0.0 or _against>10:return		# wedged against something that cannot get away
+		elif into>worst:worst=into;hard=hit
+		elif fast>5.0 and into>0.25 and Engine.get_physics_frames()>=_rub:_rub=Engine.get_physics_frames()+110;Sfx.play("car_scrape",hit.get_position(),clampf(fast-19.0,-14.0,-6.0),randf_range(0.9,1.1));MuseBurst.sparks(get_parent(),hit.get_position(),hit.get_normal()-before.normalized()*0.6)		# along a wall
+	if hard==null and _against==4 and fast>worst:		# something loose is jammed between it and a wall
+		for i in get_slide_collision_count():var hit:=get_slide_collision(i);var into:=before.dot(-hit.get_normal());if into>worst and hit.get_normal().y<0.6:worst=into;hard=hit
+	if hard and Engine.get_physics_frames()>=_sting:_blow(hard,before,worst)
+	if lost<0.0 or _against>10 or hard:return		# wedged against something that cannot get away
 	velocity.x=before.x*(1.0-lost);velocity.z=before.z*(1.0-lost)
 	if fast>4.0 and lost>0.0:_jolt(0.1+lost*0.4)
+
+## Into something that does not give way: that costs the car some of its beauty, and the other one, too. How much depends on how fast it was; whoever only touches something has not hit it. It springs back a little.
+func _blow(hit: KinematicCollision3D,before: Vector3,into: float)->void:
+	var n:=hit.get_normal();var at:=hit.get_position();var o:=hit.get_collider();var much:=0.27*pow(clampf((into-3.5)/10.5,0.0,1.2),1.35);_sting=Engine.get_physics_frames()+48;var across:=_across(n,at);at=across.origin
+	var other:=o as MuseRoadCar
+	if other==null and traffic and o is Node and o.get_parent()==traffic.kerb:other=traffic.kerb.struck(o as StaticBody3D,hit.get_collider_shape_index())
+	if other:other._sting=_sting;other.hurt(much*0.8,at,-n,driver);much*=0.9
+	hurt(much,at,n,driver,across.basis.x.x);velocity.x+=n.x*minf(into*0.17,2.4);velocity.z+=n.z*minf(into*0.17,2.4);var along:=global_basis.inverse()*n;nose=-along.z*clampf(into*0.006,0.0,0.085);bank=along.x*clampf(into*0.005,0.0,0.07);squash=maxf(squash,clampf(into*0.004,0.0,0.05))
+	Sfx.play("crash_big" if into>11.0 else "crash_mid" if into>7.5 else "crash_soft",at,clampf(-9.0+into*0.6,-8.0,1.0),randf_range(0.92,1.08));_jolt(clampf(into*0.05,0.15,0.65));Fx.dust(get_parent(),at)
+	if into>8.0 or harm>0.4:MuseBurst.sparks(get_parent(),at,n)
+	if other==null:MuseBurst.rattle(get_parent(),at-n*0.4,into)
+
+## Where on its front or its back it was hit, and over how much of it: by a wall all across, by a post only there. [where, the width in basis.x.x]
+func _across(n: Vector3,at: Vector3)->Transform3D:
+	var l:=global_basis.inverse()*n;var p:=global_transform.affine_inverse()*at;var wide:=0.42
+	if absf(l.z)>0.6:
+		var way:=-signf(l.z);var end:float=absf(float(MuseCars.BODY[MuseCars.like(make)][0 if way<0.0 else -1][0]))-0.3;var space:=get_world_3d().direct_space_state;var found:PackedVector2Array=[];var near:=INF
+		for x:float in [-0.82,-0.55,-0.28,0.0,0.28,0.55,0.82]:
+			var from:=global_transform*Vector3(x,0.55,way*end);var r:=space.intersect_ray(PhysicsRayQueryParameters3D.create(from,from+global_basis*Vector3(0,0,way*1.1),1|4,[get_rid()]))
+			if not r.is_empty():var d:=from.distance_to(r.position);found.append(Vector2(x,d));near=minf(near,d)
+		var sum:=0.0;var many:=0
+		for q in found:if q.y<near+0.22:sum+=q.x;many+=1
+		if many:p.x=sum/many;wide=lerpf(0.34,0.98,(many-1)/6.0)
+	return Transform3D(Basis.from_scale(Vector3(wide,1,1)),global_transform*p)
+
+## What something did to it: so much (of 1), there, and which way it was pushed (both in the world). At 1 it cannot be saved. by: whose fault that is, if anybody's.
+func hurt(how_much: float,at: Vector3,normal: Vector3,by: Node=null,wide:=0.0)->void:
+	if how_much<=0.0 or harm>=1.0 or not is_inside_tree():return
+	if wounds==null:MuseCarHarm.of(self)
+	harm=minf(harm+how_much,1.0);wounds.blow(how_much,at,normal,wide);_idle=0.0;set_physics_process(true)
+	if harm>=1.0:wounds.doom(by as Human)
+
+## As good as new, at once and to look at as well. Whoever calls it sees to it that nobody is looking.
+func mend()->void:
+	harm=0.0;_sting=0;nose=0.0;bank=0.0;squash=0.0;visual.transform.basis=Basis()
+	if wounds:wounds.heal()
 
 func _jolt(k: float)->void:
 	for h in _users():
@@ -311,6 +378,7 @@ func _jolt(k: float)->void:
 func _tumble(o: Human,before: Vector3,into: float)->void:
 	var side:=1.0 if (global_transform.affine_inverse()*o.global_position).x>=0.0 else -1.0
 	var go:=before.normalized()*clampf(into*0.62,3.0,7.5)+global_basis.x*side*3.2+Vector3.UP*4.2
+	if into>6.0 and (o.scooter or o.mount or o.state==Human.WALK or o.state==Human.FLOP):o.thrown(go+Vector3.UP*1.4,0.7,self);Fx.dust(get_parent(),o.global_position+Vector3.UP*0.3);return		# head over heels, and they get up where they come to lie
 	if o.scooter:o.scooter.leave(go)
 	elif o.mount:o.mount.throw_off(go)
 	elif o.state==Human.WALK or o.state==Human.FLOP:o.tongue.let_go();o.flung(go);o.state=Human.FLOP;o.flop_left=0.9
@@ -404,8 +472,8 @@ func _seen()->bool:
 
 ## An empty car away from its place is taken back once everybody has walked off, best while nobody is looking:
 ## soon when the traffic is waiting behind it, else after a while.
-func _tidy_up()->void:
-	if (Engine.get_physics_frames()+get_index())%12!=0:return
+func _tidy_up(now:=false)->void:
+	if not now and (Engine.get_physics_frames()+get_index())%12!=0:return
 	var waiting:=get_tree().get_nodes_in_group("city_cars").any(func(c:MuseRoadCar)->bool:return c!=self and c.ai and c.speed<0.1 and c.global_position.distance_to(global_position)<9.0)
 	var patience:=HELD_UP if waiting else PARK_WAIT
 	if _idle>patience and not _near_any(10.0 if waiting else 30.0) and (_idle>patience*2.0 or not _seen()):
@@ -488,7 +556,7 @@ func _way_ahead(direction: Vector3)->float:
 		may=minf(may,2.2)
 	return may
 
-## Nobody is near enough to see how it does it: along the lane in larger steps, behind the next one, and not through anything.
+## Nobody is near enough to see how it does it: along the lane, behind the next one, and not through anything. This is where it makes up its mind how fast to go.
 static var _look_out:=PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.ONE,1|4)
 func glide(dt: float)->void:
 	var front:=point_at(distance_along+6.0);var q:=point_at(distance_along+2.0);var p:=point_at(distance_along)
@@ -497,8 +565,10 @@ func glide(dt: float)->void:
 	var r:=get_world_3d().direct_space_state.intersect_ray(_look_out)
 	if r and not (r.collider is RigidBody3D and not r.collider.freeze) and not (r.collider is MuseRoadCar and r.collider.ai and r.collider.lane!=lane):want=0.0
 	speed=move_toward(speed,want,dt*(8.2 if want<speed else 2.6))
+## And on it goes, by so much time. Whoever can be seen does this for every picture (MuseTraffic), so that it moves evenly.
+func roll_on(dt: float)->void:
 	if speed<0.01:velocity=Vector3.ZERO;return
-	distance_along=fposmod(distance_along+speed*dt,route_total);p=point_at(distance_along);q=point_at(distance_along+0.6);way=(q-p).normalized()
+	distance_along=fposmod(distance_along+speed*dt,route_total);var p:=point_at(distance_along);var q:=point_at(distance_along+0.6);var way:=(q-p).normalized()
 	transform=Transform3D(Basis(Vector3.UP,atan2(-way.x,-way.y)),Vector3(p.x,lane.road(distance_along).x,p.y));velocity=Vector3(way.x,0,way.y)*speed
 
 ## To the side of the road with it. What will not budge goes home, if it has one, once nobody is about.
@@ -524,10 +594,10 @@ func _recover(force: bool) -> void:
 			recovered=Transform3D(Basis(Vector3.UP,atan2(q.x-n.x,q.y-n.y)),p)
 			new_s=candidate;got=true;break
 		if not got and not force:return
-	elif not force and (_near_any(4.0,home.origin) or get_tree().get_nodes_in_group("city_cars").any(func(c:Node3D)->bool:return c!=self and c.global_position.distance_to(home.origin)<4.5)):
-		return
+	elif not force and (_near_any(4.0,home.origin) or get_tree().get_nodes_in_group("city_cars").any(func(c:MuseRoadCar)->bool:return c!=self and not (place>=0 and c.ai) and c.global_position.distance_to(home.origin)<4.5)):
+		return		# (whoever only waits in the lane beside its space is not in the way: or they would wait for one another for ever)
 	for h in _users():
 		var dry:=h.last_safe		# proved dry by _safe_exit() while the car stood on firm ground
 		detach(h);h.put(dry+Vector3.UP*0.12 if force else home.origin+Vector3.UP*0.6)
-	transform=recovered;_at_rest=true;_wet=0.0;reset_physics_interpolation();speed=0.0;velocity=Vector3.ZERO;_idle=0.0;_lean=0.0;visual.body.rotation.z=0.0
+	mend();transform=recovered;_at_rest=true;_wet=0.0;reset_physics_interpolation();speed=0.0;velocity=Vector3.ZERO;_idle=0.0;_lean=0.0;visual.body.rotation.z=0.0
 	if lane:distance_along=new_s;ai=true;_who(1.0+float(int(new_s*7.0)%89));set_physics_process(true)

@@ -1,0 +1,105 @@
+{
+ "what": "The six brands: the colours in which the shops of Otto's friends are painted (tools/ads). ground: the colour one remembers. deep: its shade. pop: what jumps at you from it. ink: for small letters on light paper. paper: the light one. What the friends and their shops are called stands in data/friends/friends.json. line: what they shout from the boards. small: what stands below it. sells: the same in one word, written in their hand (tools/ads/pen.py). poster: what they stick up beside their door. wood, cloth: the front of the shop and its awning.",
+ "otto": {
+  "ground": "ff4a93",
+  "deep": "c81862",
+  "pop": "b6ea1e",
+  "ink": "5a0f38",
+  "paper": "fff3df",
+  "line": "LICK FIRST. ASK LATER.",
+  "small": "Sweets, sours, suspicious drips.",
+  "sells": "SWEETS",
+  "hand": "titan",
+  "poster": [
+   "TODAY: SOUR.",
+   "TOMORROW: ALSO SOUR."
+  ],
+  "wood": "a5124f",
+  "cloth": "ff5aa0"
+ },
+ "ciaran": {
+  "ground": "6a2fb8",
+  "deep": "371170",
+  "pop": "ffc93c",
+  "ink": "2a0f52",
+  "paper": "fff1d6",
+  "line": "THERE IS SOMETHING IN YOUR HAT.",
+  "small": "Magic hats. Two sizes, one rabbit.",
+  "sells": "HATS",
+  "hand": "rye",
+  "poster": [
+   "LOST: ONE RABBIT.",
+   "PLEASE LOOK IN YOUR HAT."
+  ],
+  "wood": "3a1580",
+  "cloth": "7a3bd6"
+ },
+ "dax": {
+  "ground": "1d5cf0",
+  "deep": "0b2a8c",
+  "pop": "ffd91f",
+  "ink": "0a1c5c",
+  "paper": "f3f7ff",
+  "line": "BEDTIME? NEVER HEARD OF IT.",
+  "small": "Arcade. Three tries. No money.",
+  "sells": "GAMES",
+  "hand": "bungee",
+  "poster": [
+   "ONE MORE GAME.",
+   "THEN ONE MORE."
+  ],
+  "wood": "10329c",
+  "cloth": "ffc21a"
+ },
+ "roland": {
+  "ground": "e42a2c",
+  "deep": "a30f18",
+  "pop": "fff4e2",
+  "ink": "1c2a55",
+  "paper": "fff6e8",
+  "line": "A LITTLE OFF THE TOP. OOPS.",
+  "small": "Haircuts. No refunds. No ears lost so far.",
+  "sells": "HAIRCUTS",
+  "hand": "alfa",
+  "poster": [
+   "HAIRCUTS, NO MIRRORS.",
+   "NO QUESTIONS EITHER."
+  ],
+  "wood": "1c2a55",
+  "cloth": "e0383a"
+ },
+ "turtle": {
+  "ground": "ffb01f",
+  "deep": "e07a08",
+  "pop": "7a3410",
+  "ink": "5a2408",
+  "paper": "fff2d2",
+  "line": "SLOW DOUGH. WORTH THE WAIT.",
+  "small": "Bread, buns, naps.",
+  "sells": "BUNS",
+  "hand": "shrikhand",
+  "poster": [
+   "BACK IN FIVE MINUTES.",
+   "OR ON TUESDAY."
+  ],
+  "wood": "8a3d12",
+  "cloth": "ff9f2a"
+ },
+ "ottobot": {
+  "ground": "00a5b8",
+  "deep": "035c74",
+  "pop": "c8f51e",
+  "ink": "06303e",
+  "paper": "eefaf6",
+  "line": "DENTED? BEEP. FIXED.",
+  "small": "Robots and cars repaired. Do not push it.",
+  "sells": "REPAIRS",
+  "hand": "blackops",
+  "poster": [
+   "BRING YOUR ROBOT.",
+   "OR BE ONE."
+  ],
+  "wood": "05697f",
+  "cloth": "b4e21c"
+ }
+}

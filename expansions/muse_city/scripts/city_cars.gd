@@ -27,11 +27,12 @@ const CAB := [
 const AXLES := [[-1.22, 1.22, 0.30], [-1.36, 1.30, 0.325], [-1.36, 1.34, 0.325], [-1.36, 1.30, 0.325], [-1.28, 1.24, 0.315], [-1.34, 1.32, 0.34], [-1.34, 1.36, 0.33]]		# front and rear axle, radius of the wheels
 const PAINTS := ["b3261e", "2f5d8a", "e2d9c3", "3c6e55", "e0a526", "7fb0b8", "5b2333", "d9d9d4", "26292c", "c9653a", "88a37a", "3a4a6b", "e8b9a8", "6d7a80"]
 const W := Color(0.9999, 1.0, 1.0)		# plain white: MuseKit gives Color.WHITE the usual tone of a wall
+const OFF := ["", "front bumper", "rear bumper", "hub cap"]		# what can come off it: MuseKit.use() is told its number, and the shader takes that away again (MuseCarSkin, MuseCarHarm)
 static var _made := {}
 static var _mat: ShaderMaterial
 
 
-static func forget() -> void: _made.clear(); _mat = null
+static func forget() -> void: _made.clear(); _mat = null; MuseCarSkin.forget(); MuseCarHarm.forget(); MuseBurst.forget(); MuseHubCap.forget()
 static func material() -> ShaderMaterial:
 	if _mat == null: _mat = ShaderMaterial.new(); _mat.resource_name = "city car"; _mat.shader = preload("res://shaders/city_car.gdshader"); _mat.set_shader_parameter("boards", load("res://assets/signs/shops.webp"))
 	return _mat
@@ -76,22 +77,37 @@ static func pick(n: int, open := true) -> Array:
 ## A car to look at: its body, four wheels that turn and steer, and two doors that are only there while they are open.
 class Look extends Node3D:
 	var make := 0
+	var trade := -1
 	var body: MeshInstance3D
 	var wheels: Array[MeshInstance3D] = []		# front right, front left, rear right, rear left
 	var doors := {}								# -1 the driver's, 1 the other one
 	var radius := 0.33
+	var bent := {}								# after a blow: wheel -> how crooked it stands
+	var worn: Mesh								# another skin than the one it came with (MuseCarHarm)
 	var _roll := 0.0
 	static func build(of: int, paint: Color, roof: Color, trade := -1) -> Look:
-		var o := Look.new(); o.name = "Look"; o.make = of; var q := MuseCars.made(of, trade); o.body = o._one(q.body, o, 260.0); o.body.name = "Body"; o.radius = MuseCars.AXLES[of][2]
+		var o := Look.new(); o.name = "Look"; o.make = of; o.trade = trade; var q := MuseCars.made(of, trade); o.body = o._one(q.body, o, 260.0); o.body.name = "Body"; o.radius = MuseCars.AXLES[of][2]
 		for w: Array in MuseCars._wheels(of): var g := o._one(q.wheel, o, 90.0); g.position = w[0]; o.wheels.append(g)
 		for side: int in [-1, 1]:
 			var hinge := Node3D.new(); hinge.name = "Door%d" % maxi(side, 0); hinge.position = MuseCars.HINGE * Vector3(-side, 1, 1); o.add_child(hinge); var g := o._one(q.door, hinge, 90.0); g.transform = Transform3D(Basis.from_scale(Vector3(-side, 1, 1)), -hinge.position); g.set_instance_shader_parameter("paint", paint); hinge.visible = false; o.doors[side] = hinge
 		o.body.set_instance_shader_parameter("paint", paint); o.body.set_instance_shader_parameter("roof", roof); o.roll(0.0); return o
 	func _one(m: Mesh, to: Node3D, far: float) -> MeshInstance3D: var g := MeshInstance3D.new(); g.mesh = m; g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; g.visibility_range_end = far; g.visibility_range_end_margin = 10.0; to.add_child(g); return g
+	## Far away it is one piece, wheels and all, and nothing on it moves by itself: four wheels and two doors less for every car. It comes apart again before anybody is near.
+	var _whole := false
+	func plain(on: bool) -> void:
+		if on == _whole or (on and body.mesh != MuseCars.made(make, trade).body): return
+		_whole = on; body.mesh = MuseCars.made(make, trade).still if on else MuseCars.made(make, trade).body
+		for n: Node3D in wheels + doors.values():
+			if on: remove_child(n)
+			else: add_child(n); n.reset_physics_interpolation()
+	func _notification(what: int) -> void: if what == NOTIFICATION_PREDELETE and _whole: for n: Node3D in wheels + doors.values(): n.free()
+	## Another skin for the body, one that can have dents; null: its own again. Whoever shows something simpler from far away puts this one back afterwards.
+	func skin(m: Mesh, own: Mesh = null) -> void: plain(false); worn = m; body.mesh = m if m else own
 	func swing(side: int, angle: float) -> void: doors[side].rotation.y = angle; doors[side].visible = absf(angle) > 0.01
 	func roll(way: float, steer := 0.0) -> void:
 		_roll = fposmod(_roll + way / radius, TAU); var turn := Basis(Vector3.RIGHT, -_roll)
 		for i in 4: wheels[i].basis = (Basis(Vector3.UP, steer) if i < 2 else Basis()) * turn * (Basis() if i % 2 == 0 else Basis(Vector3.UP, PI))
+		if bent.size(): for i: int in bent: wheels[i].basis = (bent[i] as Basis) * wheels[i].basis
 
 
 # ---- shapes --------------------------------------------------------------------------------------------------------------
@@ -153,11 +169,20 @@ static func _wheels(make: int) -> Array:		# where they are, and how large
 ## The dark round over a wheel, with a lip of sheet metal.
 static func _arch(k: MuseKit, p: Vector3, r: float) -> void:
 	var s := signf(p.x); var x := absf(p.x) + 0.094; var n := 14; var big := r + 0.075; var low := -0.16; var from := PI + 0.42; var to := -0.42; k.use(DARK, 0, Color(0.012, 0.012, 0.013))
-	for i in n:
+	if fine: _well(k, p, s, x, big, from, to, low)
+	else: for i in n:
 		var a := lerpf(from, to, float(i) / n); var b := lerpf(from, to, float(i + 1) / n); var u := Vector3(s * x, p.y + sin(a) * big, p.z - s * cos(a) * big); var v := Vector3(s * x, p.y + sin(b) * big, p.z - s * cos(b) * big); var c := Vector3(s * x, p.y + low, p.z); k.quad(c, v, u, u)
-	k.use(PAINT, 0, W)
+	k.use(PAINT, 0, W, 0.5 if fine else 0.0)		# (0.5: this is the rim round the wheel, for city_car.gdshaderinc)
 	for i in n:
 		var a := lerpf(from, to, float(i) / n); var b := lerpf(from, to, float(i + 1) / n); k.bar(Vector3(s * (x + 0.004), p.y + sin(a) * (big + 0.012), p.z - s * cos(a) * (big + 0.012)), Vector3(s * (x + 0.004), p.y + sin(b) * (big + 0.012), p.z - s * cos(b) * (big + 0.012)), 0.034, 0.030)
+
+
+## The same for a car that has dents: there the side is cut open round the wheel (city_car.gdshaderinc), because it may stand crooked, and this is what one looks into.
+static func _well(k: MuseKit, p: Vector3, s: float, x: float, big: float, from: float, to: float, low: float) -> void:
+	const N := 26; var at := func(a: float, deep: float) -> Vector3: return Vector3(s * (x - deep), p.y + sin(a) * big, p.z - s * cos(a) * big)
+	for i in N:
+		var a := lerpf(from, to, float(i) / N); var b := lerpf(from, to, float(i + 1) / N); k.quad(Vector3(s * (x - 0.27), p.y + low, p.z), at.call(b, 0.27), at.call(a, 0.27), at.call(a, 0.27))
+		k.quad(at.call(a, 0.004), at.call(a, 0.27), at.call(b, 0.27), at.call(b, 0.004))
 
 
 ## The glass house: a curved windscreen, side windows between posts, a back window, a roof.
@@ -229,9 +254,11 @@ static func _trim(k: MuseKit, make: int, trade: int) -> void:
 	var s: Array = BODY[like(make)]; var nose: float = s[0][0]; var tail: float = s[-1][0]; var f := _at(make, nose + 0.05); var r := _at(make, tail - 0.05); var chrome := make in [MINI, SALOON, TAXI, OPEN, ESTATE]; var metal := CHROME if chrome else BLACK
 	# bumpers, bent round the corners
 	for e in 2:
-		var z := nose - 0.055 if e == 0 else tail + 0.055; var w: float = (f if e == 0 else r)[1]; var y := 0.40; var d := 1.0 if e == 0 else -1.0; k.use(metal, 0, W); k.wire([Vector3(-w - 0.045, y, z + d * 0.42), Vector3(-w - 0.035, y, z + d * 0.12), Vector3(-w * 0.86, y, z), Vector3(w * 0.86, y, z), Vector3(w + 0.035, y, z + d * 0.12), Vector3(w + 0.045, y, z + d * 0.42)], 0.095)
-		k.use(BLACK, 0, W); for x: float in [-0.42, 0.42]: k.box(Vector3(x, y, z - d * 0.045), Vector3(0.07, 0.15, 0.05))
-		var p0 := Vector3(0, 0.315, z) if e == 0 else Vector3(0, 0.55, tail + 0.034); k.use(TONE, 0, Color(0.88, 0.87, 0.80)); k.box(p0, Vector3(0.48, 0.10, 0.032)); k.use(TONE, 0, Color(0.05, 0.06, 0.09))		# its number
+		var z := nose - 0.055 if e == 0 else tail + 0.055; var w: float = (f if e == 0 else r)[1]; var y := 0.40; var d := 1.0 if e == 0 else -1.0; k.use(metal, 1 + e, W)
+		if fine: _bumper(k, w, y, z, d)
+		else: k.wire([Vector3(-w - 0.045, y, z + d * 0.42), Vector3(-w - 0.035, y, z + d * 0.12), Vector3(-w * 0.86, y, z), Vector3(w * 0.86, y, z), Vector3(w + 0.035, y, z + d * 0.12), Vector3(w + 0.045, y, z + d * 0.42)], 0.095)
+		k.use(BLACK, 1 + e, W); if not fine: for x: float in [-0.42, 0.42]: k.box(Vector3(x, y, z - d * 0.045), Vector3(0.07, 0.15, 0.05))
+		var p0 := Vector3(0, 0.315, z) if e == 0 else Vector3(0, 0.55, tail + 0.034); k.use(TONE, 1 - e, Color(0.88, 0.87, 0.80)); k.box(p0, Vector3(0.48, 0.10, 0.032)); k.use(TONE, 1 - e, Color(0.05, 0.06, 0.09))		# its number
 		for i in 6: k.box(p0 + Vector3(-0.19 + i * 0.076, 0, -d * 0.0175), Vector3(0.036, 0.052, 0.004))
 	# the face: a grille, round lamps with rims, amber lamps below them
 	var fw: float = _at(make, nose + 0.02)[1]; var gy0 := 0.47; var gy1: float = float(s[1][1]) - 0.115; k.use(BLACK, 0, W); k.block(Vector3(-fw * 0.44, gy0, nose - 0.045), Vector3(fw * 0.44, gy1, nose + 0.05)); k.use(metal if metal == CHROME else PAINT, 0, W); for i in 5: var y := lerpf(gy0 + 0.02, gy1 - 0.02, i / 4.0); k.block(Vector3(-fw * 0.43, y - 0.008, nose - 0.056), Vector3(fw * 0.43, y + 0.008, nose - 0.04))
@@ -259,6 +286,35 @@ static func _trim(k: MuseKit, make: int, trade: int) -> void:
 		OPEN: k.use(TONE, 0, Color(0.36, 0.22, 0.12)); k.box(Vector3(0, 0.96, 1.48), Vector3(0.78, 0.20, 0.42)); k.use(TONE, 0, Color(0.62, 0.48, 0.28)); for x: float in [-0.24, 0.24]: k.box(Vector3(x, 0.962, 1.48), Vector3(0.045, 0.212, 0.432))
 		PICKUP: _load(k, trade)
 		VAN: _livery(k, make, trade)
+
+
+## The same bumper for whoever sees it from close by, hanging by one end or lying in the road: pressed sheet metal, round where it goes round the corner, hollow behind, with two rounded buffers of rubber on it.
+static var fine := false
+static func _bumper(k: MuseKit, w: float, y: float, z: float, d: float) -> void:
+	var line := PackedVector3Array(); const R := 0.17; line.append(Vector3(-w - 0.045, y, z + d * 0.42)); for i in 11: var a := PI * 0.5 * i / 10.0; line.append(Vector3(-w - 0.040 + R * (1.0 - cos(a)), y, z + d * (R - R * sin(a))))
+	for i in 25: var u := (i + 1.0) / 26.0; line.append(Vector3(lerpf(-w - 0.040 + R, w + 0.040 - R, u), y, z - d * 0.022 * sin(PI * u)))
+	for i in range(10, -1, -1): var a := PI * 0.5 * i / 10.0; line.append(Vector3(w + 0.040 - R * (1.0 - cos(a)), y, z + d * (R - R * sin(a))))
+	line.append(Vector3(w + 0.045, y, z + d * 0.42)); var prof: Array[Vector2] = []		# up, and out
+	for i in 13: var a := PI * i / 12.0; prof.append(Vector2(0.062 * -cos(a), 0.030 * pow(sin(a), 0.55) + 0.006 * exp(-pow((i - 6.0) / 1.2, 2.0))))
+	for i in range(11, 0, -1): var a := PI * i / 12.0; prof.append(Vector2(0.054 * -cos(a), 0.030 * pow(sin(a), 0.55) - 0.010))
+	var rows: Array[PackedVector3Array] = []
+	for i in line.size():
+		var go := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized(); var out := go.cross(Vector3.UP) * d; var row := PackedVector3Array()
+		for q in prof: row.append(line[i] + Vector3.UP * q.x + out * q.y)
+		row.append(row[0]); if d > 0.0: row.reverse()
+		rows.append(row)
+	_net(k, rows, int(k._two.x)); k.use(BLACK, 1 if d > 0.0 else 2, W)
+	for x: float in [-0.42, 0.42]:
+		var pad: Array[PackedVector3Array] = []
+		for i in 9:
+			var v := lerpf(-1.0, 1.0, i / 8.0); var r := sqrt(maxf(1.0 - pow(absf(v), 3.4), 0.0)); var row := PackedVector3Array(); for j in 11: var u := lerpf(-1.0, 1.0, j / 10.0); row.append(Vector3(x + 0.036 * u * lerpf(0.55, 1.0, r), y + 0.083 * v, z - d * (0.020 + 0.048 * r * sqrt(maxf(1.0 - pow(absf(u), 3.0), 0.0)))))
+			if d < 0.0: row.reverse()
+			pad.append(row)
+		_net(k, pad, int(k._two.x))
+
+
+## Where the headlamp on the right is.
+static func lamp(make: int) -> Vector3: var s: Array = BODY[like(make)]; var nose: float = s[0][0]; return Vector3(float(_at(make, nose + 0.02)[1]) * 0.76, lerpf(0.47, float(s[1][1]) - 0.115, 0.62), nose + 0.05)
 
 
 static func _bootlid(k: MuseKit, make: int, tail: float) -> void:
@@ -342,15 +398,27 @@ static func _seams(k: MuseKit, make: int) -> void:
 const HINGE := Vector3(-0.86, 0.62, -0.66)
 
 
+## A tyre for whoever looks at it from close by, because there is no wing in front of it any more: round shoulders, four grooves, and blocks between them.
+static func _tyre(k: MuseKit, r: float) -> void:
+	const N := 54; var prof: Array[Vector2] = [Vector2(0.60, -0.086), Vector2(0.72, -0.101), Vector2(0.84, -0.104), Vector2(0.92, -0.100), Vector2(0.965, -0.090), Vector2(0.989, -0.076)]
+	for y: float in [-0.054, -0.018, 0.018, 0.054]: prof.append_array([Vector2(1.0 - absf(y) * 0.10, y - 0.0065), Vector2(0.972, y - 0.004), Vector2(0.972, y + 0.004), Vector2(1.0 - absf(y) * 0.10, y + 0.0065)])
+	prof.append_array([Vector2(0.989, 0.076), Vector2(0.965, 0.090), Vector2(0.92, 0.100), Vector2(0.84, 0.104), Vector2(0.72, 0.101), Vector2(0.64, 0.098)]); var line := PackedVector2Array(); for q in prof: line.append(Vector2(q.x * r, q.y))
+	k.lathe(line, Vector3.ZERO, N, 0.0, TAU, true)
+	for i in N:		# the notches at its shoulders
+		var a := TAU * i / N; for s: float in [-1.0, 1.0]: var was := k.xf; k.xf = was * Transform3D(Basis(Vector3.UP, a), Vector3.ZERO); k.box(Vector3(0, s * 0.079, r * 0.972), Vector3(r * TAU / N * 0.62, 0.022, r * 0.040)); k.xf = was
+
+
 ## A wheel round the X axis, its good side to the right.
 static func _wheel(k: MuseKit, make: int, at := Transform3D()) -> void:
-	var r: float = AXLES[make][2]; k.xf = at * Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3.ZERO); k.use(BLACK, 0, W); k.lathe(PackedVector2Array([Vector2(r * 0.60, -0.095), Vector2(r * 0.93, -0.10), Vector2(r, -0.075), Vector2(r, 0.075), Vector2(r * 0.93, 0.10), Vector2(r * 0.66, 0.098)]), Vector3.ZERO, 22, 0.0, TAU, true)
+	var r: float = AXLES[make][2]; k.xf = at * Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3.ZERO); k.use(BLACK, 0, W)
+	if fine: _tyre(k, r)
+	else: k.lathe(PackedVector2Array([Vector2(r * 0.60, -0.095), Vector2(r * 0.93, -0.10), Vector2(r, -0.075), Vector2(r, 0.075), Vector2(r * 0.93, 0.10), Vector2(r * 0.66, 0.098)]), Vector3.ZERO, 22, 0.0, TAU, true)
 	k.use(TONE, 0, Color(0.86, 0.84, 0.78)); if make in [MINI, SALOON, TAXI, OPEN]: k.lathe(PackedVector2Array([Vector2(r * 0.80, 0.1015), Vector2(r * 0.67, 0.1015)]), Vector3.ZERO, 22)
 	k.use(DARK, 0, Color(0.02, 0.02, 0.02)); k.lathe(PackedVector2Array([Vector2(r * 0.66, 0.06), Vector2(0, 0.06)]), Vector3.ZERO, 16); k.lathe(PackedVector2Array([Vector2(0, -0.08), Vector2(r * 0.62, -0.08)]), Vector3.ZERO, 12)
 	if make in [MINI, VAN, PICKUP]:		# steel, with holes and a cap
 		k.use(TONE, 0, Color(0.80, 0.78, 0.71)); k.lathe(PackedVector2Array([Vector2(r * 0.67, 0.098), Vector2(r * 0.60, 0.070), Vector2(r * 0.50, 0.066), Vector2(r * 0.40, 0.086), Vector2(r * 0.30, 0.088)]), Vector3.ZERO, 20); k.use(DARK, 0, Color(0.02, 0.02, 0.02)); for i in 8: var a := TAU * i / 8.0; k.box(Vector3(sin(a) * r * 0.55, 0.071, cos(a) * r * 0.55), Vector3(0.030, 0.006, 0.030))
-		k.use(CHROME, 0, W); k.lathe(PackedVector2Array([Vector2(r * 0.31, 0.086), Vector2(r * 0.29, 0.106), Vector2(r * 0.16, 0.122), Vector2(0, 0.126)]), Vector3.ZERO, 16, 0.0, TAU, true)
+		k.use(CHROME, 3, W); k.lathe(PackedVector2Array([Vector2(r * 0.31, 0.086), Vector2(r * 0.29, 0.106), Vector2(r * 0.16, 0.122), Vector2(0, 0.126)]), Vector3.ZERO, 16, 0.0, TAU, true)
 	else:		# spokes
-		k.use(CHROME, 0, W); k.lathe(PackedVector2Array([Vector2(r * 0.68, 0.100), Vector2(r * 0.62, 0.090), Vector2(r * 0.60, 0.060)]), Vector3.ZERO, 20); k.lathe(PackedVector2Array([Vector2(r * 0.19, 0.06), Vector2(r * 0.17, 0.110), Vector2(0, 0.122)]), Vector3.ZERO, 12, 0.0, TAU, true)
+		k.use(CHROME, 0, W); k.lathe(PackedVector2Array([Vector2(r * 0.68, 0.100), Vector2(r * 0.62, 0.090), Vector2(r * 0.60, 0.060)]), Vector3.ZERO, 20); k.use(CHROME, 3, W); k.lathe(PackedVector2Array([Vector2(r * 0.19, 0.06), Vector2(r * 0.17, 0.110), Vector2(0, 0.122)]), Vector3.ZERO, 12, 0.0, TAU, true); k.use(CHROME, 0, W)
 		for i in 10: var a := TAU * i / 10.0; k.bar(Vector3(sin(a) * r * 0.16, 0.094, cos(a) * r * 0.16), Vector3(sin(a) * r * 0.62, 0.084, cos(a) * r * 0.62), 0.030, 0.022)
 	k.xf = Transform3D()

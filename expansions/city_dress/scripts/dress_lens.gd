@@ -13,6 +13,7 @@ var _what: Array = []			# every thing: { mesh, crowd, which of the crowd, where 
 var _cells := {}				# square of ground -> the things that reach there
 var _out := {}					# thing -> the one that stands there instead
 var _spare: Array[MeshInstance3D] = []
+var _gone := {}				# things that have been knocked over (Rumble): there is nothing to thin out
 static var _thinned := {}
 
 
@@ -20,12 +21,21 @@ static func forget() -> void: _thinned.clear()
 
 
 ## A crowd of one kind: only what stands up, and whose surfaces can thin out. Of a tree it is the trunk that counts; its shadow is a crowd of its own, and its leaves melt away by themselves.
-func know(p: Dictionary, crowd: MultiMesh, middle: Vector3, all: Array) -> void:
-	if not thins(p): return
-	var r_: float = p.get("trunk", 0.0); var box: AABB = AABB(Vector3(-r_, 0.0, -r_), Vector3(r_ * 2.0, 5.0, r_ * 2.0)) if r_ > 0.0 else p.mesh.get_aabb()
+func know(p: Dictionary, crowd: MultiMesh, middle: Vector3, all: Array) -> int:
+	if not thins(p): return -1
+	var first := _what.size(); var r_: float = p.get("trunk", 0.0); var box: AABB = AABB(Vector3(-r_, 0.0, -r_), Vector3(r_ * 2.0, 5.0, r_ * 2.0)) if r_ > 0.0 else p.mesh.get_aabb()
 	for i in all.size():
 		var at: Transform3D = all[i]; var own := Transform3D(at.basis, at.origin - middle); var b := at * box; var n := _what.size(); _what.append([p.mesh, crowd, i, own, at, b, p.shade > 0.0 and r_ == 0.0]); var a := b.position; var e := b.end; var r := THERE + EDGE
 		for x in range(floori((a.x - r) / CELL), floori((e.x + r) / CELL) + 1): for z in range(floori((a.z - r) / CELL), floori((e.z + r) / CELL) + 1): (_cells.get_or_add(Vector2i(x, z), []) as Array).append(n)
+	return first
+
+
+## Something has been knocked over, or stands there again.
+func gone(n: int, yes: bool) -> void:
+	if yes:
+		if _out.has(n): _back(n)
+		_gone[n] = true
+	else: _gone.erase(n)
 
 
 ## Whether a piece is one of those.
@@ -51,7 +61,7 @@ func _process(_dt: float) -> void:
 	var now := {}
 	for h in Human.all:
 		var c: Camera3D = h.camera.cam if h.camera else null; if c == null: continue
-		var p := c.global_position; for n: int in _cells.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE): if (_what[n][5] as AABB).grow(THERE + EDGE).has_point(p): now[n] = true
+		var p := c.global_position; for n: int in _cells.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE): if (_what[n][5] as AABB).grow(THERE + EDGE).has_point(p) and not _gone.has(n): now[n] = true
 	for n: int in _out.keys(): if not now.has(n): _back(n)
 	for n: int in now: if not _out.has(n): _take(n)
 
@@ -71,7 +81,7 @@ static func thin(m: Material) -> Material:
 	var key := m.get_instance_id(); if _thinned.has(key): return _thinned[key]
 	var c := m; var s := m as ShaderMaterial; var b := m as BaseMaterial3D
 	if s:
-		var other: String = { "dress": "dress_worn", "dress_print": "dress_print_worn", "dress_leaf": "dress_leaf" }.get(s.shader.resource_path.get_file().get_basename(), "")
+		var other: String = { "dress": "dress_worn", "dress_print": "dress_print_worn", "dress_leaf": "dress_leaf", "dress_pack": "dress_pack_worn" }.get(s.shader.resource_path.get_file().get_basename(), "")
 		if other != "": var o := s.duplicate() as ShaderMaterial; o.shader = load("res://shaders/%s.gdshader" % other); o.set_shader_parameter("lens", Vector2(GONE, THERE)); c = o
 	elif b and b.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED: c = b.duplicate(); HumanRig.near(c, GONE, THERE)
 	_thinned[key] = c; return c

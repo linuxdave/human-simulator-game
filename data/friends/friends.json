@@ -1,0 +1,11 @@
+{
+	"what": "What Otto's friends are called wherever somebody can read it: on the boards and the shops (painted by tools/paint_signs.gd and tools/paint_shops.gd: run them again after a change here), on the map, and in what is said. name: as one says it. sign: as it is painted. The ids in front never change, because saves know them. V25 wrote Ciaran as Kieran: to have it that way again, change name and sign and paint again.",
+	"friends": {
+		"otto": { "name": "Otto", "sign": "OTTO", "trade": "sweets", "house": 552, "shop": "STICKY FINGERS", "color": "cbe87e" },
+		"ciaran": { "name": "Ciaran", "sign": "CIARAN", "trade": "hats", "house": 471, "shop": "OVER YOUR HEAD", "color": "d3adff" },
+		"dax": { "name": "Dax", "sign": "DAX", "trade": "games", "house": 136, "shop": "GAME ON", "color": "d8e6f6" },
+		"roland": { "name": "Roland", "sign": "ROLAND", "trade": "barber", "house": 414, "shop": "THE BALD TRUTH", "color": "e1c499" },
+		"turtle": { "name": "Billy's Turtle", "sign": "BILLY'S TURTLE", "trade": "bakery", "house": 331, "shop": "THE ROOFTOP BAKERY", "color": "afd577" },
+		"ottobot": { "name": "OTTO-BOT", "sign": "OTTO-BOT", "trade": "robots", "house": 93, "shop": "THE OFF SWITCH", "color": "a9edff" }
+	}
+}

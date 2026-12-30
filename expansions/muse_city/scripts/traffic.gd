@@ -8,11 +8,14 @@ const ROAD_Y := MuseCityConfig.STREET_Y+0.01
 const MANY := 70				# so many cars go round, each lane according to its length
 const NOBODY := 200.0			# a lane shorter than this has one car at most
 const NEAR := 70.0				# from here on a car drives with its body
+const GONE := 130.0				# and from here on it has none at all, for nobody can touch it
+const SHOWN := 275.0				# further off none of them is drawn
 var _held := {}					# crossings with somebody on them -> until when
 var _since := {}					# -> since when without a break
 var _full := {}					# those over which many have gone one after the other: then it is the turn of the cars
 var _now := 0.0
 var _tick := 0
+var _unseen := PackedByteArray()		# which of the cars nobody can see just now
 
 
 ## A way round, closed, and all who go there. No car overtakes another, so the order stays as it is until one of them leaves or comes back.
@@ -96,16 +99,24 @@ func _physics_process(dt:float)->void:
 	_tick+=1;_now+=dt
 	if _tick%12==0:_look_round()
 	if _tick%4==0:for lane in lanes:lane.measure()
-	for i in cars.size():
-		var car:=cars[i]
-		if car.far and car.ai and (_tick+i)%4==0:car.glide(dt*4.0)
+	for i in range(posmod(-_tick,4),cars.size(),4):		# every fourth tick it is their turn to think; behind everybody's back every twelfth will do, and then they also go on by so much
+		var car:=cars[i];if not (car.far and car.ai):continue
+		if _unseen[i]==0:car.glide(dt*4.0)
+		elif (_tick+i)%12==0:car.glide(dt*12.0);car.roll_on(dt*12.0)
+
+## Those far away that somebody can see go on with every picture.
+func _process(dt:float)->void:
+	for i in mini(_unseen.size(),cars.size()):if _unseen[i]==0 and cars[i].far and cars[i].ai:cars[i].roll_on(dt)
 
 
-## Ten times a second: who is near whom.
+## Ten times a second: who is near whom, and who sees whom.
 func _look_round()->void:
 	var at:Array[Vector3]=[];for h in Human.all:at.append(h.global_position)
-	for car in cars:
+	var eyes:=_eyes();if _unseen.size()!=cars.size():_unseen.resize(cars.size())
+	for i in cars.size():
+		var car:=cars[i]
 		var d:=INF;var p:=car.global_position;for q in at:d=minf(d,q.distance_squared_to(p))
+		car.bare=car.far and car.ai and d>GONE*GONE;_unseen[i]=int(car.far and not _sees(eyes,p))
 		var reach:=d<196.0
 		if car.lane and reach!=car.is_in_group("usable"):
 			if reach:car.add_to_group("usable")
@@ -116,6 +127,17 @@ func _look_round()->void:
 	for h in Human.all:		# a player on foot on the stripes: everybody waits
 		if h.state!=Human.WALK or absf(h.global_position.y-ROAD_Y)>1.5:continue
 		var c:=crossing(Vector2(h.global_position.x,h.global_position.z),0.6);if c>=0:hold(c)
+
+## All the eyes there are: where, which way, and how narrow what they see is (the cosine to its corners, and a good bit more in case they turn).
+func _eyes()->Array:
+	var out:=[];var cams:Array[Camera3D]=[];var first:=get_viewport().get_camera_3d();if first:cams.append(first)
+	for h in Human.all:if h.camera and h.camera.cam and not cams.has(h.camera.cam):cams.append(h.camera.cam)
+	for c in cams:out.append([c.global_position,-c.global_basis.z.normalized(),cos(minf(acos(clampf(-c.project_local_ray_normal(Vector2.ZERO).z,-1.0,1.0))+0.5,PI))])
+	return out
+func _sees(eyes:Array,p:Vector3)->bool:
+	if eyes.is_empty():return true
+	for e:Array in eyes:var to:Vector3=p-e[0];var l:=to.length();if l<SHOWN and to.dot(e[1])>l*float(e[2]):return true
+	return false
 
 func hold(which:int,secs:=0.5)->void:
 	if not held(which):_since[which]=_now

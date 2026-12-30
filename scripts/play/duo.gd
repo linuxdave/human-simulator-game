@@ -71,6 +71,7 @@ func beside() -> void:
 	if h.state == Human.SLIDE: (main.landfill.flume if h.slide is DumpFlume else main.drains).slide_too(guest); return
 	var at := _free(h)
 	if h.state == Human.RIDE: at = h.global_position + Vector3.UP * 0.2
+	if h.out(): at = (h.flight.under if is_instance_valid(h.flight) and h.flight.under.y > h.global_position.y - 15.0 else h.last_safe) + Vector3.UP * 0.12		# (crash) they fly through the air just now: on the ground below them
 	if h.state == Human.HELM and h.ship: at = h.ship.global_transform * (Ship._v(Ship.spec.helm) + Vector3(1.1, 0.12, 0.7))
 	if _walled(h, at): at = h.global_position + Vector3.UP * 0.12
 	guest.put(at, h.heading); guest.aboard = h.aboard; _late = 0.0
@@ -93,7 +94,7 @@ func _physics_process(dt: float) -> void:
 	if apart and far < 55.0 or far > 2.0 * LEASH: apart = false
 	if far < 55.0: stay = false
 	var apart_city := MuseCityConfig.is_safe_land(h.global_position.x,h.global_position.z) or MuseCityConfig.is_safe_land(guest.global_position.x,guest.global_position.z)
-	_late = _late + dt if far > LEASH and not h.asleep and not apart and not stay and not apart_city and not main.unplace.inside(h) and not main.unplace.inside(guest) and guest.city_car == null and h.helicopter == null and guest.helicopter == null and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
+	_late = _late + dt if far > LEASH and not h.asleep and not apart and not stay and not apart_city and not main.unplace.inside(h) and not main.unplace.inside(guest) and guest.city_car == null and h.helicopter == null and guest.helicopter == null and not h.out() and not guest.out() and not Human.all.any(main.deep.hunted) and (main.giants == null or not main.giants.protect_duo()) else 0.0
 	if _late > 1.2: beside(); Fx.dust(main.world, guest.global_position + Vector3.UP * 0.4); Bus.toast.emit("Wait for me!", ""); return
 	if far < 1.3 and absf(d.y) < 1.2: _bump(h, guest, d, dt)
 
@@ -104,7 +105,7 @@ func _bump(a: Human, b: Human, d: Vector3, dt: float) -> void:
 	for p: Array in [[a, b, way], [b, a, -way]]:
 		var hits: Human = p[0]; var hit: Human = p[1]; var to: Vector3 = p[2]; var v := hits.velocity; v.y = 0.0
 		if _sore > 0.0 or hit.state != Human.WALK: continue
-		if hits.state == Human.FLOP and v.dot(to) > 3.0 and gap < 1.0: _sore = 1.0; hit.flung(to * 4.3 + Vector3.UP * 4.3); hit.state = Human.FLOP; hit.flop_left = 0.9; hits.velocity = v * 0.12 + Vector3.UP * 2.6; Fx.dust(main.world, hit.global_position + Vector3.UP * 0.3); hit.camera.shake(0.5)
+		if (hits.state == Human.FLOP or hits.out()) and v.dot(to) > 3.0 and gap < 1.0: _sore = 1.0; hit.flung(to * 4.3 + Vector3.UP * 4.3); hit.state = Human.FLOP; hit.flop_left = 0.9; hits.velocity = v * 0.12 + Vector3.UP * 2.6; Fx.dust(main.world, hit.global_position + Vector3.UP * 0.3); hit.camera.shake(0.5)
 		elif hits.state == Human.WALK and v.dot(to) > 5.6 and gap < 0.62: _sore = 0.7; hit.flung(to * 4.6 + Vector3.UP * 2.6); hits.velocity *= 0.35; hits.rig.land(4.0); hit.camera.shake(0.25)
 	if gap < 0.55 and a.state in [Human.WALK, Human.FLOP] and b.state in [Human.WALK, Human.FLOP]: var push := way * (0.55 - gap) * 0.5 * minf(dt * 12.0, 1.0); a.move_and_collide(-push); b.move_and_collide(push)
 

@@ -7,6 +7,7 @@ var missions: MuseCityMissions
 var traffic: MuseTraffic
 var people: MuseCrowd
 var drive: NibbleDrive			# the bridge as one sees it, and what stands along the way
+var rumble: Rumble				# what can be knocked over, and what flies about
 var host: MuseActorHost
 var helis: Array[MuseHelicopter] = []
 const BOARDS := Vector2(-486.0, -431.6)		# the first of the three on Fountain Square: at its lower end, beside the way that the people take from the crossing
@@ -69,6 +70,7 @@ func setup(m: Main) -> void:
 	people = MuseCrowd.new(); people.name = "CityCrowd"; add_child(people); people.setup_city(main,gen,traffic)
 	for lift in gen.elevators: lift.said.connect(say)
 	var detail := MuseCityDetail.new(); detail.name="CityStreetDetail";add_child(detail);detail.setup(main,gen);fun=detail.fun
+	rumble = Rumble.new(); rumble.name = "Rumble"; add_child(rumble); rumble.setup(self)
 	# A starter helipad beside the old promenade, reachable by a wide platform from the new bridge.
 	MuseMeshFactory.solid_box(self, Vector3(37.0,0.6,24.0), Vector3(44.0,-0.23,-65.0), MuseMaterialFactory.quay())
 	var pad_holder := Node3D.new(); pad_holder.position = MAIN_PAD; add_child(pad_holder)
@@ -94,7 +96,7 @@ func setup(m: Main) -> void:
 	# The two ground pads make independent pilot seats reachable without a roof elevator.
 	var pads: Array[Dictionary] = gen.helipads.filter(func(p: Dictionary) -> bool: return String(p.name) in ["Old Town", "Harbour", "East"])
 	for p: Dictionary in pads:
-		var heli := MuseHelicopter.new(); heli.host = host; heli.position = p.pos + Vector3.UP * (0.06 - 0.3 - MuseHelicopter.SKID); heli.home_pad = heli.position; heli.name = "Aircraft_" + String(p.name).replace(" ","_"); add_child(heli); helis.append(heli)
+		var heli := MuseHelicopter.new(); heli.host = host; heli.position = p.pos + Vector3.UP * (0.06 - 0.3 - MuseHelicopter.SKID); heli.home_pad = heli.position; heli.name = "Aircraft_" + String(p.name).replace(" ","_"); heli.livery = maxi(["Old Town", "Harbour", "East"].find(String(p.name)), 0); add_child(heli); helis.append(heli); heli.said.connect(say)
 		missions.connect_helicopter(heli)
 	# Three physical repeatable mission boards at plaza and old-town starter plane.
 	for i in 3:
@@ -164,13 +166,15 @@ func _seat(actor: Object, t: Transform3D) -> void:
 	var face := -t.basis.z
 	h.heading = atan2(face.x, face.z)
 	h.velocity = craft.velocity
-	if newly: h.reset_physics_interpolation(); h.camera.snap()
+	if newly: h.camera.softly()		# (crash) they climb in from where they stand (MuseHelicopter._on_the_way), so the view need not jump either
 
 func _unseat(actor: Object, pos: Vector3) -> void:
 	var h := actor as Human
 	if not is_instance_valid(h): return
+	var beside := h.state == Human.HELICOPTER and h.helicopter != null and pos.distance_to(h.global_position) < 8.0
 	h.helicopter = null; h.state = Human.WALK; h.collision_layer = 2 | 8; h.collision_mask = 1 | 4 | 16
-	h.put(pos, h.heading)
+	if beside: h.step_out(pos)
+	else: h.put(pos, h.heading)
 	for pet: Pet in main.pets.values():
 		if pet.following and pet.human == h: pet.home(pos - h.facing()* (1.2+pet.place*0.4), h.heading)
 

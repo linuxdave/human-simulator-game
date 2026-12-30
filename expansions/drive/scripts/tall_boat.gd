@@ -72,11 +72,16 @@ func aside(at: Vector2) -> Vector2:
 	return side * (signf(side.dot(off)) if absf(side.dot(off)) > 5.0 else signf(side.dot(Vector2(city.x, city.z))))
 
 
+var _kept := 0.0
+var _look_in := 0.0
 func _physics_process(dt: float) -> void:
+	if Slumber.lazy(self, 220.0): _kept += dt; return
+	dt += _kept; _kept = 0.0
 	var s := main.ship; var far := INF; if s and s.under_way(): far = s.at.distance_to(Vector2(global_position.x, global_position.z))
 	if not sails:
 		speed = 0.0; _yaw = rotate_toward(_yaw, _heading(), dt * 0.16)		# it swings round at its buoy
-		if main.playing and Engine.get_physics_frames() % 30 == 0 and bridge.is_shut() and far > 170.0 and Human.all.any(func(h: Human) -> bool: return h.global_position.distance_to(bridge.global_position) < SEEN): _pause -= dt * 30.0; if _pause <= 0.0: start()
+		_look_in -= dt; var look := _look_in <= 0.0; if look: _look_in += 0.25
+		if main.playing and look and bridge.is_shut() and far > 170.0 and Human.all.any(func(h: Human) -> bool: return h.global_position.distance_to(bridge.global_position) < SEEN): _pause -= 0.25; if _pause <= 0.0: start()
 	else:
 		var end := _curve.get_baked_length(); var left := end - d if out else d; var to := to_go(); var want := minf(FAST, sqrt(0.7 * left) + 0.12)
 		if to > 0.0 and bridge.tilt < Drawbridge.CLEARED: want = minf(want, sqrt(maxf(to - HALT, 0.0) * 0.9))

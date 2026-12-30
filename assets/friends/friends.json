@@ -1,0 +1,52 @@
+{
+ "dax": {
+  "tall": 1.251,
+  "hips": 0.402,
+  "tongue_out": false
+ },
+ "ciaran": {
+  "tall": 1.365,
+  "hips": 0.402,
+  "tongue_out": true
+ },
+ "roland": {
+  "tall": 1.284,
+  "hips": 0.402,
+  "tongue_out": false
+ },
+ "otto": {
+  "tall": 1.295,
+  "hips": 0.402,
+  "tongue_out": true
+ },
+ "turtle": {
+  "tall": 1.15,
+  "hips": 0.285,
+  "tongue_out": false,
+  "head": [
+   0.355,
+   0.3,
+   0.305
+  ],
+  "tummy": [
+   0.285,
+   0.3,
+   0.235
+  ]
+ },
+ "ottobot": {
+  "tall": 1.25,
+  "hips": 0.355,
+  "tongue_out": false,
+  "head": [
+   0.335,
+   0.3,
+   0.285
+  ],
+  "tummy": [
+   0.215,
+   0.3,
+   0.18
+  ]
+ }
+}

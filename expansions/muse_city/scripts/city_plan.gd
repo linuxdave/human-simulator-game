@@ -72,7 +72,7 @@ static func houses(b: Dictionary, turns: Dictionary) -> Dictionary:
 		if (many > 2 or depth < 4.8) and MuseFronts.DESIGNS[design].top == "gable": design = "walkup"		# its roof goes far back
 		if depth < 3.4 and MuseFronts.DESIGNS[design].top in ["eaves", "mansard"]: design = "clinker"
 		last = design; var floors := dice.randi_range(style.floors.x, style.floors.y); while floors > 1 and MuseFronts.height(design, floors) + { "mansard": 2.5, "gable": 3.2, "eaves": 1.2 }.get(MuseFronts.DESIGNS[design].top, 0.4) > roof: floors -= 1
-		var trade := _trade(b, int(q.id), w, many > 1, turns, used); var again := "=%d" % trade; var sign_ := MuseNames.number(trade, 0 if _named.has(int(q.id)) else int(turns.get(again, 0)) % 4); turns[again] = int(turns.get(again, 0)) + 1; var t: Array = MuseTrades.ALL[trade]; var grounds: Array = style.grounds; var ground: String = FITS.get(t[MuseTrades.ID], grounds[dice.randi_range(0, grounds.size() - 1)])
+		var trade := _trade(b, int(q.id), w, many > 1, turns, used); var again := "=%d" % trade; var sign_ := MuseNames.in_turn(trade, 0 if _named.has(int(q.id)) else int(turns.get(again, 0))); turns[again] = int(turns.get(again, 0)) + 1; var t: Array = MuseTrades.ALL[trade]; var grounds: Array = style.grounds; var ground: String = FITS.get(t[MuseTrades.ID], grounds[dice.randi_range(0, grounds.size() - 1)])
 		if ground == "cinema" and (w < 6.9 or many > 1): ground = "deco"
 		if (many > 1 or slim) and ground in STANDS: ground = "timber"
 		if w < 5.0 and ground in ["arcade", "deco"]: ground = "timber"
@@ -107,6 +107,7 @@ static func inside() -> Dictionary:
 static func _open_up(h: Dictionary, q: Array) -> void:
 	var trade := -1; for i in MuseTrades.ALL.size(): if MuseTrades.ALL[i][MuseTrades.ID] == q[1]: trade = i
 	h.trade = trade; h.sign = MuseNames.number(trade, int(q[2])); h.ground = "open"; h.inside = "in_" + String(q[0]); h.deep = float(q[3]); h.wood = MuseNames.wood(h.sign); h.cloth = MuseNames.cloth(h.sign); h.awning = "striped"; (h.fronts[0] as Dictionary).door = 0
+	var own: Array = FriendFronts.colours(h.id); if own.size(): h.ground = "friend"; h.wood = own[0]; h.cloth = own[1]		# (boards) Otto's friends paint their shops themselves
 
 
 ## Whose shop it is: one of its quarter, none of them twice in a plot, and each in its turn. Where the quarter has no more to offer, one from anywhere.

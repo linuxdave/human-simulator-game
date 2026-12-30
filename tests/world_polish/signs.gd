@@ -3,7 +3,7 @@ extends "res://tests/v20_review/base.gd"
 ## every loose letter (Label3D is only for what talks to the player), and at every board: what holds it, whether anything stands in front of it or it in something else,
 ## whether the letters fit, whether its pictures are the ones of the table, with small copies for the distance, and whether everything that is ever said on a strip fits there.
 ## --list 1 prints them all, --shots <file> writes a list of viewpoints for pictures.
-const TALK := ["speech", "mission", "prompt"]		# what a Label3D may be for; it says so in its meta "for"
+const TALK := ["speech", "mission", "prompt", "score"]		# what a Label3D may be for; it says so in its meta "for". A score is written on a board or a scale that is there, and changes while one plays: that cannot be painted beforehand
 const Painter := preload("res://tools/paint_signs.gd")
 var faces := {}				# of every mesh that was looked at, once
 var drawn: Array[MeshInstance3D] = []
@@ -18,6 +18,7 @@ func _ready() -> void:
 		if n is CharacterBody3D or n is RigidBody3D or n is Person: continue		# whoever walks past is not in the way for good
 		walk.append_array(n.get_children()); if n is Label3D: labels.append(n)
 		if n is MeshInstance3D and n.mesh: drawn.append(n); if n.has_meta("sign"): boards.append(n)
+	for n: Node in main.find_children("Roof_*", "Node3D", true, false): var g := MeshInstance3D.new(); g.mesh = load("res://assets/city_dress/pieces/billboard.res"); g.name = "Steel"; n.add_child(g); drawn.append(g)		# the steel on the roofs of the city is a crowd, and without a screen nobody can look into a crowd: here each of them stands for itself
 	letters(labels); painted(); strips(); await stand(boards)
 	if arg("--shots", "") != "": shots(boards)
 	done()
@@ -45,6 +46,7 @@ func letters(all: Array[Label3D]) -> void:
 				i = text.find("Label3D.new()", i + 5)
 	expect(makers.size() >= 5 and mute.is_empty(), "and whatever is made later says what it is for (%d places)" % makers.size(), mute)
 	var solid := all.filter(func(l: Label3D) -> bool: return l.get_meta("for", "") == "speech" and (l.no_depth_test or l.billboard == BaseMaterial3D.BILLBOARD_DISABLED)); expect(solid.is_empty(), "speech always turns to whoever listens and hides behind walls", solid.size())
+	var adrift := all.filter(func(l: Label3D) -> bool: return l.get_meta("for", "") == "score" and (l.no_depth_test or l.billboard != BaseMaterial3D.BILLBOARD_DISABLED)); expect(adrift.is_empty(), "a score stays on its board", adrift.size())
 	var meshes := drawn.filter(func(g: MeshInstance3D) -> bool: return g.mesh is TextMesh); expect(meshes.is_empty(), "and there is no lettering made of solid letters", meshes.size())
 
 
@@ -109,7 +111,7 @@ func own(g: Node) -> Node3D:
 func near(box: AABB, but: Node) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	for g in drawn:
-		if g == but or but != null and but.is_ancestor_of(g) or seen and not g.is_visible_in_tree() or not (g.global_transform * g.get_aabb()).intersects(box): continue
+		if not is_instance_valid(g) or g == but or but != null and but.is_ancestor_of(g) or seen and not g.is_visible_in_tree() or not (g.global_transform * g.get_aabb()).intersects(box): continue
 		if not faces.has(g.mesh): faces[g.mesh] = g.mesh.get_faces()
 		var f: PackedVector3Array = faces[g.mesh]; var inv := g.global_transform.affine_inverse(); var mine := inv * box; var at := g.global_transform
 		for i in range(0, f.size(), 3):
@@ -168,7 +170,7 @@ func stand(boards: Array[MeshInstance3D]) -> void:
 			if arg("--list", "") != "": say("hidden", "%s%s: letters %.2f %%, all %.2f %%; at a slant letters %.1f %%, all %.1f %% %s" % [name_, "" if side > 0.0 else " (back)", shut.x * 100.0, shut.y * 100.0, slant.x * 100.0, slant.y * 100.0, which])
 			if shut.x > 0.002 or slant.x > 0.12:
 				var by := []; for g in drawn:
-					if g == b or self_ and self_.is_ancestor_of(g) or not (g.global_transform * g.get_aabb()).intersects(zone) or seen and not g.is_visible_in_tree(): continue
+					if not is_instance_valid(g) or g == b or self_ and self_.is_ancestor_of(g) or not (g.global_transform * g.get_aabb()).intersects(zone) or seen and not g.is_visible_in_tree(): continue
 					var f: PackedVector3Array = faces[g.mesh]; var m := g.global_transform; var many_ := 0; for i in 11: for j in 5:
 						var p := at * Vector3((i / 10.0 - 0.5) * s.x * 0.94, (j / 4.0 - 0.5) * s.y * 0.88, side * (deep * 0.5 + 0.004)); for k in range(0, f.size(), 3): if Geometry3D.segment_intersects_triangle(p, p + at.basis.z * side * reach, m * f[k], m * f[k + 1], m * f[k + 2]) != null: many_ += 1; break
 					if many_: by.append("%s x%d %s" % [String(main.get_path_to(g)).right(46), many_, g.mesh.surface_get_material(0).resource_name if g.mesh.surface_get_material(0) else ""])

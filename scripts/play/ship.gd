@@ -160,7 +160,10 @@ func _home(b: int) -> void:
 
 
 # ---- sailing ---------------------------------------------------------------------------------------------------------
+var _kept := 0.0
 func _physics_process(dt: float) -> void:
+	if Slumber.lazy(self, 220.0): _kept += dt; return
+	dt += _kept; _kept = 0.0
 	_cool = maxf(_cool - dt, 0.0); var was := at; var turned := yaw
 	match state:
 		MOORED:

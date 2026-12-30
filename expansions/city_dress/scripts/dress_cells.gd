@@ -18,6 +18,13 @@ var trees := PackedVector3Array()		# for the map
 var stands := {}				# kind -> where, for the checks
 var lens: DressLens			# what thins out right in front of a camera
 var _bodies := {}
+var _near := {}				# square of ground (BLOCK) -> what can be knocked over there
+const BLOCK := 8.0
+
+## One thing that can be knocked over (Rumble): where its picture is in its crowd, which shapes are its own, where one sits on it. It can go, and come back exactly as it was.
+class Thing:
+	var kind := ""; var at := Transform3D(); var mid := Vector3.ZERO; var half := Vector3.ZERO		# where it stands; the middle of its box, and half its size
+	var crowd: MultiMesh; var i := -1; var own := Transform3D(); var body: StaticBody3D; var owners := PackedInt32Array(); var seats := PackedInt32Array(); var lens := -1; var gone := false; var speed := 1.2		# and from which speed on it gives way
 
 
 static func forget() -> void: _pieces.clear(); _own.clear(); _mats.clear(); _slims.clear(); DressLens.forget()
@@ -33,6 +40,7 @@ static func slims(at: Vector3, r: float) -> Array[RID]:
 static func build(gen: Node3D) -> DressCells:
 	# Nothing in here ever moves, so nothing is blended between two ticks: whatever steps out in front of a lens, or back, would be missing in one picture.
 	var c := DressCells.new(); c.name = "Dress"; c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; gen.add_child(c); c.lens = DressLens.new(); c.lens.name = "Lens"; c.add_child(c.lens); var d := Data.read("city_dress/things"); for k: String in d.sets: c._crowd(k, d.sets[k])
+	FriendAds.on_roofs(c, d.sets.billboard)		# (boards) what hangs on the steel up there, and who stands in front of it
 	c.lens.meet(); return c
 
 
@@ -44,14 +52,18 @@ func count(what: String) -> int:
 ## list: x, y, z, turn, size, one after another.
 func _crowd(kind: String, list: Array) -> void:
 	var p := piece(kind); if p.is_empty(): push_error("no such piece: " + kind); return
-	var where := PackedVector3Array(); var tree := kind.begins_with("trees/"); var slim: bool = p.solid.all(func(s: Array) -> bool: return _slim(s[1])) and DressLens.goes(p); var stand: Array[Transform3D] = []
+	var where := PackedVector3Array(); var tree := kind.begins_with("trees/"); var slim: bool = p.solid.all(func(s: Array) -> bool: return _slim(s[1])) and DressLens.goes(p); var stand: Array[Transform3D] = []; var falls := RumbleParts.has(kind); var mine: Array[Thing] = []; var box: AABB = p.mesh.get_aabb()
 	for i in range(0, list.size(), 5):
-		var at := Vector3(list[i], list[i + 1], list[i + 2]); var t := Transform3D(Basis(Vector3.UP, float(list[i + 3])).scaled(Vector3.ONE * float(list[i + 4])), at); stand.append(t); where.append(at)
-		_solid(p, t, slim); for s: Array in p.seats: seats.append([t * (s[0] as Vector3), (t.basis * (s[1] as Vector3)).normalized(), t * (s[2] as Vector3)])
+		var at := Vector3(list[i], list[i + 1], list[i + 2]); var t := Transform3D(Basis(Vector3.UP, float(list[i + 3])).scaled(Vector3.ONE * float(list[i + 4])), at); stand.append(t); where.append(at); var th: Thing = null
+		if falls: th = Thing.new(); th.kind = kind; th.at = t; th.mid = t * box.get_center(); th.half = box.size * 0.5 * float(list[i + 4]); th.speed = RumbleParts.facts()[kind].speed; mine.append(th); (_near.get_or_add(Vector2i(floori(th.mid.x / BLOCK), floori(th.mid.z / BLOCK)), []) as Array).append(th)
+		_solid(p, t, slim, th); for s: Array in p.seats:
+			if th: th.seats.append(seats.size())
+			seats.append([t * (s[0] as Vector3), (t.basis * (s[1] as Vector3)).normalized(), t * (s[2] as Vector3)])
 	stands[kind] = where; if tree: trees.append_array(where)
 	if tree and p.reach > 200.0: _wood(kind, p, stand); return
 	for q: Array in _heaps(p, stand, p.cell):
-		if not tree: lens.know(p, q[1], q[2], q[3])
+		var first := lens.know(p, q[1], q[2], q[3]) if not tree else -1
+		if falls: for i in (q[4] as PackedInt32Array).size(): var th := mine[q[4][i]]; th.crowd = q[1]; th.i = i; th.own = Transform3D(th.at.basis, th.at.origin - (q[2] as Vector3)); th.lens = first + i if first >= 0 else -1
 		for far in 2:
 			if far == 1 and p.shade >= p.reach or far == 0 and p.shade <= 0.0: continue
 			_stand(kind, q, "f" if far else "", p.shade * far, p.reach if far or p.shade >= p.reach else p.shade, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
@@ -65,13 +77,14 @@ func _wood(kind: String, p: Dictionary, stand: Array[Transform3D]) -> void:
 	for q: Array in _heaps(p, stand, WOOD.near): lens.know(p, q[1], q[2], q[3]); var g := _stand(kind, q, "", 0.0, 0.0, off); g.visibility_parent = g.get_path_to(large[Vector2i(floori(q[0].x * WOOD.near / WOOD.far), floori(q[0].y * WOOD.near / WOOD.far))])
 
 
-## Gathered by squares of ground: [square, crowd, its middle, who stands there].
+## Gathered by squares of ground: [square, crowd, its middle, who stands there, the how manieth of its kind each of them is].
 func _heaps(p: Dictionary, stand: Array[Transform3D], cell: float) -> Array:
-	var cells := {}; var r := []; for t in stand: (cells.get_or_add(Vector2i(floori(t.origin.x / cell), floori(t.origin.z / cell)), []) as Array).append(t)
+	var cells := {}; var r := []; for i in stand.size(): (cells.get_or_add(Vector2i(floori(stand[i].origin.x / cell), floori(stand[i].origin.z / cell)), []) as Array).append(i)
 	for c: Vector2i in cells:
-		var all: Array = cells[c]; var mid := Vector3((c.x + 0.5) * cell, float((all[0] as Transform3D).origin.y), (c.y + 0.5) * cell); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = p.mesh; mm.instance_count = all.size()
+		var which := PackedInt32Array(cells[c]); var all := []; for i in which: all.append(stand[i])
+		var mid := Vector3((c.x + 0.5) * cell, float((all[0] as Transform3D).origin.y), (c.y + 0.5) * cell); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = p.mesh; mm.instance_count = all.size()
 		for i in all.size(): var t: Transform3D = all[i]; mm.set_instance_transform(i, Transform3D(t.basis, t.origin - mid))
-		r.append([c, mm, mid, all])
+		r.append([c, mm, mid, all, which])
 	return r
 
 
@@ -81,13 +94,38 @@ func _stand(kind: String, q: Array, what: String, from: float, to: float, shadow
 
 
 ## Slim ones that thin out right in front of a lens get a body of their own, so that the camera knows they need not stop it.
-func _solid(p: Dictionary, t: Transform3D, slim: bool) -> void:
+func _solid(p: Dictionary, t: Transform3D, slim: bool, th: Thing = null) -> void:
 	if p.solid.is_empty(): return
 	var c := Vector3i(floori(t.origin.x / HEAP), floori(t.origin.z / HEAP), int(slim)); if not _bodies.has(c): var b := StaticBody3D.new(); b.name = "Things_%d_%d%s" % [c.x, c.y, "_slim" if slim else ""]; b.collision_layer = 1 | CameraRig.THINS if slim else 1; b.collision_mask = 0; add_child(b); _bodies[c] = b; if slim: _slims[Vector2i(c.x, c.y)] = b.get_rid()
 	var body: StaticBody3D = _bodies[c]; var k := t.basis.get_scale().x; var stand := Transform3D(t.basis.orthonormalized(), t.origin)
 	for s: Array in p.solid:
 		var shape: Shape3D = s[1]; if absf(k - 1.0) > 0.01: shape = _sized(shape, k)
-		var own: Transform3D = s[0]; var o := body.create_shape_owner(body); body.shape_owner_set_transform(o, stand * Transform3D(own.basis, own.origin * k)); body.shape_owner_add_shape(o, shape)
+		var own: Transform3D = s[0]; var o := body.create_shape_owner(body); body.shape_owner_set_transform(o, stand * Transform3D(own.basis, own.origin * k)); body.shape_owner_add_shape(o, shape); if th: th.owners.append(o)
+	if th: th.body = body
+
+
+# ---- what comes loose (Rumble) -------------------------------------------------------------------------------------------
+## What can be knocked over, and whose middle lies within that many metres of there.
+func around(at: Vector3, reach: float) -> Array[Thing]:
+	var out: Array[Thing] = []
+	for x in range(floori((at.x - reach) / BLOCK), floori((at.x + reach) / BLOCK) + 1):
+		for z in range(floori((at.z - reach) / BLOCK), floori((at.z + reach) / BLOCK) + 1):
+			for th: Thing in _near.get(Vector2i(x, z), DressLens.NONE): if absf(th.mid.x - at.x) < reach and absf(th.mid.z - at.z) < reach and absf(th.mid.y - at.y) < reach + 2.0: out.append(th)
+	return out
+
+
+## Its picture and its solid shapes go; something else stands there now.
+func go(th: Thing) -> void:
+	if th.gone: return
+	th.gone = true; if th.lens >= 0: lens.gone(th.lens, true)
+	th.crowd.set_instance_transform(th.i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), th.own.origin)); for o in th.owners: th.body.shape_owner_set_disabled(o, true)
+
+
+## There it stands again, as if nothing had happened.
+func come(th: Thing) -> void:
+	if not th.gone: return
+	th.gone = false; th.crowd.set_instance_transform(th.i, th.own); if th.lens >= 0: lens.gone(th.lens, false)
+	for o in th.owners: th.body.shape_owner_set_disabled(o, false)
 
 
 ## No wider than what may stand between a player and the camera for a moment (CameraRig._width measures it the same way).
@@ -122,7 +160,7 @@ static func piece(kind: String) -> Dictionary:
 			p.mesh = Packs.mesh(q[0], q[1])
 			match q[1]:
 				"paris_streetlight_01b_1": p.solid.append(_post(0.12, 4.5))
-				"paris_trashcan_01a_1": p.solid.append(_post(0.34, 1.1))
+				"paris_trashcan_01a_1": p.solid.append(_post(0.34, 1.1)); _lamplit(p.mesh)
 				"bux_hedge_box_long_low_1":		# lies aslant in its own frame, and by itself its leaves are nearly black
 					var s := _box(Vector3(-1.95, 0, -0.5), Vector3(1.95, 1.24, 0.5)); s[0] = Transform3D(Basis(Vector3.UP, -ASKEW), s[0].origin); p.solid.append(s)
 					p.look = p.mesh.surface_get_material(0).duplicate(); (p.look as ShaderMaterial).set_shader_parameter("tint", Color(2.1, 2.3, 1.6))
@@ -130,6 +168,13 @@ static func piece(kind: String) -> Dictionary:
 		_: _of_ours(kind, p)
 	if p.get("mesh") == null: return {}
 	p.cell = 64.0 if p.reach > 200.0 else 40.0 if p.reach > 80.0 else 26.0; p.shade = minf(p.shade, p.reach); _pieces[kind] = p; return p
+
+
+## The old town's own paint knows nothing of our street lamps: a bin was a black hole by night.
+static func _lamplit(mesh: Mesh) -> void:
+	for i in mesh.get_surface_count():
+		var b := mesh.surface_get_material(i) as StandardMaterial3D; if b == null: continue
+		var m := ShaderMaterial.new(); m.resource_name = "city pack"; m.shader = preload("res://shaders/dress_pack.gdshader"); m.set_shader_parameter("paint", b.albedo_texture); m.set_shader_parameter("bumps", b.normal_texture); m.set_shader_parameter("feel", b.roughness_texture); m.set_shader_parameter("lamp_map", load("res://assets/city_dress/lamps.png")); mesh.surface_set_material(i, m)
 
 
 ## book: what is solid; leaf: what is cut out along its edge; print: posters and boards. indoors: behind a pane, in the light of a shop.

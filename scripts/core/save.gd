@@ -139,6 +139,7 @@ func clean(d: Dictionary) -> Dictionary:
 	if d.get("landfill") is Dictionary: s.landfill = d.landfill.duplicate(true)
 	if d.get("unplace") is Dictionary: s.unplace = d.unplace.duplicate(true)
 	if d.get("nibbling") is Dictionary: s.nibbling = d.nibbling.duplicate(true)
+	if d.get("friend_shops") is Dictionary: s.friend_shops = d.friend_shops.duplicate(true)
 	for key: String in ["dyes", "dyes2"]:
 		if d.get(key) is Dictionary:
 			for id in d[key]:

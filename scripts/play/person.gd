@@ -47,6 +47,7 @@ var _model: Node3D
 var scale_ := 1.0
 var sleepy := false					# goes back to sleep whatever happens
 var _limp: LooseLimbs
+var face: FriendFace				# only Otto's friends have one that moves
 var _down := -1.0					# seconds on the ground after flying, or less than nothing
 var _hopped := false
 var _mid := 0.9
@@ -63,10 +64,18 @@ static func library() -> void:
 	s.free()
 
 
+## Where somebody's body is kept. Otto's friends have a folder of their own, and a face that moves (FriendFace).
+static func body_of(who: String) -> String: var f := "res://assets/friends/%s.gltf" % who; return f if ResourceLoader.exists(f) else "res://assets/people/%s.gltf" % who
+## How tall everybody is, and how high their hips are: the people of the town and the friends.
+static func sizes() -> Dictionary:
+	var a: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/people/people.json")); if FileAccess.file_exists("res://assets/friends/friends.json"): a.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/friends/friends.json")))
+	return a
+
+
 func setup(c: Crowd, data: Dictionary, size: Dictionary) -> void:
 	library(); crowd = c; human = c.human; d = data; title = d.name; name = String(d.who).to_pascal_case(); tall = size.tall; hips = size.hips; _r.seed = hash(d.who); sync_to_physics = false; collision_layer = 8 | 16; collision_mask = 0; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var col := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.26; cap.height = tall; col.shape = cap; col.position.y = tall * 0.5; add_child(col)
-	var s: Node3D = (load("res://assets/people/%s.gltf" % d.who) as PackedScene).instantiate(); _model = s; add_child(s); sk = s.find_children("*", "Skeleton3D", true, false)[0]; sk.motion_scale = hips; ap = AnimationPlayer.new(); add_child(ap); ap.root_node = ap.get_path_to(sk.get_parent()); ap.add_animation_library("", clips); ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var s: Node3D = (load(body_of(d.who)) as PackedScene).instantiate(); _model = s; add_child(s); face = FriendFace.on(s); sk = s.find_children("*", "Skeleton3D", true, false)[0]; sk.motion_scale = hips; ap = AnimationPlayer.new(); add_child(ap); ap.root_node = ap.get_path_to(sk.get_parent()); ap.add_animation_library("", clips); ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; m.visibility_range_end = 150.0; m.custom_aabb = AABB(Vector3(-1.2, -0.4, -1.2), Vector3(2.4, 2.8, 2.4)); if String(m.name).begins_with("m_hat"): hat = m
 	_look = LookAtModifier3D.new(); _look.bone_name = "head"; _look.forward_axis = SkeletonModifier3D.BONE_AXIS_PLUS_Z; _look.primary_rotation_axis = Vector3.AXIS_Y; _look.use_secondary_rotation = true; _look.use_angle_limitation = true; _look.symmetry_limitation = true; _look.primary_limit_angle = deg_to_rad(130); _look.secondary_limit_angle = deg_to_rad(70); _look.influence = 0.0; sk.add_child(_look); _look.target_node = _look.get_path_to(crowd.eyes); _limp = LooseLimbs.new(); sk.add_child(_limp)
 	if d.has("wear"): var on := BoneAttachment3D.new(); on.bone_name = "head"; sk.add_child(on); var g := MeshInstance3D.new(); g.mesh = Packs.mesh(d.get("wear_pack", "farm_hats"), d.wear); var o: Array = d.get("wear_at", [0.0, 0.0, 12.0]); g.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(o[2])).scaled(Vector3.ONE * float(d.get("wear_k", 0.50))), Vector3(0, tall - 0.080 + float(o[0]), 0.012 + float(o[1])) - sk.get_bone_global_rest(sk.find_bone("head")).origin); g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; g.visibility_range_end = 150.0; on.add_child(g)
@@ -138,9 +147,9 @@ func _leave_chair() -> void:
 	if chair and state == SIT: chair.freeze = false; chair.apply_central_impulse(-facing() * chair.mass * 1.2); global_position += facing() * 0.45
 
 
-## Sent flying by something fast. It never hurts.
+## Sent flying by something fast. It never hurts. Otto's friends are guests of honour: they stay on their feet, whatever comes along.
 func bowl(v: Vector3) -> void:
-	if state == FLY: return
+	if state == FLY or FriendRoster.safe(self): return
 	_leave_chair(); _v = Vector3(v.x, 0, v.z).limit_length(9.0) * 0.75 + Vector3.UP * clampf(v.length() * 0.42, 3.0, 5.2); _spin = _r.randf_range(5.0, 8.0) * (1.0 if _r.randf() < 0.5 else -1.0); _tip = 0.0; _down = -1.0; _hopped = false; _mid = 0.9; _limp.begin(_v); _go(FLY, 9.0); play("scared", 0.1); collision_layer = 8; Save.state.stats.bowled = int(Save.state.stats.get("bowled", 0)) + 1; Bus.bowled.emit(self)
 
 
@@ -200,6 +209,8 @@ func _live(dt: float, far: float) -> void:
 	# eyes on you: when you are close, or odd
 	var stare := 0.0; if calm() and far < 30.0 and up and flat < 7.0 and Vector2(to.x, to.z).normalized().dot(Vector2(sin(yaw), cos(yaw))) > -0.35: stare = 0.85 if flat < 3.2 or rush > 6.0 or human.tongue.busy() or human.state == Human.FLOP or _quiet > 0.0 else 0.0
 	_look.influence = move_toward(_look.influence, stare, dt * 2.2); _look.active = _look.influence > 0.01
+	if face: face.away(far)
+	if face and far < FriendFace.NEAR: face.live(dt, _said > 0.35, crowd.face(human).global_position if stare > 0.0 or (calm() and flat < 5.0) else Vector3.INF)
 	if calm() and up and flat < 9.0 and human.playing(): _mind_you(to, flat, rush)
 	if up and flat < 0.70 and calm() and state != SIT and human.state == Human.WALK and human.wish.dot(-to) > 0.05: _give_way(to, dt)
 	match state:
@@ -223,7 +234,7 @@ func _live(dt: float, far: float) -> void:
 ## Scooters, belly flops and flying furniture.
 func _mind_you(to: Vector3, flat: float, rush: float) -> void:
 	var v := human.velocity; v.y = 0.0; var closing := -Vector2(v.x, v.z).dot(Vector2(to.x, to.z).normalized())
-	if human.perch() and closing > 4.0:
+	if human.perch() and closing > 4.0 and not FriendRoster.safe(self):
 		var miss := absf(Vector2(to.x, to.z).cross(Vector2(v.x, v.z).normalized()))
 		if flat < 0.95: bowl(v)
 		elif flat / closing < 0.62 and miss < 1.2 and state != DODGE and _quiet < 2.0:

@@ -76,7 +76,7 @@ func leave(out := Vector3.ZERO) -> void:
 func _physics_process(dt: float) -> void:
 	_cool = maxf(_cool - dt, 0.0)
 	if rider == null:
-		super._physics_process(dt); if sleeping: return
+		if sleeping: return
 		if _held: _slide = 0.6
 		_slide = maxf(_slide - dt, 0.0); physics_material_override.friction = 0.4 if _slide > 0.0 else 1.0		# the brake goes on when nobody pulls it: it does not slide away down a hill
 

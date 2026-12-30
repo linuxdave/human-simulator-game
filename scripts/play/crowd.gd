@@ -75,6 +75,8 @@ func near(p: Person) -> Array: return _near.get(p, [])
 func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d(); eye = c.global_position if c else human.global_position; _tick += 1; for h in Human.all: face(h).global_position = h.global_position + Vector3.UP * 1.62
 	if people.is_empty(): return
+	if _far.size() == people.size(): if _tick % 3 == 0: _bedtime(people[(_tick / 3) % people.size()])
+	if _far.size() == people.size(): return		# nobody there to bump into anybody
 	var p := people[_tick % people.size()]; var a := []; for o in people: if o != p and o.global_position.distance_squared_to(p.global_position) < 9.0: a.append(o)
 	_near[p] = a
 	if _tick % 6 == 0: _flying_things()
@@ -90,7 +92,16 @@ func _bedtime(p: Person) -> void:
 	var far := gap(p.global_position); var c := get_viewport().get_camera_3d(); if not (far > 48.0 or (far > 15.0 and c and not c.is_position_in_frustum(p.global_position + Vector3.UP))) or not p.calm(): return
 	if up: _abed.erase(p)
 	else: _abed[p] = true
-	p.visible = up; p.process_mode = Node.PROCESS_MODE_INHERIT if up else Node.PROCESS_MODE_DISABLED; p.collision_layer = 24 if up else 0
+	p.visible = up; p.collision_layer = 24 if up else 0; _wake(p)
+
+
+## Two things switch somebody off: it is night, or nobody is anywhere near (Slumber says so).
+var _far := {}
+func away(far: bool, p: Person) -> void:
+	if far: _far[p] = true
+	else: _far.erase(p)
+	_wake(p)
+func _wake(p: Person) -> void: p.process_mode = Node.PROCESS_MODE_DISABLED if _abed.has(p) or _far.has(p) else Node.PROCESS_MODE_INHERIT
 
 
 ## A chair in the back at speed counts as an accident.

@@ -20,6 +20,7 @@ var spot := Vector3.ZERO	# the place on it, in its own space (or in the world)
 var on_thing := false		# stuck to something that could vanish
 var rest := 0.0
 var goal := {}				# what the aim has picked: {node, point, kind}
+var _looked := -1			# for which picture that was
 var tube: MeshInstance3D
 var mat: ShaderMaterial
 var tap := 0.0
@@ -43,8 +44,9 @@ func target_point() -> Vector3: return tip
 func tick(dt: float) -> void:
 	tap += dt; var mouth := human.mouth(); if human.state == Human.PREY: goal = {}; return		# nobody has an appetite just now
 	if state == IN:
-		if not human.asleep or not human.puppet.is_empty(): goal = aim()
-		if human.pressed("tongue") and human.state != Human.FLOP: _shoot()
+		var wanted := human.pressed("tongue") and human.state != Human.FLOP; var picture := Engine.get_process_frames()		# once for every picture is enough to show it, and once more when it matters
+		if (picture != _looked or wanted or not human.puppet.is_empty()) and (not human.asleep or not human.puppet.is_empty()): _looked = picture; goal = aim()
+		if wanted: _shoot()
 		return
 	match state:
 		OUT:

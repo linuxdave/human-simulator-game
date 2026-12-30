@@ -510,11 +510,11 @@ def roofs():
 		if not r[8]: continue
 		o, yaw = local(r[:2]), r[2]; x0, x1, z0, z1, y = r[3:8]; h = HOMES[r[10]]; far = ray(o + out(yaw) * 0.6, out(yaw), 90)[0] or 90.0
 		if x1 - x0 > 6.4 and z1 - z0 > 3.0: best.append((far * (0.75 + 0.25 * min(y / 14, 1)), r))
-	sign = Deck(["billboard_nibble", "billboard_two", "billboard_cheese", "billboard_sparkle", "billboard_fry"], 6); taken_ = {}
+	sign = Deck(["billboard"], 6); taken_ = {}		# whose face hangs on which: FriendAds.ROOFS, in this order
 	for score, r in sorted(best, key=lambda b: -b[0]):
 		o, yaw = local(r[:2]), r[2]; x0, x1, z0, z1, y = r[3:8]
 		if score < 24 or any(np.hypot(*(o - e)) < 62 for e in spots) or len(spots) >= 18: continue
-		spots.append(o); m = (x0 + x1) / 2; put(sign.draw(), o + along(yaw) * m + out(yaw) * (z1 - 1.0), yaw, 1.0, WALK + y); taken_[r[10]] = z1 - 2.8; n["billboards"] += 1; light(o + out(yaw) * 3, 0.15)
+		spots.append(o); m = (x0 + x1) / 2; up = 1.9 if r[9] == "deco" else 0.0; put(sign.draw(), o + along(yaw) * m + out(yaw) * (z1 - 1.0), yaw, 1.0, WALK + y + up); up and put("billboard_trestle", o + along(yaw) * m + out(yaw) * (z1 - 1.0), yaw, 1.0, WALK + y); taken_[r[10]] = z1 - 2.8; n["billboards"] += 1; light(o + out(yaw) * 3, 0.15)
 	for r in TOWN["roof"]:
 		if not r[8]: continue
 		o, yaw = local(r[:2]), r[2]; x0, x1, z0, z1, y = r[3:8]; h = HOMES[r[10]]; z1 = taken_.get(r[10], z1)

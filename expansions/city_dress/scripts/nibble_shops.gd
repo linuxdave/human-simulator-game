@@ -56,7 +56,7 @@ func _room(h: Dictionary, at_: Transform3D, said: Dictionary) -> void:
 		elif String(q[0]) == "@toy_gummy": _gummy(r, Vector3(q[1], q[2], q[3]), q[4])
 	if fun.crowd == null: return
 	var i := 0
-	for q: Array in r.facts.posts: var s := fun.crowd._place(r.transform, Vector3(q[0], 0.012, q[2]), Vector3(sin(float(q[3])), 0, cos(float(q[3]))), Vector3(q[0], 0.012, q[2]), true); s["do"] = DO; s["own"] = r.words.keeper; s["keep"] = true
+	if not FriendShops.keeps(r.trade): for q: Array in r.facts.posts: var s := fun.crowd._place(r.transform, Vector3(q[0], 0.012, q[2]), Vector3(sin(float(q[3])), 0, cos(float(q[3]))), Vector3(q[0], 0.012, q[2]), true); s["do"] = DO; s["own"] = r.words.keeper; s["keep"] = true
 	for q: Array in r.facts.seats: i += 1; if i % 3 == 1 and r.trade in ["barber", "bakery", "laundry"]: fun.crowd._place(r.transform, q[0], q[1], q[2], true)		# a customer
 
 
@@ -94,7 +94,9 @@ func furnish(r: Room, m: ArrayMesh) -> void:
 		var n := String(q[0]); if not n.begins_with("@"): continue
 		var g := picture(load("res://assets/city_dress/pieces/%s.res" % n.trim_prefix("@")), true); g.transform = Transform3D(Basis(Vector3.UP, float(q[4])), Vector3(q[1], q[2], q[3])); r.add_child(g); r.home[g] = g.transform; (r.toys.get_or_add(n.trim_prefix("@toy_"), []) as Array).append(g)
 	r.m = { "bear": 0.0, "bear_v": 0.0, "rise": 0.0, "dough": 0, "gong": 0.0, "gong_v": 0.0, "sing": 0.0, "head": 0.0, "lever": 0.0, "up": 0.0, "rabbit": 0.0, "spin": 0.0, "globe": 0.0, "puck": Vector2(0.1, 0.2), "puck_v": Vector2.ZERO, "eyes": 0.0 }
+	if fun.friends: fun.friends.open(r)
 func _clear(r: Room) -> void:
+	if fun.friends: fun.friends.shut(r)
 	if r.mirror: r.mirror.queue_free(); r.mirror = null; r.taken = -9.0
 	r.look.queue_free(); r.look = null; for g: Node in r.home: g.queue_free()
 	r.home.clear(); r.toys.clear()
@@ -158,9 +160,10 @@ func _slide(r: Room, g: MeshInstance3D, dt: float) -> void:
 ## A bear of gum: whoever runs into it or lands on it flies off again.
 func _gummy(r: Room, at: Vector3, yaw: float) -> void:
 	var b := StaticBody3D.new(); b.name = "Bear"; b.collision_layer = 1; b.collision_mask = 0; b.transform = Transform3D(Basis(Vector3.UP, yaw), at); for s: Array in DressCells.facts("toy_gummy").solid: var c := CollisionShape3D.new(); c.transform = s[0]; c.shape = s[1]; b.add_child(c)
-	r.add_child(b); var zone := Area3D.new(); zone.name = "AtBear"; zone.collision_layer = 0; zone.collision_mask = 2; zone.monitorable = false; zone.transform = b.transform; var shape := CylinderShape3D.new(); shape.radius = 0.62; shape.height = 2.1; var c := CollisionShape3D.new(); c.shape = shape; c.position.y = 1.05; zone.add_child(c); r.add_child(zone); zone.body_entered.connect(_boing.bind(r, b))
+	r.add_child(b); var zone := Area3D.new(); zone.name = "AtBear"; zone.collision_layer = 0; zone.collision_mask = 2; zone.monitorable = false; zone.transform = b.transform; var shape := CylinderShape3D.new(); shape.radius = 0.80; shape.height = 2.1; var c := CollisionShape3D.new(); c.shape = shape; c.position.y = 1.05; zone.add_child(c); r.add_child(zone); zone.body_entered.connect(_boing.bind(r, b))
 func _boing(o: Node3D, r: Room, bear: Node3D) -> void:
-	var h := o as Human; if h == null or h.state != Human.WALK or r.look == null or _t < float(_soft.get(h.player, 0.0)) or (Vector2(h.velocity.x, h.velocity.z).length() < 5.4 and h.velocity.y > -2.0): return
+	var h := o as Human; if h == null or h.state != Human.WALK or r.look == null or _t < float(_soft.get(h.player, 0.0)): return
+	var to := Vector2(bear.global_position.x - h.global_position.x, bear.global_position.z - h.global_position.z); var v := Vector2(h.velocity.x, h.velocity.z); if not (v.length() > 5.4 and v.dot(to.normalized()) > 3.0 or h.velocity.y < -2.0 and to.length() < 0.95): return		# a little before the tummy, as long as one is still fast: at the tummy itself one already stands
 	var away := h.global_position - bear.global_position; away.y = 0.0; away = bear.global_basis.z if away.length() < 0.1 else away.normalized(); _soft[h.player] = _t + 0.5; h.flung(away * 5.2 + Vector3.UP * 3.6); r.m.bear_v = -5.5; Sfx.play("city_boing", bear.global_position + Vector3.UP, 0.0, randf_range(0.8, 1.0))
 
 
@@ -215,11 +218,13 @@ func do_off(h: Human, t: NibbleTalk.Thing) -> void:
 	Sfx.play("city_off", _before(t), 2.0); await fun.wait(0.35); if is_instance_valid(h) and h.state == Human.WALK: h.tongue.let_go(); h.state = Human.FLOP; h.flop_left = 2.0
 ## What comes out of the big hat is never what one was looking for.
 func do_hat(h: Human, t: NibbleTalk.Thing) -> void:
+	if fun.friends and fun.friends.toy(h, "hats"): return		# whoever keeps this shop does it with a wand (RoleHat)
 	var r := _of(t); Sfx.play("city_rustle", _before(t, 1.0, 1.2), 0.0, 0.9); await fun.wait(0.5); if not is_instance_valid(h): return
 	if r and t.asked % 4 == 0: r.m.rabbit = 2.6; Sfx.play("dump_squeak", _before(t, 1.2, 1.4), 0.0, 1.6); fun.tell(h, ["Occupied!", "He says: not now.", "Knock first, says the rabbit."][(t.asked / 4) % 3], 2.8); return
 	var all: Array = NibbleLoose.KINDS.keys(); fun.loose.pop(all[randi() % all.size()], _before(t, 1.35, 1.45), t.out() * randf_range(1.6, 2.6) + Vector3.UP * randf_range(3.4, 4.6)); Fx.confetti(fun.main.world, _before(t, 1.35, 1.4)); if t.asked % 2: fun.tell(h, fun.talk.say("tophat", fun.talk.words.kinds.tophat.say), 3.0)
 func do_tryhat(h: Human, t: NibbleTalk.Thing) -> void: Sfx.play("city_rustle", _before(t), -2.0, 1.1); try_on(h, "hat")
 func do_cut(h: Human, t: NibbleTalk.Thing) -> void:
+	if fun.friends and fun.friends.toy(h, "barber"): return		# whoever keeps this shop does it properly (RoleBarber)
 	var tone: Color = [Color(0.36, 0.20, 0.10), Color(0.80, 0.50, 0.18), Color(0.10, 0.09, 0.09), Color(0.86, 0.72, 0.40)][randi() % 4]
 	for i in 2: Sfx.play("city_snip", t.at + Vector3.UP * 1.6, 0.0, randf_range(0.92, 1.1)); if is_instance_valid(h): Fx.burst(fun.main.world, h.global_position + Vector3.UP * 1.75, 16, 1.2, Vector2(0.09, 0.02), 1.6, 70.0, [tone, tone * 0.7, tone.lightened(0.2)], -5.0); await fun.wait(0.9)
 	if is_instance_valid(h): try_on(h, "hair")
@@ -227,6 +232,8 @@ func do_cut(h: Human, t: NibbleTalk.Thing) -> void:
 func try_on(h: Human, slot: String) -> void:
 	var all := Data.items.keys().filter(func(id: String) -> bool: return Data.items[id].slot == slot and (Data.items[id].wear.has("mesh") or Data.items[id].wear.has("kind"))); var had: String = _tried[h.player][2] if _tried.has(h.player) else String(h.outfit().get(slot, "")); all.erase(had); if all.is_empty(): return
 	var id: String = all[randi() % all.size()]; var o := h.outfit().duplicate(); o[slot] = id; h.rig.dress(o); _tried[h.player] = [_t + MINUTE, slot, id]; Fx.burst(fun.main.world, h.global_position + Vector3.UP * 1.9, 14, 0.8, Vector2(0.05, 0.05), 1.8, 50.0, [Color(1.0, 0.9, 0.5), Color(1, 1, 1)], -2.0, true)
+## The whole look of somebody else, for a minute.
+func borrow(h: Human, look: Dictionary) -> void: h.rig.dress(look); _tried[h.player] = [_t + MINUTE, "hat", String(look.get("hat", ""))]
 func do_globe(_h: Human, t: NibbleTalk.Thing) -> void: var r := _of(t); if r: r.m.spin = 11.0; Sfx.play("city_squeal", _before(t), -14.0, 1.4)
 func do_puck(h: Human, t: NibbleTalk.Thing) -> void:
 	var r := _of(t); Sfx.play("city_puck", _before(t), 0.0); if r == null: return

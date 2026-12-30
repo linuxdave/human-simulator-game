@@ -11,7 +11,7 @@ const LONG := 6.0235					# how much wider than high the name is
 const INK := Color(0.055, 0.058, 0.062)
 const BRASS := Color(0.80, 0.60, 0.26)
 const STEEL := Color(0.62, 0.64, 0.66)
-const KINDS := ["timber", "arcade", "modern", "deco", "cinema", "market", "stoop", "loading", "open"]
+const KINDS := ["timber", "arcade", "modern", "deco", "cinema", "market", "stoop", "loading", "open", "friend"]		# friend: as open, but what hangs over its door and beside it comes from FriendFronts
 
 
 ## door: -1, 0 or 1, on the left, in the middle, on the right; 2 where there is none, round the corner from it. awning: "", "plain", "striped", "round".
@@ -30,7 +30,7 @@ static func into(k: MuseKit, kind: String, w: float, ends: Vector2, door: int, a
 		"market": _market(k, x0, x1, q)
 		"stoop": _stoop(k, x0, x1, q)
 		"loading": _loading(k, x0, x1, q)
-		"open": _open(k, x0, x1, q)
+		"open", "friend": q.friend = kind == "friend"; _open(k, x0, x1, q)
 
 
 # ---- pieces --------------------------------------------------------------------------------------------------------------
@@ -339,7 +339,7 @@ static func _open(k: MuseKit, x0: float, x1: float, q: Dictionary) -> void:
 	k.mould(PackedVector2Array([Vector2(0, 0), Vector2(0.10, 0.02), Vector2(0.13, 0.08), Vector2(0.26, 0.13), Vector2(0.30, 0.19), Vector2(0.36, 0.22), Vector2(0.36, 0.28), Vector2(0.0, 0.34)]), x0, x1, 4.02, 0.0, e.x, e.y); var n := roundi(w / 0.17)
 	for i in n: k.block(Vector3(x0 + w * (i + 0.25) / n, 4.045, 0.10), Vector3(x0 + w * (i + 0.75) / n, 4.115, 0.20), MuseKit.K)
 	k.use(S.TIN, S.OWN, Color(0.36, 0.38, 0.40)); k.quad(Vector3(x0 - 0.37 * e.x, 4.335, 0.37), Vector3(x1 + 0.37 * e.y, 4.335, 0.37), Vector3(x1, 4.40, 0.0), Vector3(x0, 4.40, 0.0)); k.use(S.METAL, S.OWN, BRASS); k.block(Vector3(a, -0.01, -0.30), Vector3(b, 0.014, 0.02), MuseKit.K | MuseKit.U)
-	_awning(k, a - 0.08, b + 0.08, 3.28, q); _blade(k, x1 - pil * 0.5, 4.86, q)
+	_awning(k, a - 0.08, b + 0.08, 3.28, q); if not q.friend: _blade(k, x1 - pil * 0.5, 4.86, q)
 
 
 # ---- the steps of a town house -------------------------------------------------------------------------------------------

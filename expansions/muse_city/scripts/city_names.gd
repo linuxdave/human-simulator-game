@@ -82,6 +82,8 @@ enum { BOARD, INK, EDGE, WOOD, CLOTH }
 static func trade(sign_: int) -> int: return sign_ % 64
 static func which(sign_: int) -> int: return sign_ / 64
 static func number(trade_: int, which_: int) -> int: return trade_ + 64 * which_
+## Which name a shop gets when it is its turn. Otto's friends have the names of theirs to themselves, so that whoever has read a board looks for one shop and finds one: anybody else who would be called so takes one of the other three.
+static func in_turn(trade_: int, turn: int) -> int: var w := turn % 4; return number(trade_, w) if title(number(trade_, w)) not in FriendRoster.all().values().map(func(q: Dictionary) -> String: return q.shop) else number(trade_, (w + 1 + turn / 4 % 3) % 4)
 ## The colours of a front: those of its trade, or those of its other name.
 static func wood(sign_: int) -> Color: var t: Array = MuseTrades.ALL[trade(sign_)]; return Color(String(t[MuseTrades.WOOD])) if which(sign_) == 0 else Color(String(SCHEMES[MORE[t[MuseTrades.ID]][which(sign_) - 1][3]][WOOD]))
 static func cloth(sign_: int) -> Color: var t: Array = MuseTrades.ALL[trade(sign_)]; return Color(String(t[MuseTrades.CLOTH])) if which(sign_) == 0 else Color(String(SCHEMES[MORE[t[MuseTrades.ID]][which(sign_) - 1][3]][CLOTH]))

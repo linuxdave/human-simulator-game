@@ -160,6 +160,10 @@
   [
    5.5,
    11.3
+  ],
+  [
+   6.8,
+   10.6
   ]
  ],
  "gifts": {
@@ -198,6 +202,7 @@
   "nib_bells": "nib_clock",
   "nib_ducks": "nib_duck",
   "nib_cheese": "nib_cheese",
+  "nib_friends": "nib_cactus",
   "un_cue": "un_bell",
   "un_calves": "un_stool",
   "un_tea": "un_teapot",
@@ -240,6 +245,7 @@
   "nib_clock": "A clock has been delivered to your house. It is five minutes fast. So were you.",
   "nib_duck": "A rubber duck has been delivered to your house. It is from all of them.",
   "nib_cheese": "A whole cheese has been delivered to your house. Please do not roll it down the stairs.",
+  "nib_cactus": "A cactus has been delivered to your house. It is made of sweets. It says ouch all the same.",
   "un_bell": "A bell has been delivered to your house. It is for knowing when to begin.",
   "un_stool": "A footstool has been delivered to your house. It followed somebody home.",
   "un_teapot": "A teapot has been delivered to your house. The Aunts say: one lump, and keep it warm.",
@@ -325,6 +331,7 @@
   "nib_can": "A watering can",
   "nib_boombox": "A boom box from the city",
   "nib_king_w": "A king",
+  "nib_cactus": "A gummy cactus",
   "un_bell": "A bell",
   "un_stool": "A footstool",
   "un_teapot": "A teapot for giants",

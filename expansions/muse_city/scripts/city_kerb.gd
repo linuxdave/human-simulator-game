@@ -83,6 +83,18 @@ func _aside(at:Transform3D)->float:
 			best=minf(best,Geometry2D.get_closest_point_to_segment(here,a,lane.points[(i+1)%lane.points.size()]).distance_to(here))
 	return best if best>1.8 and best<4.6 else 2.65
 
+## Somebody has driven into a parked one: that is a real car from now on, with a real dent. shape: which of the shapes of that body it was.
+func struck(body:StaticBody3D,shape:int)->MuseRoadCar:
+	if body==null or shape<0 or shape>=PhysicsServer3D.body_get_shape_count(body.get_rid()):return null
+	var o:=body.shape_find_owner(shape);for i in spaces.size():if spaces[i].body==body and spaces[i].owners.has(o) and spaces[i].car==null:return take(i)
+	return null
+## Something has burst there. The ones that stand right beside it get their share, no more than three of them, and none of them bursts from that.
+func near_burst(at:Vector3,by:Human)->void:
+	var c:=_cell(at);var n:=0
+	for x in range(-1,2):for z in range(-1,2):for i in _cells.get(c+Vector2i(x,z),PackedInt32Array()):
+		var off:=spaces[i].at.origin+Vector3.UP*0.5-at;if n>=3 or off.length()>5.6 or spaces[i].car!=null:continue
+		n+=1;take(i).hurt(0.30*(1.0-off.length()/8.0),spaces[i].at.origin-off.normalized()*1.2+Vector3.UP*0.5,off.normalized(),by)
+
 ## It stands in its space again and nobody sits in it.
 func back(car:MuseRoadCar)->void:
 	var s:=spaces[car.place];if s.car!=car:return
@@ -96,5 +108,5 @@ func _make_room()->void:
 	var out:=spaces.filter(func(s:Space)->bool:return s.car!=null and s.car._users().is_empty())
 	if out.size()<MOST:return
 	out.sort_custom(func(a:Space,b:Space)->bool:return a.car._idle>b.car._idle)
-	for s:Space in out:
-		if not s.car._near_any(12.0):var car:=s.car;car._recover(true);back(car);return
+	for look:bool in [true,false]:for s:Space in out:		# best one that nobody sees
+		if not s.car._near_any(12.0) and not (look and s.car._seen()):var car:=s.car;car._recover(true);back(car);return

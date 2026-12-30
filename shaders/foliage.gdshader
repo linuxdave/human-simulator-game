@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 // Leaves, needles, ferns, ivy and hedges: cut out, lit through from behind, and moved by the wind.
 #include "snow_common.gdshaderinc"
+global uniform vec4 shaken;		// (crash) a tree that something has just been driven into: where it stands (x, z), when, and how hard
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
@@ -20,6 +21,7 @@ void vertex() {
 	paint = painted ? COLOR : vec4(0.35, 0.5, 0.5, 1.0); vec3 o = MODEL_MATRIX[3].xyz, w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float t = TIME;
 	vec2 dir = vec2(0.87, 0.49); float slow = sin(t * 0.9 + dot(o.xz, vec2(0.11, 0.07))) * 0.6 + 0.6 + sin(t * 2.1 + o.x) * 0.25; vec3 push = vec3(dir.x, 0.0, dir.y) * slow * paint.r * paint.r * 0.16 * sway;
 	float ph = paint.g * 37.0 + dot(w, vec3(0.7, 1.1, 0.6)); push += vec3(sin(t * 4.3 + ph), sin(t * 5.1 + ph * 1.3) * 0.7, cos(t * 4.7 + ph)) * 0.030 * paint.b * flutter;
+	if (shaken.w > 0.0) { vec2 off = o.xz - shaken.xy; float hit = shaken.w * smoothstep(2.6, 0.8, length(off)) * (0.35 + paint.r); push += vec3(sin(shaken.z * 23.0 + ph * 0.25), 0.45 * cos(shaken.z * 27.0 + ph * 0.3), cos(shaken.z * 21.0 + ph * 0.2)) * 0.20 * hit; }
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w + push, 1.0)).xyz;
 	float c = varied ? INSTANCE_CUSTOM.x : 0.0; shade_tint = c > 0.0 ? mix(vec3(1.0), vec3(1.42, 0.98, 0.42), c) : mix(vec3(1.0), vec3(0.72, 0.94, 0.72), -c);
 }

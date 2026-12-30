@@ -85,12 +85,14 @@ func _manhole() -> void:
 
 const KNOCKS := ["Hello?", "Is it still Tuesday?", "Mind the step.", "Knock knock.", "Has anybody lost a sofa?", "It is quite nice down here.", "Pssst."]
 func _physics_process(dt: float) -> void:
-	_word.modulate.a = maxf(_word.modulate.a - dt * 0.4, 0.0); _word.outline_modulate.a = _word.modulate.a
+	if _word.modulate.a > 0.0: _word.modulate.a = maxf(_word.modulate.a - dt * 0.4, 0.0); _word.outline_modulate.a = _word.modulate.a
 	var lead: Array = crew(); if not busy and inside != (lead.size() > 0 and holds(lead[0].global_position)): _see(not inside)		# however one got here
 	if inside: _flushing(dt); _wade(dt); return
 	if busy: return
-	for h in Human.all: var q := _mouth().affine_inverse() * h.global_position; if q.z < 0.3 and q.z > -7.0 and Vector2(q.x, q.y).length() < 2.0: h.velocity += _mouth().basis.z * 70.0 * dt
+	var m := _mouth()
+	for h in Human.all: if h.global_position.distance_squared_to(m.origin) < 81.0: var q := m.affine_inverse() * h.global_position; if q.z < 0.3 and q.z > -7.0 and Vector2(q.x, q.y).length() < 2.0: h.velocity += m.basis.z * 70.0 * dt
 	var near := Human.near(_at_hole()).global_position.distance_to(_at_hole()); if near > 25.0: return
+	if not open() and lid.global_position.y < lid.home.origin.y + 0.12 and Human.all.any(func(h: Human) -> bool: return h.tongue.holding() == lid): lid.apply_central_force(Vector3.UP * lid.mass * 45.0)		# whoever walked over it while it hopped may have pushed it askew into its ring: a tongue lifts it out of there first
 	if not open():		# somebody is knocking from below
 		_knock -= dt
 		if _knock <= 0.0 and near < 11.0 and lid._held == false and lid.visible: _knock = randf_range(5.0, 9.0); lid.sleeping = false; lid.apply_impulse(Vector3.UP * lid.mass * 1.7, Vector3(0.25, 0, 0.1)); _word.text = KNOCKS[randi() % KNOCKS.size()]; _word.modulate.a = 1.6; Fx.dust(world, _at_hole(0.05))

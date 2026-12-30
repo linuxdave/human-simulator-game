@@ -36,8 +36,12 @@ func _spot(f: int) -> Vector3:
 func _over(f: int) -> Vector3: var c: Array = flocks[f].at; return Vector3(c[0] + _r.randf_range(-20, 20), world.terrain.sea + _r.randf_range(12, 24), c[1] + _r.randf_range(-20, 20))
 
 
+## From the other side of the bay nobody can tell whether a gull flaps.
+var _far := false; var _look := 0
 func _process(dt: float) -> void:
 	if birds.is_empty(): return
+	_look -= 1; if _look <= 0: _look = 12; _far = not _anybody()
+	if _far: return
 	if Human.all.size(): human = Human.all[Engine.get_process_frames() % Human.all.size()]		# they watch both, in turns
 	dt = minf(dt, 0.05); _t += dt; var h := human.global_position; var speed := human.velocity.length(); var fear := 2.0 + speed * 0.42 + (3.0 if human.perch() else 0.0); var tip := human.tongue.tip if human.tongue.state != Tongue.IN else Vector3.INF
 	for i in birds.size():
@@ -69,6 +73,12 @@ func _process(dt: float) -> void:
 		if b.state != STAND: var v: Vector3 = b.v; var y0: float = b.yaw; b.yaw = lerp_angle(y0, atan2(v.x, v.z), 1.0 - exp(-dt * 7.0)); b.bank = lerpf(b.bank, clampf(wrapf(b.yaw - y0, -PI, PI) / maxf(dt, 0.001) * -0.42, -0.9, 0.9), dt * 4.0); b.phase += dt * (9.0 if b.gull else 15.0) * (0.35 + b.beat)
 		else: b.bank = 0.0
 		_draw(i)
+
+
+func _anybody() -> bool:
+	var eye := get_viewport().get_camera_3d(); var from: Array = Human.all.map(func(h: Human) -> Vector3: return h.global_position); if eye: from.append(eye.global_position)
+	for f: Dictionary in flocks: for p: Vector3 in from: if Vector2(p.x - float(f.at[0]), p.z - float(f.at[1])).length() < 400.0: return true
+	return false
 
 
 func _alarm(i: int) -> void:

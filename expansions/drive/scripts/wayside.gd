@@ -4,22 +4,23 @@ class_name Wayside extends Node3D
 const OUT := 6.95				# metres from the middle of the road to a pole: outside the railing
 const LEAN := -0.07				# each is turned a little towards whoever comes
 ## The small ones: so many metres from the old town, for whom (1: those who drive to the city, -1: those who come back; everybody has them on the right), on what, and what hangs there, each with its height over the road.
+## The yellow ones, whose question has only one answer, stand where they hide none of the big boards from anybody who is near enough to read it.
 const SIGNS := [
 	[15.0, 1, "signpost", [["road_open", 2.99], ["road_300", 2.23]]],
 	[27.0, 1, "signpost", [["road_50", 3.02]]],
 	[38.0, 0, "gantry", [["road_city", 6.25]]],
-	[58.0, 1, "signpost", [["yet_ask", 3.10]]],
-	[90.0, 1, "signpost", [["yet_no", 3.10]]],
+	[46.0, 1, "signpost", [["yet_ask", 3.10]]],
+	[61.0, 1, "signpost", [["yet_no", 3.10]]],
 	[148.0, 1, "signpost", [["road_gull", 2.99], ["road_gulls", 2.15]]],
 	[222.0, 1, "signpost", [["yet_now", 3.10]]],
-	[247.0, 1, "signpost", [["yet_no", 3.10]]],
+	[257.0, 1, "signpost", [["yet_no", 3.10]]],
 	[282.0, 1, "signpost", [["road_hop", 2.99], ["road_hops", 2.15]]],
 	[462.0, 1, "signpost", [["yet_now", 3.10]]],
 	[488.0, 1, "signpost", [["yet_yes", 3.10]]],
 	[497.0, -1, "signframe", [["road_bye", 3.30]]],
 	[478.0, -1, "signframe", [["road_town", 3.30]]],
 	[464.0, -1, "signpost", [["road_50", 3.02]]],
-	[440.0, -1, "signpost", [["yet_ask", 3.10]]],
+	[434.0, -1, "signpost", [["yet_ask", 3.10]]],
 	[412.0, -1, "signpost", [["yet_no", 3.10]]],
 	[363.0, -1, "signpost", [["road_hop", 2.99], ["road_hops", 2.15]]],
 	[272.0, -1, "signpost", [["yet_now", 3.10]]],
@@ -58,8 +59,9 @@ func _big(q: Dictionary) -> void:
 	var n := Node3D.new(); n.name = "Board_" + String(q.name); n.set_meta("holds", "battens"); n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)), Vector3(q.at[0], q.at[1], q.at[2])); add_child(n); NibbleDrive.put(n, "board_" + String(q.name), Transform3D.IDENTITY)
 	var faces := [[q.front, Transform3D.IDENTITY]]; if q.back: faces.append([q.back, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -1.24))])
 	for f: Array in faces:
-		var t: Transform3D = f[1]; _paper(n, f[0], t, 1.0, 0.05); var g := NibbleDrive.put(n, "board_glass", t, "bridge", false); g.material_override = drive._bulbs; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.visibility_range_end = 700.0
-		for x: float in [-3.1, 3.1]: var l := OmniLight3D.new(); l.position = t * Vector3(x, 2.1, 1.9); l.omni_range = 6.5; l.light_color = Color(1.0, 0.86, 0.66); l.light_energy = 0.0; l.visible = false; l.light_specular = 0.2; l.distance_fade_enabled = true; l.distance_fade_begin = 90.0; l.distance_fade_length = 40.0; n.add_child(l); _floods.append(l)
+		var t: Transform3D = f[1]; _paper(n, f[0], t, 1.0, 0.05); var up: bool = q.lamps == "above"; if Signs.ALL[f[0]].has("ad"): var a := FriendAds.figures(f[0]); a.transform = t; n.add_child(a)
+		var g := NibbleDrive.put(n, "board_glass" if up else "board_lens", t, "bridge", false); g.material_override = drive._bulbs; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.visibility_range_end = 700.0
+		for x: float in [-3.1, 3.1]: var l := OmniLight3D.new(); l.position = t * Vector3(x, 2.1 if up else -2.6, 1.9); l.omni_range = 6.5; l.light_color = Color(1.0, 0.86, 0.66); l.light_energy = 0.0; l.visible = false; l.light_specular = 0.2; l.distance_fade_enabled = true; l.distance_fade_begin = 90.0; l.distance_fade_length = 40.0; n.add_child(l); _floods.append(l)
 	var a := n.global_basis if n.is_inside_tree() else n.basis; feet.append([Vector2(n.position.x, n.position.z), Vector2(a.x.x, a.x.z), Vector2(a.z.x, a.z.z), 7.2, 2.6 if q.back else 3.0, 0.0 if q.back else -1.7])
 
 

@@ -10,13 +10,14 @@ POSTS = (-4.8, -1.6, 1.6, 4.8)
 # what it says, what it says behind (or nothing), where, which way it looks (degrees about y, 0 is south), how high the middle of the paper is
 PLACES = [
     ('creator', 'board_creator', None, 28.6, -302.0, 0.0, 9.5),
-    ('unplace', 'board_unplace', None, -37.0, -306.5, 74.0, 11.0),
-    ('unplace_back', 'board_unplace', None, 45.5, -285.0, -86.0, 10.2),
-    ('sofa', 'board_sofa', None, 7.0, -108.0, 30.0, 6.9),
-    ('fish', 'board_fish', 'board_sofa', 48.0, -192.0, -28.0, 8.8),
-    ('sock', 'board_sock', None, -161.0, -307.0, 70.0, 11.0),
-    ('goat', 'board_goat', None, -183.0, -272.5, -112.0, 11.0),
-    ('shhh', 'board_shhh', None, -226.0, -272.0, 116.0, 10.9)]
+    ('ciaran', 'board_ciaran', None, -37.0, -306.5, 74.0, 11.0),
+    ('roland', 'board_roland', None, 45.5, -285.0, -86.0, 10.2),
+    ('otto', 'board_otto', None, 13.5, -151.0, 19.0, 8.1),          # beyond the trees on the beach and the first lamp: whoever comes out of the old town sees all of it
+    ('dax', 'board_dax', 'board_home', 48.0, -192.0, -28.0, 8.8),
+    ('turtle', 'board_turtle', None, -161.0, -307.0, 70.0, 11.0),
+    ('ottobot', 'board_ottobot', None, -183.0, -272.5, -112.0, 11.0),
+    ('all', 'board_all', None, -226.0, -272.0, 116.0, 10.9)]
+ABOVE = ('creator',)          # whose lamps stand over the board. All the others have theirs on the walk below it: nothing hangs in front of a face then, and no shadow falls on it
 
 
 # ---- the ground there ----------------------------------------------------------------------------------------------------
@@ -54,12 +55,22 @@ def gooseneck(m, x, z=1.0):
 def bulb(m, x, z=1.0): m.lathe([(0.0, -0.265), (0.05, -0.255), (0.085, -0.215), (0.085, -0.17), (0.05, -0.11), (0.045, -0.06)], (x, 3.04, 1.49 * z), 'plain', (1, 1, 1), 16, pitch=30 * z)
 
 
-def face(m, z=1.0, ladder=0.0):
-    """What the paper sticks to, with its frame, the walk below it, and the lamps above."""
+def flood(m, x, z=1.0):
+    """A lamp that stands on an arm in front of the walk and looks up at the board."""
+    f = lambda y, d: (x, y, d * z); q = np.array([f(-3.50, 0.80), f(-3.56, 1.00), f(-3.62, 1.18), f(-3.60, 1.36), f(-3.48, 1.50), f(-3.36, 1.565)]); n = 20; t = np.linspace(0, len(q) - 1, n); i = np.clip(t.astype(int), 0, len(q) - 2); u = (t - i)[:, None]; g = lambda k: q[np.clip(k, 0, len(q) - 1)]
+    m.tube(0.5 * (2 * g(i) + (g(i + 1) - g(i - 1)) * u + (2 * g(i - 1) - 5 * g(i) + 4 * g(i + 1) - g(i + 2)) * u ** 2 + (3 * g(i) - g(i - 1) - 3 * g(i + 1) + g(i + 2)) * u ** 3), 0.032, 'paint', MOSS, 10); m.box((0.20, 0.11, 0.03), f(-3.495, 0.932), 'paint', MOSS, soft=0.006)
+    for s in (-1, 1): rivet(m, (x + s * 0.07, -3.495, 0.947 * z), (0, 0, z), 0.014)
+    lean = 152 * z; at = f(-3.34, 1.575); m.lathe([(0.0, 0.115), (0.060, 0.105), (0.085, 0.06), (0.130, 0.02), (0.235, -0.10), (0.300, -0.215), (0.318, -0.27), (0.318, -0.31), (0.300, -0.315)], at, 'paint', MOSS, 32, pitch=lean); m.lathe([(0.300, -0.315), (0.286, -0.27), (0.215, -0.13), (0.10, -0.05), (0.0, -0.04)], at, 'plain', CREAM, 32, pitch=lean); m.lathe([(0.322, -0.255), (0.332, -0.262), (0.332, -0.300), (0.322, -0.307)], at, 'worn', ZINC, 32, pitch=lean)
+def lens(m, x, z=1.0): m.lathe([(0.0, -0.318), (0.12, -0.312), (0.22, -0.296), (0.292, -0.272)], (x, -3.34, 1.575 * z), 'plain', (1, 1, 1), 32, pitch=152 * z)
+
+
+def face(m, z=1.0, ladder=0.0, above=True):
+    """What the paper sticks to, with its frame, the walk below it, and the lamps."""
     m.box((WIDE + 0.10, HIGH + 0.10, 0.05), (0, 0, -0.045 * z), 'plate', ZINC, soft=0.0, k=0.4)
     moulding(m, WIDE, HIGH, [(-0.03, 0.0), (-0.03, 0.040), (0.0, 0.055), (0.05, 0.055), (0.065, 0.03), (0.065, 0.0)], 'paint', CREAM, z=z); moulding(m, WIDE, HIGH, [(0.06, 0.0), (0.06, 0.085), (0.085, 0.105), (0.215, 0.105), (0.24, 0.08), (0.24, -0.13), (0.10, -0.13)], 'paint', MOSS, z=z)
-    for i in range(4): gooseneck(m, (i + 0.5) / 4 * WIDE - WIDE / 2, z)
-    m.tube([(-5.0, 2.80, -0.19 * z), (5.0, 2.80, -0.19 * z), (5.05, 2.75, -0.19 * z), (5.05, 1.6, -0.21 * z)], 0.018, 'plate', ZINC, 8)
+    for i in range(4): (gooseneck if above else flood)(m, (i + 0.5) / 4 * WIDE - WIDE / 2, z)
+    if above: m.tube([(-5.0, 2.80, -0.19 * z), (5.0, 2.80, -0.19 * z), (5.05, 2.75, -0.19 * z), (5.05, 1.6, -0.21 * z)], 0.018, 'plate', ZINC, 8)
+    else: m.tube([(-5.6, -3.60, 0.80 * z), (5.6, -3.60, 0.80 * z), (5.72, -3.60, 0.72 * z), (5.72, -3.60, 0.0), (5.72, -3.52, -0.20 * z), (5.72, -2.2, -0.21 * z)], 0.018, 'plate', ZINC, 8)
     # the walk
     y = -3.42
     for a in np.arange(-6.0, 5.99, 2.0): m.box((1.985, 0.035, 0.70), (a + 1.0, y, 0.52 * z), 'grate', ZINC, soft=0.004, k=0.6)
@@ -95,9 +106,9 @@ def ladder(m, x, z, y0, y1, side):
 def stand(name, front, back, X, Z, yaw, Y):
     """A whole board. On land each post has a footing of its own; in the sea they share a frame of concrete on piles."""
     m = Model('board_' + name); a = math.radians(yaw); world = lambda x, z: (X + x * math.cos(a) + z * math.sin(a), Z - x * math.sin(a) + z * math.cos(a)); land = lambda x, z: ground(*world(x, z)) - Y; wet = max(land(x, -1.8) for x in POSTS) + Y < SEA + 0.3; pz = -0.34 if back is None else -0.62; bz = -3.55
-    face(m)
+    face(m, above=name in ABOVE)
     if back is None: rear(m)
-    else: old = m.M; m.M = old @ mat((0, 0, 2 * pz), 180); face(m); m.M = old
+    else: old = m.M; m.M = old @ mat((0, 0, 2 * pz), 180); face(m, above=name in ABOVE); m.M = old
     top = SEA + 1.30 - Y; low = SEA - Y
     for x in POSTS:
         y0 = top if wet else land(x, pz) + 0.16; m.beam((x, y0, pz), (x, 2.45, pz), 0.34, 0.24, 'paint', IRON, 0.022); foot(m, (x, y0, pz)); m.wall((0.24, 2.45 - y0, 0.34), (x, (2.45 + y0) / 2, pz))
@@ -193,15 +204,15 @@ def gantry():
     m.wall((2 * w, y1 - y0 + 0.1, 0.40), (0, (y0 + y1) / 2, 0)); return m
 
 
-def board_glass():
-    m = Model('board_glass')
-    for i in range(4): bulb(m, (i + 0.5) / 4 * WIDE - WIDE / 2)
+def board_glass(name='board_glass', what=bulb):
+    m = Model(name)
+    for i in range(4): what(m, (i + 0.5) / 4 * WIDE - WIDE / 2)
     return m
 
 
-ALL = {**{'board_' + q[0]: (stand, q, dict(floor=None, reach=1.6, share=(0.36, 0.12))) for q in PLACES}, 'board_glass': (board_glass, (), dict(floor=None, reach=0.3)), 'signpost': (signpost, (), dict(floor=None, reach=0.5)), 'signpost_low': (signpost, ('signpost_low', 2.12), dict(floor=None, reach=0.5)), 'signpost_bare': (signpost, ('signpost_bare', 2.62, None), dict(floor=None, reach=0.5)), 'signframe': (signframe, (), dict(floor=None, reach=0.6)), 'clamp': (clamp, (), dict(floor=None, reach=0.2)), 'gantry': (gantry, (), dict(floor=None, reach=0.8))}
+ALL = {**{'board_' + q[0]: (stand, q, dict(floor=None, reach=1.6, share=(0.36, 0.12))) for q in PLACES}, 'board_glass': (board_glass, (), dict(floor=None, reach=0.3)), 'board_lens': (board_glass, ('board_lens', lens), dict(floor=None, reach=0.3)), 'signpost': (signpost, (), dict(floor=None, reach=0.5)), 'signpost_low': (signpost, ('signpost_low', 2.12), dict(floor=None, reach=0.5)), 'signpost_bare': (signpost, ('signpost_bare', 2.62, None), dict(floor=None, reach=0.5)), 'signframe': (signframe, (), dict(floor=None, reach=0.6)), 'clamp': (clamp, (), dict(floor=None, reach=0.2)), 'gantry': (gantry, (), dict(floor=None, reach=0.8))}
 if __name__ == '__main__':
     only = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     for k, (f, a, how) in ALL.items():
         if not only or k in only: f(*a).out(**how)
-    json.dump({'boards': [dict(name=n, front=f, back=b, at=[x, y, z], turn=t) for n, f, b, x, z, t, y in PLACES]}, open(os.path.join(ROOT, 'data', 'drive', 'boards.json'), 'w'), indent=1)
+    json.dump({'boards': [dict(name=n, front=f, back=b, at=[x, y, z], turn=t, lamps='above' if n in ABOVE else 'below') for n, f, b, x, z, t, y in PLACES]}, open(os.path.join(ROOT, 'data', 'drive', 'boards.json'), 'w'), indent=1)

@@ -115,6 +115,7 @@ func _make_markers() -> void:
 	_marker(Vector2(z.a[0],z.a[2]),"landmark","Zipline")
 	for end: Vector3 in [MuseBridge.PATH[0],MuseBridge.PATH[-1]]: _marker(_p(end),"landmark","New Nibbling bridge")
 	for lift: MuseElevator in m.muse_city.gen.elevators: _marker(_p(lift._street_exit),"lift","Lift")
+	if FriendShops.now: fixed_markers.append_array(FriendShops.now.marks())		# (shops) Otto's friends, with their faces
 	_name_streets()
 	_ready_markers = true
 
@@ -280,6 +281,8 @@ func _draw_markers(h: Human) -> void:
 	if not chore.is_empty(): ordered.push_front({"pos":_p(chore.pos),"kind":"target","label":chore.label})
 	var game: Dictionary = ui.main.muse_city.fun.jobs.target(who) if ui.main.muse_city and ui.main.muse_city.fun else {}
 	if not game.is_empty(): ordered.push_front({"pos":_p(game.pos),"kind":"target","label":game.label})
+	var friend: Dictionary = FriendShops.now.target(who) if FriendShops.now else {}		# (shops) what one of them has asked for
+	if not friend.is_empty(): ordered.push_front({"pos":_p(friend.pos),"kind":"target","label":friend.label})
 	if who == 0:
 		for race in [ui.main.race, ui.main.jungle.regatta if ui.main.jungle else null]:
 			if race and race.next>0 and race.next<race.spots.size():
@@ -289,7 +292,7 @@ func _draw_markers(h: Human) -> void:
 		ordered.push_front({"pos":_p(post.people[0].global_position),"kind":"target","label":"Next delivery"})
 	ordered.append_array(_live_markers(h,mission))
 	# Nearest useful icons first, with visible mission/home prioritised. A helicopter hides the pad it stands on.
-	var own := _p(h.global_position); var first := {"target":-1000000.0,"home":-500000.0,"steps":-400000.0,"heli":-300000.0}
+	var own := _p(h.global_position); var first := {"target":-1000000.0,"home":-500000.0,"steps":-400000.0,"heli":-300000.0,"friend":-350000.0}
 	ordered.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(first.get(a.kind,0.0))+own.distance_squared_to(a.pos)*0.01 < float(first.get(b.kind,0.0))+own.distance_squared_to(b.pos)*0.01)
 	for m: Dictionary in ordered:
 		var q := _map_to_screen(m.pos)
@@ -303,6 +306,7 @@ func _draw_markers(h: Human) -> void:
 			_marker_count+=1
 			if edge.x<grid_rect.end.x-50 and edge.y>grid_rect.position.y+22: _text("TARGET",edge+Vector2(11,-8),11,AMBER)
 			continue
+		if m.kind == "friend": _face(m,q,occupied); continue
 		if not _visible_position(q):
 			if (m.kind=="home" or m.get("edge",false)) and mode!=2:
 				var edge := _edge(q)
@@ -340,6 +344,19 @@ func _draw_markers(h: Human) -> void:
 	var outline := tri.duplicate()
 	outline.append(tri[0])
 	draw_polyline(outline,TEXT,1.5,true)
+
+## (shops) One of Otto's friends: the face, a golden ring as long as one has not been there, and near by the name and the shop. Whoever is still missing and is nearest looks in from the edge of the map.
+func _face(m: Dictionary, q: Vector2, occupied: Array[Vector2]) -> void:
+	if mode == 2: return
+	var new := not FriendShops.now.met.has(m.id); var out := not _visible_position(q); if out and not (new and m.id == FriendShops.now.nearest(_actor())): return
+	var p := _edge(q) if out else q; var r := 12.0 if mode == 0 else 9.5; if occupied.any(func(o: Vector2)->bool:return o.distance_to(p)<r+7.0): return
+	if out: draw_line(p,p+(q-p).normalized()*(r+7.0),AMBER,3.0,true)
+	draw_circle(p,r+2.0,AMBER if new else BORDER); draw_texture_rect(FriendShops.face_small(m.id),Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.0),false); occupied.append(p); _marker_count+=1
+	if out or mode != 0: return
+	var f := get_theme_default_font(); var y := p.y+r+13.0
+	for t: Array in [[m.label,12],[m.shop,9]]:
+		var w := f.get_string_size(t[0],HORIZONTAL_ALIGNMENT_LEFT,-1,t[1]).x; var at := Vector2(clampf(p.x-w*0.5,grid_rect.position.x+3,grid_rect.end.x-w-3),y); if y > grid_rect.end.y-3: return
+		draw_rect(Rect2(at-Vector2(3,t[1]-1),Vector2(w+6,t[1]+2)),Color(0.07,0.12,0.18,0.82)); _text(t[0],at,t[1],AMBER if new and t[1]==12 else TEXT); y += 12.0
 
 func _pin(p: Vector2, kind: String) -> void:
 	var c := AMBER if kind in ["mission","target"] else ORANGE if kind=="heli" else Color("#eef4de")

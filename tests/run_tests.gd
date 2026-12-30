@@ -155,7 +155,7 @@ func test_farm_riding() -> void:
 
 func test_farm_windmill_ride() -> void:
 	var s: Farm.Sails = main.farm.sails; var out := s.wall.z; await put(s.global_position.x + out.x * 2.2, s.global_position.z + out.z * 2.2); await ticks(30); var floor_ := h.global_position.y; var side := s.wall.x
-	for i in 900: await ticks(1); var p := s.lick_point(h.mouth()); if (p - s.global_position).normalized().dot(side) > 0.5 and p.y < s.global_position.y - 1.0 and Vector3(0, 0, 1).cross(Vector3.ZERO) == Vector3.ZERO: break
+	for i in 900: h.puppet = { "aim": s.lick_point(h.mouth()), "move": Vector3.ZERO }; await ticks(1); var p := s.lick_point(h.mouth()); var d := (p - s.global_position).normalized().dot(side); if d > 0.5 and d < 0.6 and p.y < s.global_position.y - 1.0 and h.tongue.goal.get("node") == s: break		# one that is just coming; a sail that is already past is further away than the flour sacks beside the mill
 	h.puppet = { "aim": s.lick_point(h.mouth()), "move": Vector3.ZERO }; await ticks(2); ok(h.tongue.goal.get("node") == s, "aims at a sail"); h.puppet["tongue"] = 2; var up := 0.0; for i in 1200: await ticks(1); h.puppet["tongue"] = 1; up = maxf(up, h.global_position.y - floor_)
 	note("carried up %.1f m, sails at %.2f turns a second" % [up, s.speed / TAU]); ok(up > 4.0, "the sails carry the Human round"); h.puppet = { "move": Vector3.ZERO }; await ticks(30); ok(h.tongue.body == null, "lets go"); await ticks(400); ok(h.is_on_floor() or h.state == Human.SWIM, "comes down again")
 

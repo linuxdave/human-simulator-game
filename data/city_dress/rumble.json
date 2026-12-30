@@ -1,0 +1,95 @@
+{
+ "what": "What people say when something is knocked over in New Nibbling (RumbleFolk). table: whoever sat at that table. bench: whoever sat on that bench. stand: whoever was only walking past; post, piano, market, cheese: the same, if it was a letter box, a piano, a stall or a cart, or the great cheese. cat, rat, pigeon, chicken: who lived in the bin, and what one reads when they come out of it.",
+ "table": [
+  "My coffee!",
+  "I was sitting there!",
+  "Waiter! There is a car in my soup.",
+  "I had only just stirred it!",
+  "The cake! Save the cake!",
+  "Is this table taken? Yes. Far away.",
+  "I said to go. Not like this.",
+  "Has anybody seen my spoon?",
+  "One more coffee, please. And one more table.",
+  "Did you have a reservation?",
+  "I will have it without the car, please."
+ ],
+ "bench": [
+  "I was keeping that warm!",
+  "That bench had such a nice view.",
+  "Now I have to stand. Like a horse.",
+  "I had not finished sitting!",
+  "My bench! We were close.",
+  "It was here a moment ago."
+ ],
+ "stand": [
+  "That was a parking space?",
+  "Who is going to tidy that up?",
+  "Again, please!",
+  "I saw nothing.",
+  "Ooh. That was loud.",
+  "Do you always park like that?",
+  "Bravo. I think.",
+  "That goes in the recycling!"
+ ],
+ "post": [
+  "Those are other people's secrets!",
+  "The post is early today.",
+  "One of those was for me. The nice one.",
+  "Airmail. Now I understand the word.",
+  "Dear Grandma, nothing ever happens here.",
+  "That one says: do not bend."
+ ],
+ "piano": [
+  "Was that Beethoven?",
+  "It was out of tune before. But not that much.",
+  "Encore! No. Please not.",
+  "All the notes at once. Very modern.",
+  "That was an F sharp. And all the others."
+ ],
+ "market": [
+  "I only wanted two apples.",
+  "Everything must go. It has gone.",
+  "Is that the special offer?",
+  "So that is what they call a flying market.",
+  "Fresh today. Flat today.",
+  "Catch the lemons!"
+ ],
+ "cheese": [
+  "Run! It is ripe!",
+  "The cheese has chosen freedom.",
+  "After it! After the cheese!"
+ ],
+ "cat": [
+  "The cat was asleep in there. It is not angry. It is disappointed.",
+  "There was a cat in it. It would like to speak to somebody.",
+  "The cat says: five more minutes."
+ ],
+ "rat": [
+  "The rat has saved the pizza.",
+  "It was a rat's kitchen. He has taken the best bit with him.",
+  "The rat was only visiting. With his dinner."
+ ],
+ "pigeon": [
+  "The pigeon lived there. It will write a letter.",
+  "That was a pigeon. That was a very offended pigeon.",
+  "The pigeon says you should have rung the bell."
+ ],
+ "chicken": [
+  "Why was there a chicken in the bin? Nobody asks the chicken.",
+  "A chicken! It was hiding from Sunday.",
+  "The chicken has crossed the road. Now you know why."
+ ],
+ "water": [
+  "Free shower! Free lift!",
+  "The fire is out. There was no fire.",
+  "Step in. It goes up."
+ ],
+ "up": [
+  "Time to go.",
+  "You were leaving anyway.",
+  "The bill, please!",
+  "Your legs decided before you did.",
+  "That was your chair.",
+  "You had finished anyway. Nearly."
+ ]
+}
